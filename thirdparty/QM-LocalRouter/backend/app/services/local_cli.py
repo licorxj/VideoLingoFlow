@@ -159,6 +159,73 @@ CLI_PLATFORMS: dict[str, dict] = {
         },
         "match_keywords": ["workbuddy.ai", "codebuddy.ai"],
     },
+    "zcode": {
+        # ZCode CLI（zcode.z.ai）上游是带客户端指纹校验的 Anthropic 兼容端点，
+        # 翻译在 services/zcode.py（移植 D3-vin/Zcode2Api）。
+        # 推荐导入路径：读取官方桌面端 ~/.zcode/v2/credentials.json 的
+        # zcodejwttoken（enc:v1 本机解密）——它是真实挂载了计划的对话身份；
+        # OAuth cli 流程签发的 token 没有 plan（1005 exceed quota limit），
+        # 仅作为备用（浏览器授权 / 粘贴 JWT）。
+        "label": "ZCode (z.ai · GLM)",
+        "flow": "local_cli",
+        "import_modes": ["detect", "browser", "paste"],
+        "detect_paths": [
+            ("~/.zcode/v2/credentials.json", "zcode_creds", "ZCode 官方客户端凭据"),
+            (os.path.join(os.environ.get("USERPROFILE", ""), ".zcode", "v2", "credentials.json") if os.environ.get("USERPROFILE") else "", "zcode_creds", "ZCode 官方客户端凭据"),
+        ],
+        "token_fields": ["access_token"],
+        "refresh": None,  # JWT 长效；失效后重新检测导入或重新授权
+        "upstream": {
+            "api_base": "https://zcode.z.ai",
+            "chat_path": "/api/v1/zcode-plan/anthropic",
+            "auth": "zcode",                                 # services/zcode.py：双头 Bearer+x-api-key + 指纹
+            "profile_id": "zcode",
+            "protocols": ["openai", "custom"],
+        },
+        "match_keywords": ["zcode", "zcode.z.ai"],
+    },
+    "qoder": {
+        # Qoder 国际版：官方 CLI ~/.qoder/.auth/user（AES-CBC，key=machine_id）
+        # 复用 native_accounts.scan_qoder_cli_credentials/import_qoder_cli_credentials。
+        # 导入写入 EchoBird 本地存储（echo 账号），不走 api_keys。
+        "label": "Qoder (国际版 · CLI)",
+        "flow": "local_cli",
+        "import_modes": ["detect"],
+        "detect_paths": [
+            ("~/.qoder/.auth/user*", "qoder_cli", "Qoder CLI 凭证"),
+            (os.path.join(os.environ.get("USERPROFILE", ""), ".qoder", ".auth", "user*") if os.environ.get("USERPROFILE") else "", "qoder_cli", "Qoder CLI 凭证"),
+        ],
+        "token_fields": ["access_token", "device_token"],
+        "refresh": None,
+        "echo_import": True,
+        "upstream": {
+            "api_base": "https://api3.qoder.sh",
+            "auth": "qoder",
+            "profile_id": "qoder",
+            "protocols": ["openai", "custom"],
+        },
+        "match_keywords": ["qoder", "qoder.sh"],
+    },
+    "qodercn": {
+        # Qoder 国内版：~/.qoder.cn/.auth/user
+        "label": "Qoder CN (国内版 · CLI)",
+        "flow": "local_cli",
+        "import_modes": ["detect"],
+        "detect_paths": [
+            ("~/.qoder.cn/.auth/user*", "qoder_cli", "Qoder CN CLI 凭证"),
+            (os.path.join(os.environ.get("USERPROFILE", ""), ".qoder.cn", ".auth", "user*") if os.environ.get("USERPROFILE") else "", "qoder_cli", "Qoder CN CLI 凭证"),
+        ],
+        "token_fields": ["access_token", "device_token"],
+        "refresh": None,
+        "echo_import": True,
+        "upstream": {
+            "api_base": "https://gateway.qoder.com.cn",
+            "auth": "qoder",
+            "profile_id": "qodercn",
+            "protocols": ["openai", "custom"],
+        },
+        "match_keywords": ["qoder.cn", "qoder.com.cn"],
+    },
 }
 
 # WorkBuddy 平台条目 -> 官方区域（浏览器登录与上游调用都按条目固定区域）
@@ -238,6 +305,15 @@ def detect_credentials(platform_id: str) -> list[dict]:
                         "source": source,
                         "fields": ["server password"],
                     })
+            elif kind == "zcode_creds":
+                # ZCode 桌面端凭据文件：zcodejwttoken 是挂载了计划的对话身份
+                data = _read_json(mp)
+                if isinstance(data, dict) and (data.get("zcodejwttoken") or data.get("oauth:zai:access_token")):
+                    found.append({
+                        "path": mp.replace(HOME, "~"),
+                        "source": source,
+                        "fields": ["zcode JWT（本机自动解密）"],
+                    })
             elif kind == "scan":
                 data = _read_json(mp)
                 if data:
@@ -254,6 +330,26 @@ def extract_credentials(platform_id: str, path: str) -> dict:
     if not os.path.exists(path):
         raise ValueError(f"File not found: {path}")
     data = _read_json(path) or {}
+    if platform_id == "zcode":
+        # 优先读官方 CLI 的对话令牌 zcodejwttoken（enc:v1 本机解密）——它才是
+        # 挂载了计划的对话身份；OAuth cli 流程签发的 token 无 plan（1005）
+        from app.services import zcode as zcode_svc
+        raw = data.get("zcodejwttoken") or ""
+        token = zcode_svc.decrypt_credential_blob(raw) if raw else ""
+        if not token and data.get("oauth:zai:access_token"):
+            token = zcode_svc.decrypt_credential_blob(data["oauth:zai:access_token"])
+        if token:
+            out = {"access_token": token}
+            user_info = data.get("oauth:zai:user_info")
+            if isinstance(user_info, str):
+                try:
+                    info = json.loads(zcode_svc.decrypt_credential_blob(user_info))
+                    if isinstance(info, dict) and info.get("email"):
+                        out["email"] = info["email"]
+                except Exception:
+                    pass
+            return out
+        raise ValueError("credentials.json 中没有可用令牌；请先在官方 ZCode 客户端登录，或使用「浏览器授权登录」/粘贴 JWT")
     out: dict = {}
     if platform_id == "opencode":
         entry = (data.get("opencode") or {})
@@ -351,6 +447,9 @@ async def refresh_cli_token(db: AsyncSession, api_key: ApiKey) -> None:
             api_key.oauth_expires_at = int(time.time() + 3600)
     api_key.status = "active"
     api_key.last_error = ""
+    api_key.fail_count = 0
+    api_key.cooldown_until = 0
+    api_key.last_failure_kind = ""
     await db.commit()
 
 
@@ -612,6 +711,91 @@ async def poll_workbuddy_session(session_id: str, db: AsyncSession) -> dict:
     return {"status": "success", "key_id": key.id, "account": result.get("account", {})}
 
 
+# ---------------------------------------------------------------- ZCode (z.ai)
+# 官方 OAuth CLI 流程（Zcode2Api login.go 同款，非标准 PKCE）：本地生成 pollToken
+# 作 Bearer 向 zcode.z.ai 注册授权 flow，用户浏览器完成 z.ai 登录后轮询换取
+# Coding Plan JWT。流程 TTL 300s。
+
+ZCODE_OAUTH_BASE = "https://zcode.z.ai/api/v1"
+ZCODE_OAUTH_TTL = 300
+
+
+async def start_zcode_session(provider_id: int) -> dict:
+    session_id, session = _new_session(provider_id, "zcode", "cli-zcode")
+    poll_token = secrets.token_hex(32)
+    try:
+        async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
+            resp = await client.post(
+                f"{ZCODE_OAUTH_BASE}/oauth/cli/init",
+                json={"provider": "zai"},
+                headers={"Authorization": f"Bearer {poll_token}",
+                         "Content-Type": "application/json", "Accept": "application/json"})
+    except httpx.HTTPError as e:
+        raise ValueError(f"ZCode OAuth init 请求失败: {str(e)[:200]}")
+    if resp.status_code != 200:
+        raise ValueError(f"ZCode OAuth init HTTP {resp.status_code}")
+    data = (resp.json() or {}).get("data") or {}
+    flow_id = data.get("flow_id") or ""
+    authorize_url = data.get("authorize_url") or ""
+    if not flow_id or not authorize_url:
+        raise ValueError("ZCode OAuth init 返回数据不完整")
+    session.update({"poll_token": poll_token, "flow_id": flow_id, "authorize_url": authorize_url})
+    return {"session_id": session_id, "flow": "cli-zcode", "authorize_url": authorize_url,
+            "expires_in": ZCODE_OAUTH_TTL}
+
+
+async def poll_zcode_session(session_id: str, db: AsyncSession) -> dict:
+    """轮询 ZCode 授权状态，ready 后把 Coding Plan JWT 写入 ApiKey。"""
+    session = _cli_sessions.get(session_id)
+    if not session:
+        return {"status": "expired"}
+    if session["status"] != "pending":
+        return {"status": session["status"], "key_id": session.get("key_id"),
+                "error": session.get("error", "")}
+    if time.time() - session["created"] > ZCODE_OAUTH_TTL:
+        _complete_cli(session_id, 0, "authorization timed out")
+        return {"status": "failed", "error": "authorization timed out"}
+
+    try:
+        async with httpx.AsyncClient(timeout=30, trust_env=False) as client:
+            resp = await client.get(
+                f"{ZCODE_OAUTH_BASE}/oauth/cli/poll/{session['flow_id']}",
+                headers={"Authorization": f"Bearer {session['poll_token']}",
+                         "Accept": "application/json"})
+    except httpx.HTTPError:
+        return {"status": "pending", "authorize_url": session.get("authorize_url", "")}
+    if resp.status_code != 200:
+        return {"status": "pending", "authorize_url": session.get("authorize_url", "")}
+    try:
+        data = (resp.json() or {}).get("data") or {}
+    except ValueError:
+        return {"status": "pending", "authorize_url": session.get("authorize_url", "")}
+
+    status = data.get("status")
+    if status == "failed":
+        msg = data.get("message") or data.get("reason") or "authorization failed or was denied"
+        _complete_cli(session_id, 0, str(msg)[:200])
+        return {"status": "failed", "error": str(msg)[:200]}
+    if status != "ready" or not data.get("token"):
+        return {"status": "pending", "authorize_url": session.get("authorize_url", "")}
+
+    credential = {
+        "access_token": data["token"],
+        "zai_access_token": (data.get("zai") or {}).get("access_token", ""),
+    }
+    email = (data.get("user") or {}).get("email", "")
+    if email:
+        credential["email"] = email
+    provider_id = await ensure_provider(db, session["platform_id"], session["provider_id"])
+    account_key = zcode_account_key(credential, data["token"])
+    key = await store_cli_key(db, provider_id, session["platform_id"], credential,
+                              account_key=account_key)
+    # alias 即 account_key（zcode:<email>），email 已随 credential 存入 oauth_refresh blob
+    # 供卡片展示，这里不能再覆盖 alias，否则下次同账号导入会因 key 不匹配而重复建卡。
+    _complete_cli(session_id, key.id)
+    return {"status": "success", "key_id": key.id, "account": email or "zcode"}
+
+
 async def ensure_provider(db: AsyncSession, platform_id: str, provider_id: int) -> int:
     """Return the provider id; reuse or auto-create the platform's CLI provider."""
     if provider_id:
@@ -655,9 +839,34 @@ def parse_code_from_paste(pasted: str) -> str:
     return pasted
 
 
+def zcode_account_key(credential: dict, access: str = "") -> str:
+    """为 zcode 账号生成稳定的区分键：优先 email，缺失时用 token 指纹兜底。
 
-async def store_cli_key(db: AsyncSession, provider_id: int, platform_id: str, credential: dict) -> ApiKey:
-    """Store imported CLI credentials as the provider's key (replaces previous)."""
+    同一账号（同 email）重复导入得到相同 key → 替换旧凭据，不重复建卡；
+    不同账号（不同 email）得到不同 key → 共存，界面显示多张 zcode 卡片。
+    """
+    import hashlib
+    email = ""
+    for k in ("email", "user", "nickname", "name"):
+        v = credential.get(k)
+        if isinstance(v, str) and v.strip():
+            email = v.strip().lower()
+            break
+    if email:
+        return f"zcode:{email}"
+    seed = access or str(credential.get("zcodejwttoken") or "")
+    return "zcode:" + hashlib.sha256(seed.encode("utf-8")).hexdigest()[:16]
+
+
+async def store_cli_key(db: AsyncSession, provider_id: int, platform_id: str, credential: dict,
+                        account_key: str | None = None) -> ApiKey:
+    """Store imported CLI credentials as the provider's key (replaces previous).
+
+    account_key 用于区分同一平台下的多个账号（目前仅 zcode 使用）：
+      · 传值时：只替换 alias == account_key 的旧记录，其他账号共存；alias 记为 account_key。
+      · 未传时：替换该 provider + platform 下的全部旧记录（保持单账号平台的既有行为）。
+    zcode 支持多 GLM 账号，account_key 由调用方按 email / token 指纹生成。
+    """
     # normalize camelCase keys from AWS SSO files
     norm = {}
     mapping = {"refreshToken": "refresh_token", "clientId": "client_id", "clientSecret": "client_secret",
@@ -668,9 +877,26 @@ async def store_cli_key(db: AsyncSession, provider_id: int, platform_id: str, cr
     access = norm.get("access_token") or norm.get("refresh_token") or norm.get("id_token") or ""
     if not access and not CLI_PLATFORMS.get(platform_id, {}).get("no_credential_ok"):
         raise ValueError("credential payload has no usable token")
+    if platform_id == "zcode" and isinstance(access, str) and access.startswith("enc:"):
+        # 官方客户端凭据是本机加密密文（enc:v1/v2），粘贴或检测到密文必须先解密再入库，
+        # 否则转发/额度查询拿到的是密文字符串（表现为登录失效）
+        from app.services import zcode as zcode_svc
+        try:
+            access = zcode_svc.decrypt_credential_blob(access)
+        except ValueError as e:
+            raise ValueError(
+                f"ZCode 凭据解密失败：{str(e)[:120]}"
+                "（新版客户端 enc:v2:os 格式暂不支持，请从官方客户端旧版凭据导入或改用浏览器授权）"
+            )
+        if norm.get("access_token") is not None:
+            norm["access_token"] = access
     blob = {k: v for k, v in norm.items() if k != "access_token"}
 
-    result = await db.execute(select(ApiKey).where(ApiKey.provider_id == provider_id, ApiKey.oauth_profile == platform_id))
+    # 有 account_key 时只替换同账号记录（多账号共存）；否则替换该平台全部旧记录（单账号平台）
+    q = select(ApiKey).where(ApiKey.provider_id == provider_id, ApiKey.oauth_profile == platform_id)
+    if account_key:
+        q = q.where(ApiKey.alias == account_key)
+    result = await db.execute(q)
     for old in result.scalars().all():
         await db.delete(old)
     expires_at = 0
@@ -680,7 +906,7 @@ async def store_cli_key(db: AsyncSession, provider_id: int, platform_id: str, cr
     key = ApiKey(
         provider_id=provider_id,
         key_value=encrypt_value(access),
-        alias=f"CLI-{platform_id}",
+        alias=account_key or f"CLI-{platform_id}",
         weight=1,
         status="active",
         oauth_profile=platform_id,

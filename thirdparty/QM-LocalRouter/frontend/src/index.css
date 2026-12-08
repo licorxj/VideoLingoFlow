@@ -1,172 +1,381 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------
+   LocalRouter design tokens — 「暗夜路由」
+   Brand: deep navy canvas · ember-orange primary (the icon's lit route)
+   · cyan/blue reserved for data accents (info). Dark is the default.
+   ------------------------------------------------------------------ */
 @layer base {
   :root {
-    --background: 220 25% 97%;
-    --foreground: 224 45% 12%;
+    --background: 40 33% 98%;
+    --foreground: 225 35% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 224 45% 12%;
+    --card-foreground: 225 35% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 224 45% 12%;
-    --primary: 199 89% 48%;
+    --popover-foreground: 225 35% 12%;
+    --primary: 20 85% 45%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 18% 93%;
-    --secondary-foreground: 224 45% 12%;
-    --muted: 220 18% 93%;
-    --muted-foreground: 220 10% 50%;
-    --accent: 220 18% 93%;
-    --accent-foreground: 224 45% 12%;
-    --destructive: 0 72% 51%;
+    --secondary: 33 16% 94%;
+    --secondary-foreground: 225 30% 16%;
+    --muted: 33 16% 94%;
+    --muted-foreground: 224 10% 44%;
+    --accent: 30 40% 94%;
+    --accent-foreground: 225 30% 16%;
+    --destructive: 0 72% 46%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 18% 88%;
-    --input: 220 18% 88%;
-    --ring: 199 89% 48%;
-    --radius: 0.625rem;
-    --sidebar: 224 55% 6%;
-    --sidebar-foreground: 210 25% 78%;
-    --glow: 199 89% 48%;
+    --success: 152 62% 32%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 92% 42%;
+    --warning-foreground: 0 0% 100%;
+    --info: 199 89% 38%;
+    --info-foreground: 0 0% 100%;
+    --border: 30 14% 89%;
+    --input: 30 14% 87%;
+    --ring: 20 85% 45%;
+    --radius: 0.75rem;
+    --sidebar: 220 24% 97%;
+    --sidebar-foreground: 224 12% 42%;
+    /* frosted-glass surfaces: translucent card fill + light glass edge */
+    --glass-border: 0 0% 100%;
+    --card-glass: 0 0% 100%;
+    --card-glass-alpha: 0.62;
+    --glass-edge-alpha: 0.9;
   }
 
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 30% 86%;
-    --card: 222 32% 9%;
-    --card-foreground: 210 30% 86%;
-    --popover: 222 32% 9%;
-    --popover-foreground: 210 30% 86%;
-    --primary: 199 89% 48%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 222 28% 13%;
-    --secondary-foreground: 210 30% 86%;
-    --muted: 222 28% 13%;
-    --muted-foreground: 215 12% 50%;
-    --accent: 199 85% 10%;
-    --accent-foreground: 199 89% 65%;
-    --destructive: 0 62% 50%;
+    --background: 222 47% 5%;
+    --foreground: 214 28% 88%;
+    --card: 221 35% 8%;
+    --card-foreground: 214 28% 88%;
+    --popover: 221 32% 10%;
+    --popover-foreground: 214 28% 88%;
+    --primary: 24 94% 55%;
+    --primary-foreground: 20 70% 10%;
+    --secondary: 220 24% 12%;
+    --secondary-foreground: 214 28% 88%;
+    --muted: 220 24% 12%;
+    --muted-foreground: 215 13% 56%;
+    --accent: 220 24% 13%;
+    --accent-foreground: 214 28% 88%;
+    --destructive: 0 68% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 222 22% 14%;
-    --input: 222 22% 14%;
-    --ring: 199 89% 48%;
-    --sidebar: 224 55% 4%;
-    --sidebar-foreground: 210 25% 68%;
-    --glow: 199 89% 48%;
+    --success: 152 55% 48%;
+    --success-foreground: 152 80% 6%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 32 80% 8%;
+    --info: 199 89% 55%;
+    --info-foreground: 200 80% 6%;
+    --border: 220 18% 14%;
+    --input: 220 18% 16%;
+    --ring: 24 94% 55%;
+    --sidebar: 222 47% 4%;
+    --sidebar-foreground: 214 18% 66%;
+    /* frosted-glass surfaces: navy card fill + light glass edge */
+    --glass-border: 213 45% 90%;
+    --card-glass: 221 35% 8%;
+    --card-glass-alpha: 0.55;
+    --glass-edge-alpha: 0.14;
   }
 }
 
 @layer base {
-  * { @apply border-border; }
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Microsoft YaHei', 'PingFang SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei',
+      'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     letter-spacing: -0.01em;
   }
-  code, pre, .font-mono {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  code,
+  pre,
+  .font-mono {
+    font-family: ui-monospace, 'JetBrains Mono', 'Cascadia Code', 'Fira Code', Consolas,
+      monospace;
     font-size: 0.85em;
   }
-  h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.025em; }
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  /* Visible keyboard focus everywhere, themed */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.7);
+    outline-offset: 2px;
+  }
 }
 
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: hsl(222 20% 18%); border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: hsl(199 80% 35%); }
+/* ----------------------------- scrollbars ----------------------------- */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--foreground) / 0.16);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--foreground) / 0.3);
+}
 
+/* --------------------------- ambience (dark) -------------------------- */
+/* One restrained top light-source instead of the old multi-glow noise. */
 .dark body {
-  background-image:
-    radial-gradient(ellipse 80% 50% at 10% 0%, hsla(199, 89%, 48%, 0.06), transparent 50%),
-    radial-gradient(ellipse 60% 40% at 90% 100%, hsla(280, 60%, 40%, 0.04), transparent 50%);
+  background-image: radial-gradient(
+    ellipse 90% 44% at 50% -8%,
+    hsl(var(--primary) / 0.055),
+    transparent 60%
+  );
   background-attachment: fixed;
 }
 
-.dark body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: radial-gradient(circle, hsl(222 25% 15%) 1px, transparent 1px);
-  background-size: 24px 24px;
-  opacity: 0.25;
-  pointer-events: none;
-  z-index: 0;
-  mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent);
+/* ------------------------------ surfaces ------------------------------ */
+/* Main canvas: layered color wash so frosted cards always have something to refract. */
+.main-canvas {
+  background-image:
+    radial-gradient(46% 40% at 4% -4%, hsl(20 92% 52% / 0.13), transparent 68%),
+    radial-gradient(42% 44% at 100% 6%, hsl(199 92% 52% / 0.12), transparent 66%),
+    radial-gradient(50% 46% at 92% 104%, hsl(258 82% 62% / 0.1), transparent 70%),
+    radial-gradient(46% 42% at 2% 100%, hsl(160 72% 46% / 0.08), transparent 70%);
+  background-attachment: fixed;
+}
+.dark .main-canvas {
+  background-image:
+    radial-gradient(46% 40% at 4% -4%, hsl(20 94% 55% / 0.16), transparent 68%),
+    radial-gradient(42% 44% at 100% 6%, hsl(199 94% 55% / 0.13), transparent 66%),
+    radial-gradient(50% 46% at 92% 104%, hsl(258 85% 64% / 0.11), transparent 70%),
+    radial-gradient(46% 42% at 2% 100%, hsl(160 75% 50% / 0.08), transparent 70%);
+}
+
+/* Primary frosted card — translucent fill, blur, light glass edge, inner highlight. */
+.glass-card {
+  background-color: hsl(var(--card-glass) / var(--card-glass-alpha));
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid hsl(0 0% 100% / 0.95);
+  outline: 1px solid hsl(var(--border) / 0.8);
+  outline-offset: -2px;
+  box-shadow:
+    0 1px 2px hsl(222 30% 30% / 0.04),
+    0 8px 28px -14px hsl(222 40% 22% / 0.22),
+    inset 0 1px 0 hsl(0 0% 100% / 0.9);
+}
+.dark .glass-card {
+  outline: none;
+  border-color: hsl(var(--glass-border) / var(--glass-edge-alpha));
+  box-shadow:
+    0 1px 2px hsl(0 0% 0% / 0.3),
+    0 14px 40px -18px hsl(0 0% 0% / 0.75),
+    inset 0 1px 0 hsl(var(--glass-border) / 0.12);
+}
+
+/* Subtle frosted surface for nested / tertiary blocks and code snippets. */
+.glass-subtle {
+  background-color: hsl(var(--muted) / 0.55);
+  -webkit-backdrop-filter: blur(10px) saturate(1.25);
+  backdrop-filter: blur(10px) saturate(1.25);
+  border: 1px solid hsl(var(--border));
+}
+.dark .glass-subtle {
+  border-color: hsl(var(--glass-border) / 0.1);
+}
+
+/* Dashed empty-state variant keeps the frosted fill but drops the shadow. */
+.glass-card.glass-dashed {
+  background-color: hsl(var(--card-glass) / calc(var(--card-glass-alpha) * 0.5));
+  border-style: dashed;
+  box-shadow: none;
+}
+
+/* Frosted popover surface (dialogs / menus / tooltips) with a light glass edge. */
+.glass-popover {
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+.dark .glass-popover {
+  border-color: hsl(var(--glass-border) / 0.18);
 }
 
 .card-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid hsl(var(--border));
   position: relative;
-  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
 }
-.card-hover::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg, hsla(199, 89%, 48%, 0.03), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-  z-index: 0;
-}
-.card-hover:hover::before { opacity: 1; }
 .card-hover:hover {
-  border-color: hsla(199, 89%, 48%, 0.25);
-  box-shadow:
-    0 0 0 1px hsla(199, 89%, 48%, 0.06),
-    0 8px 32px -8px hsla(0, 0%, 0%, 0.5),
-    0 0 24px -8px hsla(199, 89%, 48%, 0.08);
+  border-color: hsl(var(--primary) / 0.55);
+  box-shadow: 0 14px 32px -16px hsl(222 45% 22% / 0.28), 0 0 0 1px hsl(var(--primary) / 0.08), inset 0 1px 0 hsl(0 0% 100% / 0.8);
   transform: translateY(-2px);
 }
-
-.glass {
-  background: hsla(222, 32%, 9%, 0.75);
-  backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid hsla(222, 22%, 18%, 0.6);
+.dark .card-hover:hover {
+  border-color: hsl(var(--primary) / 0.55);
+  box-shadow: 0 18px 42px -16px hsl(0 0% 0% / 0.8), 0 0 28px -14px hsl(var(--primary) / 0.35), inset 0 1px 0 hsl(var(--glass-border) / 0.14);
 }
 
-.glow { box-shadow: 0 0 24px -4px hsla(199, 89%, 48%, 0.3); }
-.glow-sm { box-shadow: 0 0 12px -4px hsla(199, 89%, 48%, 0.2); }
+/* Back-compat alias for the old dormant .glass class. */
+.glass {
+  background: hsl(var(--popover) / 0.82);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid hsl(var(--border));
+}
 
+/* ------------------------- sidebar · route console ------------------- */
+/* Refined navigation rail echoing the logo's navy canvas + ember/cyan light trails. */
 .sidebar-gradient {
-  background: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(220 20% 98%) 100%);
-  border-right: 1px solid hsl(220 18% 90%);
-  box-shadow: 1px 0 8px hsla(0, 0%, 0%, 0.05);
+  position: relative;
+  background-color: hsl(var(--sidebar));
+  background-image:
+    radial-gradient(120% 55% at 0% 0%, hsl(var(--primary) / 0.08), transparent 58%),
+    linear-gradient(to right, hsl(var(--foreground) / 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(var(--foreground) / 0.025) 1px, transparent 1px);
+  background-size: auto, 22px 22px, 22px 22px;
+  border-right: 1px solid hsl(var(--border));
 }
 .dark .sidebar-gradient {
-  background: linear-gradient(180deg, hsl(224 55% 4%) 0%, hsl(222 50% 5%) 50%, hsl(220 45% 6%) 100%);
-  border-right: 1px solid hsla(222, 20%, 12%, 0.8);
-  box-shadow: 4px 0 24px hsla(0, 0%, 0%, 0.3);
+  background-color: hsl(var(--sidebar));
+  background-image:
+    radial-gradient(120% 55% at 0% 0%, hsl(var(--primary) / 0.13), transparent 60%),
+    radial-gradient(90% 40% at 100% 100%, hsl(var(--info) / 0.06), transparent 70%),
+    linear-gradient(to right, hsl(214 30% 80% / 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, hsl(214 30% 80% / 0.035) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px, 22px 22px;
+}
+
+/* Brand mark: soft radial halo behind the routed-key logo. */
+.nav-logo-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: radial-gradient(circle, hsl(var(--primary) / 0.3), hsl(var(--info) / 0.12) 45%, transparent 70%);
+  filter: blur(6px);
+  animation: pulse-dot 3.6s ease-in-out infinite;
+}
+.nav-logo {
+  filter: drop-shadow(0 4px 10px hsl(var(--primary) / 0.3));
+}
+
+/* Group captions */
+.nav-section-label {
+  padding: 4px 12px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground) / 0.7);
+}
+
+/* Active item: tinted gradient fill + hairline inset ring. */
+.nav-link-active {
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.16), hsl(var(--primary) / 0.04) 70%, transparent);
+  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.08);
+  color: hsl(var(--primary));
+}
+.dark .nav-link-active {
+  background: linear-gradient(90deg, hsl(var(--primary) / 0.22), hsl(var(--primary) / 0.06) 70%, transparent);
+}
+
+/* Glowing rail + node — an energized trace on the route diagram. */
+.nav-rail {
+  position: absolute;
+  left: -3px;
+  top: 50%;
+  width: 3px;
+  height: 24px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(180deg, hsl(var(--primary)), hsl(38 96% 62%));
+  box-shadow: 0 0 12px 1px hsl(var(--primary) / 0.65);
+}
+.nav-rail-collapsed {
+  left: 2px;
+  height: 20px;
+}
+.nav-rail-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.18), 0 0 10px hsl(var(--primary) / 0.9);
+}
+
+/* Icon tiles — filled with the ember gradient only when active. */
+.nav-icon-tile {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 9px;
+  color: hsl(var(--muted-foreground));
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.group:hover .nav-icon-tile:not(.nav-icon-tile-active) {
+  background: hsl(var(--foreground) / 0.06);
+  color: hsl(var(--foreground));
+}
+.nav-icon-tile-active {
+  color: hsl(var(--primary-foreground));
+  background: linear-gradient(135deg, hsl(var(--primary)), hsl(38 96% 58%));
+  box-shadow: 0 6px 14px -5px hsl(var(--primary) / 0.75), inset 0 1px 0 hsl(0 0% 100% / 0.25);
+}
+
+/* Small "current page" marker on the right edge. */
+.nav-active-dot {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 8px hsl(var(--primary) / 0.9);
+  opacity: 0.85;
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, hsl(199 89% 60%), hsl(180 70% 55%));
+  background: linear-gradient(120deg, hsl(24 94% 60%), hsl(38 95% 58%));
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
+/* Route-blue accent for the "Router" word in the brand title. */
+.text-route-blue {
+  color: hsl(199 95% 62%);
+}
+.dark .text-route-blue {
+  color: hsl(200 96% 71%);
+}
+
+.divider-glow {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(var(--border)), transparent);
+}
+
+/* ---------------------------- micro effects ---------------------------- */
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 0.45; transform: scale(0.82); }
 }
-.pulse-dot { animation: pulse-dot 2.5s ease-in-out infinite; }
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-.shimmer {
-  background: linear-gradient(90deg, transparent 0%, hsla(199, 89%, 48%, 0.06) 50%, transparent 100%);
-  background-size: 200% 100%;
-  animation: shimmer 3s ease-in-out infinite;
-}
+.pulse-dot { animation: pulse-dot 2.4s ease-in-out infinite; }
 
 @keyframes fade-in-up {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes fade-in {
@@ -174,12 +383,12 @@
   to { opacity: 1; }
 }
 @keyframes scale-in {
-  from { opacity: 0; transform: scale(0.95); }
+  from { opacity: 0; transform: scale(0.96); }
   to { opacity: 1; transform: scale(1); }
 }
-.animate-in { animation: fade-in-up 0.4s cubic-bezier(0.4, 0, 0.2, 1) both; }
-.animate-fade { animation: fade-in 0.3s ease both; }
-.animate-scale { animation: scale-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.animate-in { animation: fade-in-up 0.35s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.animate-fade { animation: fade-in 0.25s ease both; }
+.animate-scale { animation: scale-in 0.25s cubic-bezier(0.4, 0, 0.2, 1) both; }
 .stagger-1 { animation-delay: 0.04s; }
 .stagger-2 { animation-delay: 0.08s; }
 .stagger-3 { animation-delay: 0.12s; }
@@ -187,16 +396,72 @@
 .stagger-5 { animation-delay: 0.2s; }
 .stagger-6 { animation-delay: 0.24s; }
 
-button:active:not(:disabled) { transform: scale(0.97); }
-input:focus, textarea:focus, select:focus {
-  box-shadow: 0 0 0 2px hsla(199, 89%, 48%, 0.2), 0 0 12px -2px hsla(199, 89%, 48%, 0.1);
+/* --------------------------- monitor page ------------------------------ */
+/* 虚线贝塞尔连线：描边从 0 生长到全长，脉冲点沿路径流动 */
+@keyframes monitor-draw {
+  from { stroke-dashoffset: var(--path-len, 600); }
+  to { stroke-dashoffset: 0; }
+}
+.monitor-beam {
+  stroke-dasharray: 6 8;
+  animation: monitor-beam-flow 1.1s linear infinite;
+}
+@keyframes monitor-beam-flow {
+  to { stroke-dashoffset: -14; }
+}
+.monitor-path-draw {
+  stroke-dasharray: var(--path-len, 600);
+  animation: monitor-draw 0.55s ease-out both;
+}
+@keyframes monitor-pulse {
+  0% { r: 3; opacity: 0; }
+  15% { opacity: 1; }
+  100% { r: 12; opacity: 0; }
+}
+.monitor-pulse-ring { animation: monitor-pulse 1.3s ease-out infinite; }
+@keyframes monitor-node-pop {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+.monitor-node-pop { animation: monitor-node-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes monitor-log-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.monitor-log-in { animation: monitor-log-in 0.4s ease-out both; }
+.monitor-log-scroll::-webkit-scrollbar { width: 6px; }
+.monitor-log-scroll::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 999px; }
+.monitor-log-scroll { scrollbar-width: thin; scrollbar-color: hsl(var(--border)) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
 }
 
-tr.group:hover td { background: hsla(222, 28%, 10%, 0.5); }
+/* ------------------------- interaction polish -------------------------- */
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
 
+input:focus, textarea:focus, select:focus {
+  box-shadow: 0 0 0 3px hsl(var(--ring) / 0.18);
+}
+
+tr.group:hover td {
+  background: hsl(var(--muted) / 0.5);
+}
+
+/* ------------------------------ status led ----------------------------- */
 .status-led {
-  width: 8px; height: 8px; border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
   position: relative;
+  flex: none;
 }
 .status-led::after {
   content: '';
@@ -207,21 +472,22 @@ tr.group:hover td { background: hsla(222, 28%, 10%, 0.5); }
   opacity: 0.3;
   filter: blur(4px);
 }
-.status-led-green { background: hsl(160 84% 39%); }
-.status-led-green::after { background: hsl(160 84% 39%); }
-
-/* Light mode adjustments */
-body::before { display: none; }
-.dark body::before { display: block; }
-
-.divider-glow {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, hsla(199, 89%, 48%, 0.2), transparent);
-}
+.status-led-green { background: hsl(var(--success)); }
+.status-led-green::after { background: hsl(var(--success)); }
+.status-led-orange { background: hsl(var(--primary)); }
+.status-led-orange::after { background: hsl(var(--primary)); }
+.status-led-cyan { background: hsl(var(--info)); }
+.status-led-cyan::after { background: hsl(var(--info)); }
+.status-led-red { background: hsl(var(--destructive)); }
+.status-led-red::after { background: hsl(var(--destructive)); }
+.status-led-amber { background: hsl(var(--warning)); }
+.status-led-amber::after { background: hsl(var(--warning)); }
 
 ::selection {
-  background: hsla(199, 89%, 48%, 0.3);
-  color: hsl(0 0% 100%);
+  background: hsl(var(--primary) / 0.28);
 }
 
-.empty-icon { opacity: 0.08; filter: grayscale(1); }
+.empty-icon {
+  opacity: 0.35;
+  filter: grayscale(1);
+}

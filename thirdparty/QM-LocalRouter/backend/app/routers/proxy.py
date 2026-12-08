@@ -17,10 +17,51 @@ from app.services.forwarder import Forwarder
 from app.utils.protocol_adapter import (claude_response_to_openai, gemini_response_to_openai, openai_to_claude_response, openai_to_gemini_response, convert_openai_stream_to_claude_chunks, convert_openai_stream_to_gemini_chunks, responses_request_to_chat, chat_completion_to_response, ResponsesStreamWriter, claude_request_to_chat, gemini_request_to_chat)
 from app.routers.settings import get_output_protocol
 from app.services.access_auth import verify_client_auth, verify_alias_client_key
+from app.utils.key_health import (
+    classify_exception,
+    classify_status_code,
+    record_key_failure,
+    record_key_success,
+)
 import httpx
 
 router = APIRouter(tags=["proxy"], dependencies=[Depends(verify_client_auth)])
 alias_router = APIRouter(tags=["proxy-alias"])
+
+
+def _client_ip_of(request: Request) -> str:
+    """Best effort: return IP:port so local clients are distinguishable.
+
+    Port is included so multiple local clients (all 127.0.0.1) can be told apart.
+    Reverse-proxy headers usually carry no port; keep them as-is when present.
+    """
+    fwd = request.headers.get("x-forwarded-for", "")
+    if fwd:
+        return fwd.split(",")[0].strip()
+    real = request.headers.get("x-real-ip", "").strip()
+    if real:
+        return real
+    client = request.client
+    if not client:
+        return ""
+    host = client.host or ""
+    port = client.port
+    return f"{host}:{port}" if host and port else host
+
+
+def _begin_monitor(strategy_id, provider_id, model,
+                   client_ip, request_body):
+    """请求开始：生成 rid、广播 start 事件，并把 rid 挂到 body 上供落库时关联 done。"""
+    rid = uuid.uuid4().hex[:12]
+    try:
+        from app.services.forwarder import _broadcast_start
+        _broadcast_start(
+            rid, client_ip or str(request_body.get("_client_ip") or "-")[:64],
+            strategy_id, provider_id, model,
+        )
+    except Exception:
+        pass
+    return rid
 
 
 def _instructions_of(chat_body: dict) -> str | None:
@@ -108,187 +149,91 @@ async def _resolve(strategy_name: str, db: AsyncSession):
     return strategy
 
 
-#: 同一个 provider 内最多换几个 key（key 级故障转移上限）
-MAX_KEY_ATTEMPTS = 3
-
-
 async def _try_forward(strategy, db, request_body, is_stream, out_format="openai"):
-    """Try to forward request using balancer with retry logic.
+    """Forward through a composite strategy with layered policies:
 
-    两级故障转移：
-    - rule 级：exclude_rule_ids 跳过失败的 provider/model 规则；
-    - key 级：exclude_key_ids 跳过限流(429)/鉴权失败(401/403)的 key，换同 provider 的下一把。
-
-    状态判定遵循「连不通 ≠ 弃用」：连接失败/DNS/超时、5xx、404 等只记录 last_error，
-    key 状态保持不变；429 走冷却自动恢复；只有连续 401/403 才置inactive。
+    - Rule layer (model selection): ``strategy.lb_strategy`` + rule priority.
+      On failure, failover/priority advance to the next rule by priority.
+    - Key layer: when calling a chosen model, use that model's own Provider
+      ``key_*`` policy (not the composite strategy's key settings).
+    - Attempt budget: ``strategy.retry_count + 1`` total attempts.
     """
-    from app.utils.key_health import (
-        classify_exception, classify_status_code, mark_failure, mark_success,
-    )
     balancer = Balancer(db)
     forwarder = Forwarder(db)
     last_error = None
-    last_rule = None
-    last_provider = None
-    last_model = None
-    failed_rule_ids: set = set()
-    failed_key_ids: set = set()
-    log_prefix = f"[router] strategy={strategy.name}"
+    last_failed_response = None
+    tried_rules: set[int] = set()
 
     for attempt in range(strategy.retry_count + 1):
-        rule = await balancer.select_rule(strategy, exclude_rule_ids=failed_rule_ids)
+        rule = await balancer.select_rule(strategy, exclude_ids=tried_rules)
         if not rule:
-            last_error = "No active rules in strategy"
-            print(f"{log_prefix} {last_error}", flush=True)
-            raise HTTPException(503, detail=last_error)
+            last_error = last_error or "No active rules in strategy"
+            break
+        tried_rules.add(rule.id)
 
         provider = await db.get(Provider, rule.provider_id)
         model = await db.get(Model, rule.model_id)
         if not provider or not model or not provider.is_active or not model.is_active:
-            prov_name = provider.name if provider else f"id={rule.provider_id}"
-            model_name = model.model_id if model else f"id={rule.model_id}"
-            active_flags = ""
-            if provider and not provider.is_active:
-                active_flags += f" provider={prov_name}(inactive)"
-            if model and not model.is_active:
-                active_flags += f" model={model_name}(inactive)"
-            if not provider:
-                active_flags += f" provider_id={rule.provider_id}(not found)"
-            if not model:
-                active_flags += f" model_id={rule.model_id}(not found)"
-            last_error = f"Provider or model unavailable:{active_flags}"
-            last_rule = rule
-            print(
-                f"{log_prefix} attempt {attempt + 1}/{strategy.retry_count + 1}: "
-                f"{last_error}",
-                flush=True,
-            )
-            failed_rule_ids.add(rule.id)
+            last_error = "Provider or model unavailable"
             continue
 
-        attempt_prefix = (
-            f"{log_prefix} provider={provider.name} "
-            f"model={model.model_id} stream={is_stream}"
-        )
-        last_rule, last_provider, last_model = rule, provider, model
+        # Key 策略遵循该模型所属平台自身的配置（分层：模型调用用组合策略，Key 用平台策略）
+        api_key = await balancer.select_key(provider.id, strategy, key_policy=provider)
+        if not api_key:
+            last_error = f"No active API key for {provider.name}"
+            continue
 
-        # --- key 级故障转移：同一 provider 内逐把尝试 ---
-        rule_failed = False
-        for key_try in range(MAX_KEY_ATTEMPTS):
-            api_key = await balancer.select_key(
-                provider.id, strategy, exclude_key_ids=failed_key_ids
-            )
-            if not api_key:
-                last_error = f"No API key configured for {provider.name}"
-                rule_failed = True
-                break
+        try:
+            if is_stream:
+                # 流式响应一旦开始下发便无法切换规则，按当前规则直出
+                return await _handle_stream(strategy, rule, provider, model, api_key, request_body, forwarder, db, out_format)
+            result = await _handle_non_stream(strategy, rule, provider, model, api_key, request_body, forwarder, db, out_format)
+        except (httpx.HTTPStatusError, httpx.RequestError) as e:
+            last_error = str(e)[:500]
+            if isinstance(e, httpx.HTTPStatusError):
+                if e.response.status_code == 429:
+                    api_key.status = "rate_limited"
+                    api_key.last_error = "Rate limited"
+                    await db.commit()
+                elif e.response.status_code in (401, 403):
+                    api_key.status = "inactive"
+                    api_key.last_error = f"Auth error: {e.response.status_code}"
+                    await db.commit()
+            continue
+        except Exception as e:
+            last_error = str(e)[:500]
+            continue
 
-            key_prefix = f"{attempt_prefix} key={api_key.alias or api_key.id}"
+        if isinstance(result, JSONResponse) and result.status_code >= 400:
+            # 上游失败：记账已在 _handle_non_stream 内完成；按 failover 切到下一条规则
             try:
-                # 成功即复位（连同 last_used_at 一起在 handler 内commit）
-                mark_success(api_key)
-                if is_stream:
-                    return await _handle_stream(strategy, rule, provider, model, api_key, request_body, forwarder, db, out_format)
-                return await _handle_non_stream(strategy, rule, provider, model, api_key, request_body, forwarder, db, out_format)
-            except httpx.HTTPStatusError as e:
-                status = getattr(getattr(e, "response", None), "status_code", None)
-                kind = classify_status_code(status)
-                last_error = f"HTTP {status}: {type(e).__name__}: {e}"
-                failed_key_ids.add(api_key.id)
-                try:
-                    mark_failure(api_key, kind, f"HTTP {status}")
-                    await db.commit()
-                except Exception:
-                    try:
-                        await db.rollback()
-                    except Exception:
-                        pass
-                print(
-                    f"{key_prefix} attempt {attempt + 1}/{strategy.retry_count + 1} "
-                    f"HTTP {status} ({kind}, key #{api_key.id} 已跳过): {str(last_error)[:300]}",
-                    flush=True,
-                )
-                if kind in ("rate_limit", "auth"):
-                    continue  # key 级问题 → 换同 provider 的下一把 key
-                rule_failed = True
-                break  # 上游/配置问题 → 换 rule
-            except httpx.RequestError as e:
-                kind = classify_exception(e)  # 连不通：DNS/拒连/TLS/超时
-                last_error = f"{type(e).__name__}: {e}"
-                failed_key_ids.add(api_key.id)
-                try:
-                    mark_failure(api_key, kind, str(e)[:500])
-                    await db.commit()
-                except Exception:
-                    try:
-                        await db.rollback()
-                    except Exception:
-                        pass
-                print(
-                    f"{key_prefix} attempt {attempt + 1}/{strategy.retry_count + 1} "
-                    f"transport error ({kind}, key 状态不变): {str(last_error)[:300]}",
-                    flush=True,
-                )
-                # 同一 host 连不通，换 key 也没用 → 直接换 rule
-                rule_failed = True
-                break
-            except Exception as e:
-                last_error = f"{type(e).__name__}: {e}"
-                print(
-                    f"{key_prefix} attempt {attempt + 1}/{strategy.retry_count + 1} "
-                    f"non-retryable error: {str(last_error)[:300]}",
-                    flush=True,
-                )
-                # 协议转换/响应处理类错误重试必然复现：记日志后立即原样抛出
-                try:
-                    await forwarder.log_request(
-                        strategy.id, provider.id, api_key.id, model.model_id,
-                        request_body, 500, 0, is_stream, str(last_error)[:500],
-                    )
-                except Exception:
-                    pass
-                raise
-
-        if rule_failed:
-            failed_rule_ids.add(rule.id)
+                err = json.loads(result.body).get("error") or {}
+                last_error = err.get("message") or str(result.status_code)
+            except Exception:
+                last_error = str(result.status_code)
+            last_failed_response = result
             continue
-        # 内层 key 用尽仍未成功 → 该 rule 视为失败，换下一条规则
-        if last_error:
-            print(
-                f"{attempt_prefix} all keys failed, switching rule: {str(last_error)[:200]}",
-                flush=True,
-            )
-        failed_rule_ids.add(rule.id)
+        return result
 
-    # --- 日志：console 兜底（即使 DB 写入失败也不丢失诊断信息）---
-    model_name = last_model.model_id if last_model else "?"
-    provider_name = last_provider.name if last_provider else "?"
-    print(
-        f"{log_prefix} ALL ATTEMPTS FAILED → 502  "
-        f"provider={provider_name} model={model_name} "
-        f"stream={is_stream} error={str(last_error)[:200]}",
-        flush=True,
-    )
-    # --- 日志：写入 DB（失败不影响返回，仅 console 兜底已记录了诊断信息）---
+    # 每条规则都失败：把最后一条真实的上游错误回给客户端，保留原始状态码/消息
+    if last_failed_response is not None:
+        return last_failed_response
+
     try:
-        await forwarder.log_request(
-            strategy.id,
-            last_provider.id if last_provider else None,
-            None,
-            model_name,
+        forwarder.log_request_bg(
+            strategy.id, None, None, str(last_error)[:100],
             request_body, 502, 0, is_stream, str(last_error)[:500],
         )
-    except Exception as log_exc:
-        print(
-            f"{log_prefix} WARNING: failed to write request log to DB: {log_exc}",
-            flush=True,
-        )
+    except Exception:
+        pass
 
     raise HTTPException(502, detail=f"All attempts failed: {last_error}")
 
 
 async def _handle_stream(strategy, rule, provider, model, api_key, request_body, forwarder, db, out_format="openai"):
     start = time.monotonic()
+    rid = _begin_monitor(strategy.id, provider.id, model.model_id,
+                         str(request_body.get("_client_ip") or "-"), request_body)
 
     token_counter = {"prompt": 0, "completion": 0}
 
@@ -296,6 +241,8 @@ async def _handle_stream(strategy, rule, provider, model, api_key, request_body,
     output_proto = get_output_protocol() if out_format == "openai" else out_format
     completion_id = f"chatcmpl-{uuid.uuid4().hex[:12]}"
     writer = None
+    # 跨 chunk 累积状态：工具调用增量需要合并 name/arguments
+    stream_state: dict = {}
     if output_proto == "responses":
         writer = ResponsesStreamWriter(
             model_id=request_body.get("model") or model.model_id,
@@ -361,9 +308,9 @@ async def _handle_stream(strategy, rule, provider, model, api_key, request_body,
                     except Exception:
                         continue
                     if output_proto == "claude":
-                        converted = convert_openai_stream_to_claude_chunks(obj, completion_id)
+                        converted = convert_openai_stream_to_claude_chunks(obj, completion_id, stream_state)
                     else:
-                        converted = convert_openai_stream_to_gemini_chunks(obj)
+                        converted = convert_openai_stream_to_gemini_chunks(obj, stream_state)
                     if converted:
                         yield converted
                     continue
@@ -377,62 +324,33 @@ async def _handle_stream(strategy, rule, provider, model, api_key, request_body,
                 strategy.id, provider.id, api_key.id, model.model_id,
                 request_body, 200, latency, True, None,
                 prompt_tokens=token_counter["prompt"], completion_tokens=token_counter["completion"], total_tokens=total,
+                rid=rid,
             )
             if strategy.lb_strategy == "token_threshold" and total > 0:
                 _rule_token_tracker.record_usage(
                     strategy.id, rule.id, total, strategy.rule_token_period or "per_day"
                 )
             api_key.last_used_at = datetime.now(timezone.utc)
-            await db.commit()
+            await record_key_success(api_key, db)
         except Exception as e:
             latency = int((time.monotonic() - start) * 1000)
-            print(
-                f"[router] stream error (strategy={strategy.name} "
-                f"provider={provider.name} model={model.model_id} "
-                f"latency={latency}ms): {str(e)[:300]}",
-                flush=True,
+            await forwarder.log_request(
+                strategy.id, provider.id, api_key.id, model.model_id,
+                request_body, 500, latency, True, str(e)[:500],
+                rid=rid,
             )
-            # 按失败原因更新 key 状态：连不通只记录、不弃用
             try:
-                from app.utils.key_health import classify_exception, mark_failure
-                mark_failure(api_key, classify_exception(e), str(e)[:500])
-                await db.commit()
+                # 流式中途失败：网络/上游错误只记账，不改 key 状态
+                await record_key_failure(api_key, db, classify_exception(e), str(e)[:500])
             except Exception:
                 pass
             if output_proto == "responses" and not passthrough:
-                try:
-                    await forwarder.log_request(
-                        strategy.id, provider.id, api_key.id, model.model_id,
-                        request_body, 500, latency, True, str(e)[:500],
-                    )
-                except Exception as log_exc:
-                    print(
-                        f"[router] WARNING: failed to write stream error log: {log_exc}",
-                        flush=True,
-                    )
                 yield _sse(writer.fail(str(e)[:200]))
                 return
             if passthrough:
                 # 保持客户端格式的错误信封
-                try:
-                    await forwarder.log_request(
-                        strategy.id, provider.id, api_key.id, model.model_id,
-                        request_body, 500, latency, True, str(e)[:500],
-                    )
-                except Exception:
-                    pass
                 yield _passthrough_error_event(str(e)[:200])
                 return
-            try:
-                await forwarder.log_request(
-                    strategy.id, provider.id, api_key.id, model.model_id,
-                    request_body, 500, latency, True, str(e)[:500],
-                )
-            except Exception as log_exc:
-                print(
-                    f"[router] WARNING: failed to write stream error log: {log_exc}",
-                    flush=True,
-                )
             yield f"data: {json.dumps({'error': {'message': str(e)[:200]}})}\n\n"
             yield "data: [DONE]\n\n"
 
@@ -441,40 +359,37 @@ async def _handle_stream(strategy, rule, provider, model, api_key, request_body,
 
 async def _handle_non_stream(strategy, rule, provider, model, api_key, request_body, forwarder, db, out_format="openai"):
     start = time.monotonic()
+    rid = _begin_monitor(strategy.id, provider.id, model.model_id,
+                         str(request_body.get("_client_ip") or "-"), request_body)
     resp = await forwarder.forward(strategy, rule, provider, model, api_key, request_body, is_stream=False)
     latency = int((time.monotonic() - start) * 1000)
 
     api_key.last_used_at = datetime.now(timezone.utc)
-    await db.commit()
+    if resp.status_code >= 400:
+        if resp.status_code >= 401:
+            # 401/403 累计鉴权失败次数，429 进入冷却，网络/5xx 只记last_error
+            await record_key_failure(
+                api_key, db, classify_status_code(resp.status_code), resp.text[:500], resp.status_code
+            )
+        else:
+            await db.commit()
+    else:
+        await record_key_success(api_key, db)
 
     if resp.status_code >= 400:
-        error_text = resp.text[:500]
-        print(
-            f"[router] upstream {resp.status_code} "
-            f"(strategy={strategy.name} provider={provider.name} "
-            f"model={model.model_id} latency={latency}ms): {error_text[:200]}",
-            flush=True,
+        forwarder.log_request_bg(
+            strategy.id, provider.id, api_key.id, model.model_id,
+            request_body, resp.status_code, latency, False, resp.text[:500],
+            rid=rid,
         )
-        try:
-            await forwarder.log_request(
-                strategy.id, provider.id, api_key.id, model.model_id,
-                request_body, resp.status_code, latency, False, error_text,
-            )
-        except Exception as log_exc:
-            print(
-                f"[router] WARNING: failed to write upstream error log: {log_exc}",
-                flush=True,
-            )
-        if resp.status_code in (401, 403, 429):
-            # 凭证被拒/限流属于 key 级问题：抛给上层换一把 key 再试
-            resp.raise_for_status()
+        message = resp.text[:500]
         output_proto = get_output_protocol() if out_format == "openai" else out_format
         if output_proto == "responses":
             return JSONResponse(
                 status_code=resp.status_code,
-                content={"error": {"message": error_text, "type": "upstream_error", "code": "upstream_error"}},
+                content={"error": {"message": message, "type": "upstream_error", "code": "upstream_error"}},
             )
-        return JSONResponse(status_code=resp.status_code, content={"error": {"message": error_text}})
+        return JSONResponse(status_code=resp.status_code, content={"error": {"message": message}})
 
     data = resp.json()
 
@@ -515,10 +430,11 @@ async def _handle_non_stream(strategy, rule, provider, model, api_key, request_b
             completion_tok = usage.get("completion_tokens", 0) or 0
             total_tok = usage.get("total_tokens", 0) or (prompt_tok + completion_tok)
 
-    await forwarder.log_request(
+    forwarder.log_request_bg(
         strategy.id, provider.id, api_key.id, model.model_id,
         request_body, 200, latency, False, None,
         prompt_tokens=prompt_tok, completion_tokens=completion_tok, total_tokens=total_tok,
+        rid=rid,
     )
     if strategy.lb_strategy == "token_threshold" and total_tok > 0:
         _rule_token_tracker.record_usage(
@@ -576,18 +492,6 @@ def _direct_pseudo_strategy(provider: Provider, model_obj: Model) -> Strategy:
     )
 
 
-async def _mark_direct_key_error(api_key: ApiKey, status_code: int, db: AsyncSession):
-    """Mirror _try_forward's key bookkeeping for direct calls."""
-    if status_code == 429:
-        api_key.status = "rate_limited"
-        api_key.last_error = "Rate limited"
-        await db.commit()
-    elif status_code in (401, 403):
-        api_key.status = "inactive"
-        api_key.last_error = f"Auth error: {status_code}"
-        await db.commit()
-
-
 async def _forward_direct(provider: Provider, model_obj: Model, db: AsyncSession,
                           body: dict, is_stream: bool, out_format: str):
     """Forward a direct (provider/model) call, using the platform key policy."""
@@ -607,10 +511,9 @@ async def _forward_direct(provider: Provider, model_obj: Model, db: AsyncSession
     if is_stream:
         return await _handle_stream(pseudo_strategy, pseudo_rule, provider, model_obj,
                                     api_key, body, forwarder, db, out_format)
+    # key 状态记账已在 _handle_non_stream 内完成（避免同一次失败被计两次）
     resp = await _handle_non_stream(pseudo_strategy, pseudo_rule, provider, model_obj,
                                     api_key, body, forwarder, db, out_format)
-    if getattr(resp, "status_code", 200) >= 400:
-        await _mark_direct_key_error(api_key, resp.status_code, db)
     return resp
 
 
@@ -634,6 +537,8 @@ async def _dispatch_by_model(model_name: str, db: AsyncSession, body: dict,
 
 async def _chat_completions_impl(request: Request, db: AsyncSession, out_format="openai", body_override: dict | None = None):
     body = body_override if body_override is not None else await request.json()
+    # 可视化监控需要请求来源 IP；协议转换/passthrough 均不会把下划线键发往上游
+    body.setdefault("_client_ip", _client_ip_of(request))
     model_name = body.get("model", "")
     is_stream = body.get("stream", False)
 
@@ -840,21 +745,65 @@ async def alias_gemini_list_models(
     return await gemini_list_models(db)
 
 
+STRATEGY_GROUP_NAME = "策略组合"
+
+
+def _direct_prefix(provider: Provider) -> str:
+    """Prefix usable in the "平台/模型id" direct-call form.
+
+    The platform name is preferred (readable); fall back to the numeric id
+    when the name is empty, contains "/" (breaks partition-based dispatch)
+    or is all digits (dispatch resolves digit prefixes as provider ids).
+    """
+    name = provider.name or ""
+    if not name or "/" in name or name.isdigit():
+        return str(provider.id)
+    return name
+
+
 async def _models_impl(db: AsyncSession):
-    result = await db.execute(select(Strategy).where(Strategy.is_active == True))
-    strategies = result.scalars().all()
-    return {
-        "object": "list",
-        "data": [
-            {
-                "id": s.name,
+    """OpenAI-compatible model catalog grouped via `owned_by`:
+
+    - 平台分组: each active platform's active models, with the direct-call
+      id "平台/模型id" so the listed name can be used as the `model` field;
+    - 策略组合: active strategies, id = strategy name (original behavior).
+    """
+    data = []
+    now = int(time.time())
+
+    result = await db.execute(
+        select(Model).where(Model.is_active == True, Model.model_id != "").order_by(Model.id)
+    )
+    models_by_provider: dict[int, list] = {}
+    for m in result.scalars().all():
+        models_by_provider.setdefault(m.provider_id, []).append(m)
+
+    result = await db.execute(
+        select(Provider).where(Provider.is_active == True).order_by(Provider.id)
+    )
+    for p in result.scalars().all():
+        provider_models = models_by_provider.get(p.id)
+        if not provider_models:
+            continue
+        prefix = _direct_prefix(p)
+        for m in provider_models:
+            data.append({
+                "id": f"{prefix}/{m.model_id}",
                 "object": "model",
-                "created": int(s.created_at.timestamp()) if s.created_at else 0,
-                "owned_by": "router",
-            }
-            for s in strategies
-        ],
-    }
+                "created": now,
+                "owned_by": p.name or prefix,
+            })
+
+    result = await db.execute(select(Strategy).where(Strategy.is_active == True))
+    for s in result.scalars().all():
+        data.append({
+            "id": s.name,
+            "object": "model",
+            "created": int(s.created_at.timestamp()) if s.created_at else 0,
+            "owned_by": STRATEGY_GROUP_NAME,
+        })
+
+    return {"object": "list", "data": data}
 
 
 @router.get("/v1/models")
@@ -880,23 +829,49 @@ async def _resolve_model_from_provider(model_name: str, provider_id: int, db: As
     return model_obj
 
 
-async def _select_key_for_provider(provider_id: int, db: AsyncSession):
-    """Select an API key for a provider.
+async def _resolve_prefixed_media_model(model_name: str, model_types: list[str], db: AsyncSession):
+    """Resolve the "平台/模型id" direct form for media endpoints.
 
-    优先取可用 key（active/untested，或限流已冷却）；
-    一个可用都没有时回退到全部 key —— 不再因状态标记直接判定"无可用 key"。
+    The model catalog lists platform models in this form, so media resolvers
+    must accept it before falling back to the bare-name search. Returns
+    (provider, model) or None when the name is not prefixed or nothing matches.
     """
-    from app.utils.key_health import is_usable, restore_due_keys
-
-    await restore_due_keys(db, provider_id)
-    result = await db.execute(
-        select(ApiKey).where(ApiKey.provider_id == provider_id).order_by(ApiKey.id)
-    )
-    keys = list(result.scalars().all())
-    if not keys:
+    pid, sep, model_id = (model_name or "").partition("/")
+    if not sep or not model_id:
         return None
-    usable = [k for k in keys if is_usable(k.status, k.status_until)]
-    return (usable or keys)[0]
+
+    provider = None
+    if pid.isdigit():
+        provider = await db.get(Provider, int(pid))
+    if provider is None:
+        result = await db.execute(select(Provider).where(Provider.name == pid))
+        provider = result.scalar_one_or_none()
+    if not provider or not provider.is_active:
+        return None
+
+    result = await db.execute(
+        select(Model).where(
+            Model.provider_id == provider.id, Model.model_id == model_id,
+            Model.model_type.in_(model_types), Model.is_active == True,
+        )
+    )
+    model_obj = result.scalar_one_or_none()
+    if not model_obj:
+        result = await db.execute(
+            select(Model).where(
+                Model.provider_id == provider.id, Model.display_name == model_id,
+                Model.model_type.in_(model_types), Model.is_active == True,
+            )
+        )
+        model_obj = result.scalar_one_or_none()
+    if not model_obj:
+        return None
+    return provider, model_obj
+
+
+async def _select_key_for_provider(provider_id: int, db: AsyncSession):
+    """Select an API key for a provider (same cooldown/revive rules as Balancer)."""
+    return await Balancer(db).select_key(provider_id)
 
 
 async def _find_provider_and_model_for_image(model_name: str, provider_id: int | None, db: AsyncSession):
@@ -913,6 +888,11 @@ async def _find_provider_and_model_for_image(model_name: str, provider_id: int |
         if not model_obj:
             raise HTTPException(404, detail=f"Model '{model_name}' not found for provider {provider.name}")
         return provider, model_obj
+
+    # Prefer the "平台/模型id" direct form, then search bare names
+    direct = await _resolve_prefixed_media_model(model_name, ["image"], db)
+    if direct:
+        return direct
 
     # Search across all providers for this image model
     result = await db.execute(
@@ -996,6 +976,10 @@ async def _find_provider_and_model_for_embedding(model_name: str, provider_id: i
             raise HTTPException(404, detail=f"Model '{model_name}' not found for provider {provider.name}")
         return provider, model_obj
 
+    direct = await _resolve_prefixed_media_model(model_name, ["embedding"], db)
+    if direct:
+        return direct
+
     result = await db.execute(
         select(Model).where(Model.model_id == model_name, Model.model_type == "embedding", Model.is_active == True)
     )
@@ -1035,20 +1019,35 @@ async def embeddings(request: Request, db: AsyncSession = Depends(get_db)):
         raise HTTPException(400, detail="input must be a string or a list of strings")
 
     forwarder = Forwarder(db)
+    rid = _begin_monitor(0, provider.id, model_obj.model_id, _client_ip_of(request), {})
     start = time.time()
+    latency = 0
     try:
         vectors = await forwarder.forward_embeddings(provider, model_obj, api_key, input_texts)
     except ValueError as e:
+        latency = int((time.time() - start) * 1000)
+        forwarder.log_request_bg(
+            0, provider.id, api_key.id, model_obj.model_id,
+            {"_client_ip": _client_ip_of(request)},
+            400, latency, False, str(e)[:500], rid=rid,
+        )
         raise HTTPException(400, detail=str(e))
     except Exception as e:
+        latency = int((time.time() - start) * 1000)
+        forwarder.log_request_bg(
+            0, provider.id, api_key.id, model_obj.model_id,
+            {"_client_ip": _client_ip_of(request)},
+            502, latency, False, f"Embedding request failed: {str(e)[:500]}", rid=rid,
+        )
         raise HTTPException(502, detail=f"Embedding request failed: {str(e)[:500]}")
 
     latency = int((time.time() - start) * 1000)
     try:
-        await forwarder.log_request(
-            0, provider.id, api_key.id, model_obj.model_id, {},
+        forwarder.log_request_bg(
+            0, provider.id, api_key.id, model_obj.model_id,
+            {"_client_ip": _client_ip_of(request)},
             200, latency, False, None,
-            prompt_tokens=0, completion_tokens=0, total_tokens=0,
+            prompt_tokens=0, completion_tokens=0, total_tokens=0, rid=rid,
         )
     except Exception:
         pass
@@ -1075,6 +1074,10 @@ async def _find_provider_and_model_for_transcription(model_name: str, provider_i
         if not model_obj:
             raise HTTPException(404, detail=f"Model '{model_name}' not found for provider {provider.name}")
         return provider, model_obj
+
+    direct = await _resolve_prefixed_media_model(model_name, ["tts", "audio"], db)
+    if direct:
+        return direct
 
     result = await db.execute(
         select(Model).where(Model.model_id == model_name, Model.model_type.in_(["tts", "audio"]), Model.is_active == True)
@@ -1150,6 +1153,10 @@ async def _find_provider_and_model_for_tts(model_name: str, provider_id: int | N
             raise HTTPException(404, detail=f"Model '{model_name}' not found for provider {provider.name}")
         return provider, model_obj
 
+    direct = await _resolve_prefixed_media_model(model_name, ["tts"], db)
+    if direct:
+        return direct
+
     result = await db.execute(
         select(Model).where(Model.model_id == model_name, Model.model_type == "tts", Model.is_active == True)
     )
@@ -1221,6 +1228,10 @@ async def _find_provider_and_model_for_video(model_name: str, provider_id: int |
         if not model_obj:
             raise HTTPException(404, detail=f"Model '{model_name}' not found for provider {provider.name}")
         return provider, model_obj
+
+    direct = await _resolve_prefixed_media_model(model_name, ["video"], db)
+    if direct:
+        return direct
 
     result = await db.execute(
         select(Model).where(Model.model_id == model_name, Model.model_type == "video", Model.is_active == True)

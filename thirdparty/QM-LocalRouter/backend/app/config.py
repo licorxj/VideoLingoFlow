@@ -13,7 +13,7 @@ DATA_DIR.mkdir(exist_ok=True)
 
 class Settings(BaseSettings):
     APP_NAME: str = "LLM API Router"
-    APP_VERSION: str = "2.0.5"
+    APP_VERSION: str = "3.0.0"
     HOST: str = "127.0.0.1"
     BACKEND_PORT: int = 12002
     FRONTEND_PORT: int = 12001
