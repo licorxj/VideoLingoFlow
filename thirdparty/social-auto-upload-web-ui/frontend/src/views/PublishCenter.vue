@@ -33,7 +33,13 @@
             {{ currentPlatformConfig.name }} · 个性化设置
           </span>
         </div>
-        <div class="header-right">
+        <div class="header-right" data-tour="header-tools">
+          <el-tooltip content="重新查看新手引导" placement="bottom">
+            <el-button class="header-btn guide-entry-btn" @click="startGuide">
+              <el-icon><Guide /></el-icon>
+              新手引导
+            </el-button>
+          </el-tooltip>
           <el-button :icon="Document" @click="saveDraft" class="header-btn">
             {{ currentDraftId ? '更新草稿' : '保存草稿' }}
           </el-button>
@@ -87,7 +93,7 @@
           <!-- Cover Section -->
           <div class="media-section cover-section">
             <div class="section-label">封面</div>
-            <div class="cover-grid">
+            <div class="cover-grid" data-tour="cover-grid">
               <CoverCard
                 label="竖版封面"
                 :ratios="['3:4', '9:16']"
@@ -130,7 +136,7 @@
         <div class="divider"></div>
 
         <!-- ===== PLATFORM-SPECIFIC SETTINGS ===== -->
-        <div v-if="currentPlatformConfig && publishAccountIds.size > 0" class="config-section">
+        <div v-if="currentPlatformConfig && publishAccountIds.size > 0" class="config-section" data-tour="platform-settings">
           <div class="section-bar">
             <div class="bar" :style="{ background: currentPlatformConfig.color }"></div>
             <span class="section-label">
@@ -147,6 +153,12 @@
           <div v-if="selectedPlatform === 'xiaohongshu'" class="xhs-warning">
             <el-icon><WarningFilled /></el-icon>
             <span>由于小红书反检测机制比较恶心，如果出现被警告的情况！请立即停止使用小红书渠道！</span>
+          </div>
+
+          <!-- 渠道说明(note)：平台元数据配置, 当前仅百家号配了视频标题说明 -->
+          <div v-if="currentPlatformConfig?.note" class="platform-note">
+            <el-icon><InfoFilled /></el-icon>
+            <span>{{ currentPlatformConfig.note }}</span>
           </div>
 
           <div class="platform-title-desc">
@@ -183,7 +195,7 @@
             :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }"
           >
             <div class="setting-label" :style="{ color: currentPlatformConfig.color }">标签</div>
-            <div class="setting-hint">{{ selectedPlatform === 'douyin' ? '官方活动 + 标签最多 5 个，按回车确认' : selectedPlatform === 'kuaishou' ? '输入标签内容，按回车确认（最多 4 个）' : '输入标签内容，按回车确认' }}</div>
+            <div class="setting-hint">最多 10 个；发布时快手取前 4 个、抖音取前 5 个（活动及正文话题占用名额）</div>
               <el-input
                 v-model="tagInput"
                 placeholder="输入标签内容，按回车添加"
@@ -461,6 +473,153 @@
                   @change="handleBiliCollectionChange"
                 />
               </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">参与话题</div>
+                <RemoteSearchSelect
+                  v-model="form.biliTopicName"
+                  :data="form.biliTopicData"
+                  :fetcher="fetchBiliTopics"
+                  :field-map="{ label: 'name', desc: 'activityText' }"
+                  search-mode="frontend"
+                  :auto-load="false"
+                  empty-behavior="load-all"
+                  placeholder="从 B 站推荐话题中选择"
+                  search-placeholder="输入话题名称,按回车搜索全站话题"
+                  @change="handleBiliTopicChange"
+                />
+              </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">可见范围</div>
+                <div class="radio-row">
+                  <label class="radio-item cursor-pointer">
+                    <input
+                      type="radio"
+                      :name="(selectedAccountId || selectedPlatform) + '-biliVisibility'"
+                      value="public"
+                      v-model="form.biliVisibility"
+                      class="cursor-pointer"
+                    />
+                    <span
+                      :class="['radio-text', { on: form.biliVisibility === 'public' }]"
+                      :style="form.biliVisibility === 'public' ? { borderColor: currentPlatformConfig.color, color: currentPlatformConfig.color } : {}"
+                    >公开可见</span>
+                  </label>
+                  <label class="radio-item cursor-pointer">
+                    <input
+                      type="radio"
+                      :name="(selectedAccountId || selectedPlatform) + '-biliVisibility'"
+                      value="self"
+                      v-model="form.biliVisibility"
+                      class="cursor-pointer"
+                    />
+                    <span
+                      :class="['radio-text', { on: form.biliVisibility === 'self' }]"
+                      :style="form.biliVisibility === 'self' ? { borderColor: currentPlatformConfig.color, color: currentPlatformConfig.color } : {}"
+                    >仅自己可见</span>
+                  </label>
+                </div>
+              </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">互动设置</div>
+                <div class="switch-inline-row">
+                  <div class="tag-option-row">
+                    <el-switch v-model="form.biliCloseDanmaku" size="small" />
+                    <span class="tag-option-label">关闭弹幕</span>
+                  </div>
+                  <div class="tag-option-row">
+                    <el-switch v-model="form.biliCloseComment" size="small" />
+                    <span class="tag-option-label">关闭评论</span>
+                  </div>
+                  <div class="tag-option-row">
+                    <el-switch v-model="form.biliFeaturedComment" size="small" />
+                    <span class="tag-option-label">开启精选评论</span>
+                  </div>
+                </div>
+              </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">粉丝动态</div>
+                <el-input
+                  v-model="form.biliFansDynamic"
+                  type="textarea"
+                  :rows="3"
+                  maxlength="233"
+                  show-word-limit
+                  placeholder="发布时同步一条粉丝动态,有趣的描述会增加上热门的机会(选填)"
+                />
+              </div>
+            </template>
+
+            <!-- 快手账号级字段(选中账号后才显示):作者服务/添加地点/互动设置/查看权限 -->
+            <template v-if="selectedPlatform === 'kuaishou' && selectedAccountId">
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">作者服务</div>
+                <el-select
+                  v-model="form.ksAuthorService"
+                  placeholder="选择服务类型"
+                  clearable
+                  class="cursor-pointer"
+                >
+                  <el-option label="关联小程序" value="关联小程序" />
+                </el-select>
+                <el-input
+                  v-if="form.ksAuthorService === '关联小程序'"
+                  v-model="form.ksMiniAppLink"
+                  placeholder="粘贴从快手APP复制的小程序页面链接"
+                />
+              </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">添加地点</div>
+                <RemoteSearchSelect
+                  v-model="form.ksLocationName"
+                  :data="form.ksLocationData"
+                  :fetcher="fetchKuaishouLocations"
+                  :field-map="{ label: 'name', desc: 'address' }"
+                  search-mode="backend"
+                  empty-behavior="block"
+                  placeholder="输入地点关键词搜索(同城页展示)"
+                  search-placeholder="输入地点关键词,按回车搜索"
+                  @change="handleKsLocationChange"
+                />
+              </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">互动设置</div>
+                <div class="switch-inline-row">
+                  <div class="tag-option-row">
+                    <el-switch v-model="form.ksAllowSameFrame" size="small" />
+                    <span class="tag-option-label">允许别人跟我拍同框</span>
+                  </div>
+                  <div class="tag-option-row">
+                    <el-switch v-model="form.ksAllowDownload" size="small" />
+                    <span class="tag-option-label">允许下载此作品</span>
+                  </div>
+                  <div class="tag-option-row">
+                    <el-switch v-model="form.ksNearbyShow" size="small" />
+                    <span class="tag-option-label">作品展示在同城页</span>
+                  </div>
+                </div>
+              </div>
+              <div class="setting-card" :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }">
+                <div class="setting-label" :style="{ color: currentPlatformConfig.color }">查看权限</div>
+                <div class="radio-row">
+                  <label
+                    v-for="opt in ksVisibilityOptions"
+                    :key="opt"
+                    class="radio-item cursor-pointer"
+                  >
+                    <input
+                      type="radio"
+                      :name="(selectedAccountId || selectedPlatform) + '-ksVisibility'"
+                      :value="opt"
+                      v-model="form.ksVisibility"
+                      class="cursor-pointer"
+                    />
+                    <span
+                      :class="['radio-text', { on: form.ksVisibility === opt }]"
+                      :style="form.ksVisibility === opt ? { borderColor: currentPlatformConfig.color, color: currentPlatformConfig.color } : {}"
+                    >{{ opt }}</span>
+                  </label>
+                </div>
+              </div>
             </template>
 
             <!-- 视频号平台级字段(选中平台就显示,无需先选账号) -->
@@ -600,6 +759,7 @@
               <template v-if="field.key !== 'title' && field.key !== 'description' && field.key !== 'videoFormat'">
                 <div
                   v-if="!field.visibleWhen || form[field.visibleWhen.key] === field.visibleWhen.value"
+                  :data-tour="'field-' + field.key"
                   :class="['setting-card', { 'setting-card--full-row': field.fullRow }]"
                   :style="{ borderColor: currentPlatformConfig.color + '26', background: currentPlatformConfig.color + '0a' }"
                 >
@@ -915,12 +1075,22 @@
       :init-selected="form.channelsDrama"
       @confirm="onChannelsDramaPickerConfirm"
     />
+
+    <!-- 新手引导（首次进入自动播放，可随时点右上角「?」重看） -->
+    <GuideTour
+      ref="tourRef"
+      :steps="publishGuideSteps"
+      @finish="onGuideDone"
+      @skip="onGuideDone"
+    />
   </div>
 </template>
 
 <script setup>
+import { historyApi } from '@/api/v2'
+import { historyVideoSnapshot, limitTags } from '@/utils/publishPreferences'
 import { ref, reactive, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
-import { Upload, Picture, VideoCameraFilled, Delete, Document, WarningFilled, MagicStick, Setting, Promotion, UserFilled, Close, Plus } from '@element-plus/icons-vue'
+import { Upload, Picture, VideoCameraFilled, Delete, Document, WarningFilled, InfoFilled, MagicStick, Setting, Promotion, UserFilled, Close, Plus, Guide } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useAccountStore } from '@/stores/account'
 import { useAppStore } from '@/stores/app'
@@ -930,10 +1100,12 @@ import { http } from '@/utils/request'
 import { accountApi } from '@/api/account'
 import { platformList, getPlatformByKey, platformKeyToId, platformNameToKey } from '@/config/platforms'
 import { validateVideoForPlatform, validateTitleForPlatform, validateDescForPlatform, countCharsWithEmoji } from '@/config/videoLimits'
+import { publishGuideSteps, GUIDE_KEYS, isGuideDone, markGuideDone } from '@/config/guides'
 
 import AccountSidebar from '@/components/AccountSidebar.vue'
 import AccountSelectDialog from '@/components/AccountSelectDialog.vue'
 import BatchSetDialog from '@/components/BatchSetDialog.vue'
+import GuideTour from '@/components/GuideTour.vue'
 import CoverCard from '@/components/CoverCard.vue'
 import CoverEditorDialog from '@/components/CoverEditorDialog.vue'
 import MaterialSelectDialog from '@/components/MaterialSelectDialog.vue'
@@ -955,6 +1127,7 @@ import ChannelsDramaPicker from '@/components/ChannelsDramaPicker.vue'
 import { channelsDramaApi } from '@/api/channels_drama'
 import { xhsApi } from '@/api/xiaohongshu'
 import { biliApi } from '@/api/bilibili'
+import { ksApi } from '@/api/kuaishou'
 import { douyinImageApi } from '@/api/douyinImage'
 import { alipayApi } from '@/api/alipay'
 import { toutiaoApi } from '@/api/toutiao'
@@ -977,6 +1150,14 @@ appStore.loadAccountCheckMode()
 appStore.loadAutoSaveSettings()
 const route = useRoute()
 const router = useRouter()
+
+// ========== 新手引导 ==========
+const tourRef = ref(null)
+
+const startGuide = () => tourRef.value?.start()
+
+// 引导完成/跳过都记为"已看过"，不再自动弹出
+const onGuideDone = () => markGuideDone(GUIDE_KEYS.publish)
 
 // ========== Left Sidebar State ==========
 const expandedGroups = ref(new Set())
@@ -1227,6 +1408,14 @@ function mergeConfig(common, platformDefault, platformOv, accountOv) {
     // B 站合集(账号级)
     biliCollectionName: accountOv?.biliCollectionName ?? platformOv?.biliCollectionName ?? platformDefault?.biliCollectionName ?? '',
     biliCollectionData: accountOv?.biliCollectionData ?? platformOv?.biliCollectionData ?? platformDefault?.biliCollectionData ?? null,
+    // B 站参与话题/可见范围/互动设置/粉丝动态
+    biliTopicName: accountOv?.biliTopicName ?? platformOv?.biliTopicName ?? platformDefault?.biliTopicName ?? '',
+    biliTopicData: accountOv?.biliTopicData ?? platformOv?.biliTopicData ?? platformDefault?.biliTopicData ?? null,
+    biliVisibility: accountOv?.biliVisibility ?? platformOv?.biliVisibility ?? platformDefault?.biliVisibility ?? 'public',
+    biliCloseDanmaku: accountOv?.biliCloseDanmaku ?? platformOv?.biliCloseDanmaku ?? platformDefault?.biliCloseDanmaku ?? false,
+    biliCloseComment: accountOv?.biliCloseComment ?? platformOv?.biliCloseComment ?? platformDefault?.biliCloseComment ?? false,
+    biliFeaturedComment: accountOv?.biliFeaturedComment ?? platformOv?.biliFeaturedComment ?? platformDefault?.biliFeaturedComment ?? false,
+    biliFansDynamic: accountOv?.biliFansDynamic ?? platformOv?.biliFansDynamic ?? platformDefault?.biliFansDynamic ?? '',
     // 视频号合集(账号级)
     channelsCollectionName: accountOv?.channelsCollectionName ?? platformOv?.channelsCollectionName ?? platformDefault?.channelsCollectionName ?? '',
     channelsCollectionData: accountOv?.channelsCollectionData ?? platformOv?.channelsCollectionData ?? platformDefault?.channelsCollectionData ?? null,
@@ -1276,6 +1465,16 @@ function mergeConfig(common, platformDefault, platformOv, accountOv) {
     jdNovel: accountOv?.jdNovel ?? platformOv?.jdNovel ?? platformDefault?.jdNovel ?? '',
     jdNovelData: accountOv?.jdNovelData ?? platformOv?.jdNovelData ?? platformDefault?.jdNovelData ?? null,
     jdDeclaration: accountOv?.jdDeclaration ?? platformOv?.jdDeclaration ?? platformDefault?.jdDeclaration ?? '',
+    // 快手特有:作者服务(关联小程序)/添加地点/互动设置/查看权限
+    ksAuthorService: accountOv?.ksAuthorService ?? platformOv?.ksAuthorService ?? platformDefault?.ksAuthorService ?? '',
+    ksMiniAppLink: accountOv?.ksMiniAppLink ?? platformOv?.ksMiniAppLink ?? platformDefault?.ksMiniAppLink ?? '',
+    ksLocationName: accountOv?.ksLocationName ?? platformOv?.ksLocationName ?? platformDefault?.ksLocationName ?? '',
+    ksLocationData: accountOv?.ksLocationData ?? platformOv?.ksLocationData ?? platformDefault?.ksLocationData ?? null,
+    ksVisibility: accountOv?.ksVisibility ?? platformOv?.ksVisibility ?? platformDefault?.ksVisibility ?? '所有人可见',
+    // 互动设置三项:快手页面默认全勾选,缺省(旧草稿未存过该键)视为 true
+    ksAllowSameFrame: accountOv?.ksAllowSameFrame ?? platformOv?.ksAllowSameFrame ?? platformDefault?.ksAllowSameFrame ?? true,
+    ksAllowDownload: accountOv?.ksAllowDownload ?? platformOv?.ksAllowDownload ?? platformDefault?.ksAllowDownload ?? true,
+    ksNearbyShow: accountOv?.ksNearbyShow ?? platformOv?.ksNearbyShow ?? platformDefault?.ksNearbyShow ?? true,
   }
 }
 
@@ -1331,8 +1530,8 @@ const landscapeCoverFrames = computed(() =>
 const DEFAULT_PLATFORM_CONFIGS = {
   douyin: { title: '', description: '', tags: [], aiContent: '', isOriginal: false, scheduleTime: '', activityId: [], hotspotId: '', hotspotData: null, selectedTag: null, tagType: '', tagValue: '', mixId: '', mixData: null },
   xiaohongshu: { title: '', description: '', aiContent: '', isOriginal: false, scheduleTime: '', tags: [], collectionId: '', collectionName: '', collectionData: null },
-  kuaishou: { title: '', description: '', aiContent: '', isOriginal: false, scheduleTime: '', tags: [] },
-  bilibili: { title: '', description: '', zone: '', tags: [], creationDeclaration: '', biliRepostSource: '', biliKeepSystemTags: true, biliChargingPay: false, isOriginal: false, scheduleTime: '', biliCollectionName: '', biliCollectionData: null },
+  kuaishou: { title: '', description: '', aiContent: '', isOriginal: false, scheduleTime: '', tags: [], ksAuthorService: '', ksMiniAppLink: '', ksLocationName: '', ksLocationData: null, ksVisibility: '所有人可见', ksAllowSameFrame: true, ksAllowDownload: true, ksNearbyShow: true },
+  bilibili: { title: '', description: '', zone: '', tags: [], creationDeclaration: '', biliRepostSource: '', biliKeepSystemTags: true, biliChargingPay: false, isOriginal: false, scheduleTime: '', biliCollectionName: '', biliCollectionData: null, biliTopicName: '', biliTopicData: null, biliVisibility: 'public', biliCloseDanmaku: false, biliCloseComment: false, biliFeaturedComment: false, biliFansDynamic: '' },
   channels: { title: '', description: '', isOriginal: false, scheduleTime: '', tags: [], channelsCollectionName: '', channelsCollectionData: null, channelsLocationName: '', channelsLocationData: null, channelsActivityName: '', channelsActivityData: null, channelsMarkTag: '无需标注', channelsShootDate: '', channelsShootRegion: [], channelsRepostSource: '', channelsDrama: [], channelsLinkType: '', channelsLinkArticleUrl: '', channelsRedEnvelopeUrl: '' },
   baijiahao: { title: '', description: '', isOriginal: false, scheduleTime: '', tags: [] },
   tiktok: { title: '', description: '', aiContent: false, isOriginal: false, scheduleTime: '', tags: [] },
@@ -1351,6 +1550,12 @@ const DEFAULT_PLATFORM_CONFIGS = {
   taobao_guanghe: { title: '', description: '', guangheClaim: '', guangheLinkType: '', guangheProducts: [], guangheShops: [], scheduleTime: '', tags: [] },
   jingmai: { title: '', description: '', jdRelatedType: '', jdProducts: [], jdNovel: '', jdNovelData: null, jdDeclaration: '', scheduleTime: '', tags: [] },
   dayu: { title: '', description: '', creationDeclaration: '', dayuRepostUrl: '', category: '', scheduleTime: '', tags: [] },
+}
+
+for (const p of platformList) {
+  for (const [key, value] of Object.entries(p.defaultSettings || {})) {
+    if (typeof value === 'string' && value.includes('无需')) DEFAULT_PLATFORM_CONFIGS[p.key][key] = value
+  }
 }
 
 const platformConfigs = reactive(JSON.parse(JSON.stringify(DEFAULT_PLATFORM_CONFIGS)))
@@ -1770,20 +1975,9 @@ function addTag() {
     ElMessage.warning('标签已存在')
     return
   }
-  if (selectedPlatform.value === 'douyin') {
-    const ac = form.activityId?.length || 0
-    const tc = form.tags?.length || 0
-    if (ac + tc >= 5) {
-      ElMessage.warning('官方活动 + 标签最多 5 个')
-      return
-    }
-  }
-  if (selectedPlatform.value === 'kuaishou') {
-    const tc = form.tags?.length || 0
-    if (tc >= 4) {
-      ElMessage.warning('快手标签最多 4 个')
-      return
-    }
+  if (form.tags.length >= 10) {
+    ElMessage.warning('标签最多 10 个')
+    return
   }
   form.tags.push(tag)
   tagInput.value = ''
@@ -1794,16 +1988,16 @@ function removeTag(index) {
 }
 
 // 自动提取描述中的 #xxx 到标签数组,并从描述中清除 #xxx 字样
-// maxTags 反应式跟随 selectedPlatform:抖音 5 个(活动+标签总数),其他平台不限
+// 编辑时最多 10 个；提交时按各平台及活动占用名额截取。
 // 但 description 在切平台/账号时会被覆盖(form 重置),所以挂个 watch 即可
 useAutoExtractHashtags({
   form,
   descKey: 'description',
   tagKey: 'tags',
-  // 抖音活动+标签总数 ≤ 5;快手标签 ≤ 4;其他平台不限
-  maxTags: selectedPlatform.value === 'douyin' ? 5 : (selectedPlatform.value === 'kuaishou' ? 4 : undefined),
-  // 抖音:活动数也算占用,需要预留位置;其他平台不预留
-  getReservedTagCount: () => (selectedPlatform.value === 'douyin' ? (form.activityId?.length || 0) : 0),
+  // 输入统一上限，平台截取由提交校验及后端执行。
+  maxTags: 10,
+  // 活动占位在提交时计算。
+  getReservedTagCount: () => 0,
 })
 
 // ========== Douyin-specific Methods ==========
@@ -1909,6 +2103,38 @@ async function fetchBiliCollections(keyword) {
   return {
     list: kw ? all.filter(c => c.name?.toLowerCase().includes(kw)) : all
   }
+}
+
+// B站参与话题 —— RemoteSearchSelect 数据源(关键词分流)
+// 空关键词:后端直连 B站话题接口,按当前标题相关性推荐(下拉打开即展示);
+// 有关键词:调话题搜索接口,搜推荐列表之外的全量话题(2026-11 弹层同源接口)
+async function fetchBiliTopics(keyword) {
+  const kw = keyword?.trim()
+  if (kw) {
+    const resp = await biliApi.searchTopics(selectedAccountId.value, kw)
+    return { list: resp.data?.list || [] }
+  }
+  const resp = await biliApi.getTopics(selectedAccountId.value, form.title || '')
+  return { list: resp.data?.list || [] }
+}
+
+// ===== 快手特有:添加地点/查看权限 =====
+const ksVisibilityOptions = ['所有人可见', '好友可见', '仅自己可见']
+
+// 快手添加地点 —— RemoteSearchSelect 数据源(后端搜索模式)
+// 数据源:后端浏览器代发打开快手发布页→选地区→拦截 poi/search(单次 30-60s,
+// 后端有 5 分钟缓存);POI 城市限定为账号/IP 所在城市,与快手产品行为一致
+async function fetchKuaishouLocations(keyword) {
+  const kw = keyword?.trim()
+  if (!kw) return { list: [] }
+  const resp = await ksApi.searchPosition(selectedAccountId.value, kw)
+  return { list: resp.data?.position_list || [] }
+}
+
+// 快手地点选择回调:v-model 已把地点名绑到 form.ksLocationName,
+// 这里把完整对象(含 address)存进 ksLocationData 供回显与发布
+function handleKsLocationChange(poi) {
+  form.ksLocationData = (poi && poi.name) ? poi : null
 }
 
 // 抖音合集(mix)—— RemoteSearchSelect 数据源(前端过滤模式,空关键词清空)
@@ -2025,6 +2251,16 @@ function handleBiliCollectionChange(col) {
     form.biliCollectionData = col
   } else {
     form.biliCollectionData = null
+  }
+}
+
+// B站话题选择回调:v-model 已把话题名绑到 form.biliTopicName,
+// 这里把完整对象存到 form.biliTopicData 便于回显与校验
+function handleBiliTopicChange(topic) {
+  if (topic && topic.name) {
+    form.biliTopicData = topic
+  } else {
+    form.biliTopicData = null
   }
 }
 
@@ -2909,11 +3145,28 @@ onMounted(async () => {
   publishAccountIds.clear()
   filteredIds.forEach(id => publishAccountIds.add(id))
 
+  if (route.query.retryBatch && route.query.retryItem) {
+    try {
+      const res = await historyApi.getBatch(route.query.retryBatch)
+      const snapshot = historyVideoSnapshot(res.data, route.query.retryItem, accountStore.accounts, DEFAULT_PLATFORM_CONFIGS, platformNameToKey)
+      videoQueue.value = [snapshot]
+      currentVideoIndex.value = 0
+      applyVideoSnapshot(snapshot)
+      ElMessage.success('已恢复失败视频，仅选择该失败账号。请检查配置后重新提交；定时已清空。')
+    } catch (e) {
+      ElMessage.error(e.message || '失败记录恢复失败')
+    }
+  }
   const draftId = route.query.draft
   if (draftId) {
     restoreDraft(Number(draftId))
   }
   startAutoSaveTimer()
+
+  // 首次进入自动播放新手引导（稍等页面渲染稳定后再启动）
+  if (!isGuideDone(GUIDE_KEYS.publish)) {
+    setTimeout(() => tourRef.value?.start(), 600)
+  }
 })
 
 // ========== 批量发布：逐视频校验 + 提交 ==========
@@ -2922,7 +3175,9 @@ function resolveAccountConfigFor(state, platformKey, accountId) {
   const accountOv = state.accountOverrides?.[accountId] || null
   const platformOv = state.platformOverrides?.[platformKey] || null
   const platformDefault = state.platformConfigs?.[platformKey] || null
-  return mergeConfig(state.commonConfig || {}, platformDefault, platformOv, accountOv)
+  const merged = mergeConfig(state.commonConfig || {}, platformDefault, platformOv, accountOv)
+  merged.tags = limitTags(platformKey, merged, countDescriptionHashtags(merged.description))
+  return merged
 }
 
 const _DECLARATION_PLATFORMS = {
@@ -2942,6 +3197,25 @@ const _DECLARATION_PLATFORMS = {
   // channels 不必填
 }
 
+// 错误类型 → 用户能看懂的「怎么解决」提示（确认弹窗展开行展示）
+const _ERROR_HINTS = {
+  '作品声明': '该平台发布时必须选择作品声明，请在右侧「发布设置」中选择，或用顶部「批量设置」一键填写',
+  '标题': '请填写视频标题后再发布',
+  '封面': '请上传封面图（横版或竖版至少一张）',
+  '转载来源(B站)': '创作声明选了「内容为转载」，B站要求必须填写转载来源',
+  '转载来源(支付宝)': '作者声明选了「内容为转载」，支付宝要求必须填写转载来源地址',
+  '原文链接(大鱼号)': '信息来源选了「转载」，大鱼号要求必须填写原文链接',
+  '视频校验': '视频时长/大小或文案长度超出平台限制，详见下方各账号说明',
+  '爱奇艺标题': '爱奇艺标题最多 30 个字符，请缩短标题',
+  '爱奇艺描述/标签': '爱奇艺描述+标签合计最多 450 个字符，请精简内容',
+  '百家号描述/标签': '百家号描述+标签合计最多 50 个字符、标签最多 10 个，请精简内容',
+  '京东标题': '京东标题需要 5~27 个字，请调整标题长度',
+  '抖音话题': '抖音话题总数最多 5 个（描述#话题 + 官方活动 + 标签），请删除多余话题',
+  '小红书话题': '小红书话题总数最多 10 个（描述#话题 + 标签），请删除多余话题',
+  '快手标签': '快手标签最多 4 个，请删除多余标签',
+  '视频文件': '请先上传视频文件',
+}
+
 // 单个视频快照的发布前校验（collect-all）：返回错误消息数组（空数组 = 通过）。
 // 由旧 publishAll 的校验段移植，参数化为快照状态。
 function collectVideoErrors(state) {
@@ -2956,7 +3230,7 @@ function collectVideoErrors(state) {
     || Object.values(aOvs).some(ov => ov && (ov.videoLandscape || ov.videoPortrait))
     || Object.values(pOvs).some(ov => ov && (ov.videoLandscape || ov.videoPortrait))
   if (!hasAnyVideo) {
-    return ['缺少视频文件']
+    return [{ type: '视频文件', hint: _ERROR_HINTS['视频文件'], accounts: [] }]
   }
 
   // 2. 至少一张封面（扫 3 个源）
@@ -3222,14 +3496,12 @@ function collectVideoErrors(state) {
     errors.push({ type: '快手标签', accounts: kuaishouAccountsTooManyTags })
   }
 
-  // 压缩成字符串数组（确认弹窗展开行展示用）
-  return errors.map(e => {
-    const list = e.accounts || [e.type]
-    const shown = list.length > 3
-      ? list.slice(0, 3).join('、') + ` 等 ${list.length} 项`
-      : list.join('、')
-    return `【${e.type}】${shown}`
-  })
+  // 结构化输出：{ type 问题名, hint 怎么解决, accounts 受影响账号 }（确认弹窗展开行展示用）
+  return errors.map(e => ({
+    type: e.type,
+    hint: _ERROR_HINTS[e.type] || '',
+    accounts: e.accounts || [],
+  }))
 }
 
 // 点「批量发布」：逐视频校验 → Cookie 预检（通过视频的账号并集）→ 弹确认框
@@ -3452,11 +3724,31 @@ function formatSize(bytes) {
     flex-wrap: wrap;
     justify-content: flex-end;
 
+    // 新手引导入口：虚线幽灵按钮，辅助属性不与主操作抢视觉
+    .guide-entry-btn {
+      background: transparent;
+      border: 1px dashed rgba($overlay-rgb, 0.28);
+      box-shadow: none;
+      color: $text-secondary;
+      padding: 8px 14px;
+
+      &:hover {
+        background: rgba($brand-start, 0.08);
+        border-color: rgba($brand-start, 0.5);
+        color: $brand-start;
+        box-shadow: none;
+      }
+    }
+
     .header-btn {
-      // el-button 默认 padding 8px 15px / font-size 14px / height 32px
-      // 想要更紧凑一点,小分辨率下自动缩
+      // 与主按钮统一高度(40px),消除「普通按钮矮一截」的参差感
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: 500;
       @media (max-width: 1280px) {
-        padding: 6px 12px !important;
+        height: 36px;
+        padding: 0 12px !important;
         font-size: 12px !important;
       }
     }
@@ -3468,7 +3760,7 @@ function formatSize(bytes) {
       box-shadow: 0 4px 20px rgba($brand-start, 0.35) !important;
       font-weight: 700;
       letter-spacing: 0.04em;
-      padding: 10px 24px !important;
+      padding: 0 24px !important;
 
       &:hover {
         box-shadow: 0 6px 28px rgba($brand-start, 0.5) !important;
@@ -3522,6 +3814,25 @@ function formatSize(bytes) {
 
   .el-icon {
     font-size: 20px;
+    flex-shrink: 0;
+  }
+}
+
+// 渠道说明(note)：中性提示条, 不用小红书警告的红/闪烁样式
+.platform-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  margin-bottom: 16px;
+  background: rgba(#3385ff, 0.08);
+  border: 1px solid rgba(#3385ff, 0.3);
+  border-radius: 8px;
+  color: #3385ff;
+  font-size: 13px;
+
+  .el-icon {
+    font-size: 16px;
     flex-shrink: 0;
   }
 }
@@ -4010,6 +4321,18 @@ function formatSize(bytes) {
     }
   }
 
+  // 原生 el-select 触发器(分区/创作声明等):与 RemoteSearchSelect 同款边距
+  // 内边距加大 + 最小高度 40px,覆盖 size="small" 的 24px 扁高
+  :deep(.el-select__wrapper) {
+    padding: 6px 14px;
+    min-height: 40px;
+  }
+
+  // 下拉框与 label/卡片边缘的外间距(直接子级,避免叠加 RemoteSearchSelect 自身 margin)
+  > .el-select {
+    margin: 4px 0;
+  }
+
   .radio-row {
     display: flex;
     gap: 8px;
@@ -4354,6 +4677,17 @@ html.dark .guanghe-add-card:hover {
   gap: 8px;
   margin-top: 10px;
   flex-wrap: wrap;
+}
+/* 开关组单行排列(B站/快手互动设置):排不下时自动换行,不再各占一行 */
+.switch-inline-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+
+  .tag-option-row {
+    margin-top: 0;
+  }
 }
 .tag-option-label {
   font-size: 13px;
