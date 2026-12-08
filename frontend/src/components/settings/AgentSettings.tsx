@@ -10,6 +10,7 @@ import {
   FolderSearch,
   Loader2,
   PlugZap,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -98,12 +99,34 @@ export default function AgentSettings() {
   const [installing, setInstalling] = useState<string | null>(null);
   const [installNotice, setInstallNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [modelCatalog, setModelCatalog] = useState<
-    { id: string; name: string; api: string; provider: string; baseUrl: string; reasoning: boolean; contextWindow: number; maxTokens: number }[]
+    { id: string; name: string; api?: string; provider: string; baseUrl?: string; reasoning?: boolean; contextWindow?: number }[]
   >([]);
-  const [modelProvider, setModelProvider] = useState("openai");
+  const [modelProvider, setModelProvider] = useState("");
   const [modelSearch, setModelSearch] = useState("");
+  const [modelsRefreshing, setModelsRefreshing] = useState(false);
+  const [modelsNotice, setModelsNotice] = useState("");
   const [clearingCache, setClearingCache] = useState<"sessions" | "models" | "staging" | "all" | null>(null);
   const [cacheNotice, setCacheNotice] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+
+  const applyCatalog = (models: { id: string; name: string; api?: string; provider: string; reasoning?: boolean; contextWindow?: number }[]) => {
+    setModelCatalog(models);
+    setModelProvider((prev) => (prev && models.some((m) => m.provider === prev)) ? prev : (models[0]?.provider ?? ""));
+  };
+
+  const refreshRouterModels = async () => {
+    setModelsRefreshing(true);
+    setModelsNotice("");
+    try {
+      await piRpcApi.refreshModels();
+      const catalog = await piRpcApi.modelCatalog();
+      applyCatalog(catalog.models);
+      setModelsNotice(`已从路由器刷新 ${catalog.models.length} 个模型`);
+    } catch (error) {
+      setModelsNotice(normalizeApiError(error).message);
+    } finally {
+      setModelsRefreshing(false);
+    }
+  };
 
   const load = () =>
     piRpcApi
@@ -115,9 +138,10 @@ export default function AgentSettings() {
       .scan("docs")
       .then(({ data }) => setDocs(data as { name: string; path: string }[]))
       .catch(() => undefined);
+    // 模型清单真源是 agent/config/models.json（全部走项目大模型路由器）
     piRpcApi
-      .models()
-      .then(({ data }) => setModelCatalog(data))
+      .modelCatalog()
+      .then((catalog) => applyCatalog(catalog.models))
       .catch(() => undefined);
   }, []);
 
@@ -340,7 +364,7 @@ export default function AgentSettings() {
                 从暂存目录安装
               </h4>
               <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                将安装包目录放入 data/workspace/pi-install-staging/ 后即可安装。
+                将安装包目录放入 agent/data/staging/ 后即可安装。
                 项目专用默认自动授权；系统级需在下方列表手动放行。
               </p>
             </div>
@@ -365,7 +389,7 @@ export default function AgentSettings() {
               </div>
             )) : (
               <div className="px-2 py-3 text-center text-[11px] text-muted-foreground">
-                暂存目录为空，先将安装包放入 data/workspace/pi-install-staging/
+                暂存目录为空，先将安装包放入 agent/data/staging/
               </div>
             )}
           </div>
@@ -528,15 +552,26 @@ export default function AgentSettings() {
             <div className="mt-4 rounded-lg border border-border/55 bg-muted/25 p-4">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-primary" />
-                <h4 className="text-sm font-semibold">从 Pi 模型数据库选择</h4>
+                <h4 className="text-sm font-semibold">从模型路由器选择</h4>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto h-7 px-2 text-[11px]"
+                  disabled={modelsRefreshing}
+                  onClick={() => void refreshRouterModels()}
+                  title="把路由器 /v1/models 的清单写入 agent/config/models.json"
+                >
+                  <RefreshCw className={`mr-1 h-3 w-3 ${modelsRefreshing ? "animate-spin" : ""}`} />
+                  {modelsRefreshing ? "刷新中" : "刷新清单"}
+                </Button>
               </div>
               <p className="mt-1 text-[11px] leading-4 text-muted-foreground">
-                沿用 Pi 内置模型目录（{modelCatalog.length ? `${modelCatalog.length} 个模型` : "加载中…"}）。选择 Provider 与模型后自动填充
-                Base URL 与模型名，你只需填入对应平台的 API Key 即可。
+                模型清单来自项目大模型路由器（{modelCatalog.length ? `${modelCatalog.length} 个模型 / ${new Set(modelCatalog.map((item) => item.provider)).size} 个模型组` : "加载中…"}），
+                全部请求经路由器转发，无需单独填写 Base URL 与 API Key。
               </p>
               <div className="mt-3 grid gap-3 md:grid-cols-2">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Provider
+                  模型组
                   <select
                     className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm text-foreground"
                     value={modelProvider}
@@ -569,7 +604,8 @@ export default function AgentSettings() {
                       <button
                         key={`${item.provider}-${item.id}`}
                         type="button"
-                        onClick={() => update({ custom_base_url: item.baseUrl, custom_model: item.id })}
+                        onClick={() => update({ custom_model: item.id })}
+                        title={item.id}
                         className={`flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors ${selected ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-muted"}`}
                       >
                         <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
@@ -578,40 +614,9 @@ export default function AgentSettings() {
                       </button>
                     );
                   })}
-                {!modelCatalog.some((item) => item.provider === modelProvider) && <div className="px-2 py-3 text-center text-xs text-muted-foreground">该 Provider 暂无模型</div>}
+                {!modelCatalog.some((item) => item.provider === modelProvider) && <div className="px-2 py-3 text-center text-xs text-muted-foreground">该模型组暂无模型</div>}
               </div>
-            </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-3">
-              {[
-                [
-                  "custom_base_url",
-                  "API Base URL",
-                  "https://api.example.com/v1",
-                ],
-                ["custom_api_key", "API Key", "登录对应平台获取并粘贴到此处"],
-                ["custom_model", "模型名称", "model-id"],
-              ].map(([key, label, placeholder]) => (
-                <label
-                  key={key}
-                  className="text-xs font-medium text-muted-foreground"
-                >
-                  {label}
-                  <input
-                    type={key === "custom_api_key" ? "password" : "text"}
-                    className="mt-1.5 w-full rounded-lg border border-border/60 bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
-                    value={settings[key as keyof PiAgentSettings] as string}
-                    placeholder={placeholder}
-                    onChange={(event) =>
-                      setSettings({ ...settings, [key]: event.target.value })
-                    }
-                    onBlur={(event) =>
-                      update({
-                        [key]: event.target.value,
-                      } as Partial<PiAgentSettings>)
-                    }
-                  />
-                </label>
-              ))}
+              {modelsNotice && <p className="mt-2 text-[11px] text-muted-foreground">{modelsNotice}</p>}
             </div>
             </>
           )}

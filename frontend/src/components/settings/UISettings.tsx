@@ -13,6 +13,7 @@ import {
   Home,
   Layers,
   History,
+  Bot,
   Eye,
   EyeOff,
   Mic2,
@@ -58,6 +59,7 @@ const FONT_FAMILIES: { id: FontFamily; label: string; value: string }[] = [
 ];
 
 const DEFAULT_PAGES = [
+  { id: "/agents", label: "智能体", icon: Bot },
   { id: "/", label: "工作流编排", icon: Home },
   { id: "/batch", label: "批量工作台", icon: Layers },
   { id: "/history", label: "历史项目", icon: History },
@@ -385,7 +387,7 @@ export default function UISettings() {
         <p className="text-xs text-muted-foreground">
           "启动应用时自动跳转到的页面"
         </p>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 gap-2">
           {DEFAULT_PAGES.map((p) => {
             const Icon = p.icon;
             const active = defaultPage === p.id;

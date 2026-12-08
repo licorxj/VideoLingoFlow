@@ -6,7 +6,9 @@ import { Textarea } from "@/components/ui/textarea";
 import AgentSettings from "@/components/settings/AgentSettings";
 import { normalizeApiError } from "@/api/client";
 import { nativeFileDialog } from "@/api/files";
-import { piRpcApi, type PiEvent, type PiHistorySession } from "@/api/piRpc";
+import { piRpcApi, type PiHistorySession } from "@/api/piRpc";
+import { createAgUiEventSource, type AgUiEventSource } from "@/lib/aguiSocket";
+import type { AgentModel } from "@/lib/agentBackends";
 import { cn } from "@/lib/utils";
 
 marked.setOptions({ gfm: true, breaks: true });
@@ -82,6 +84,10 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
   const [sessionEpoch, setSessionEpoch] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [history, setHistory] = useState<PiHistorySession[]>([]);
+  const [models, setModels] = useState<AgentModel[]>([]);
+  const [model, setModel] = useState("");
+  const [modelOpen, setModelOpen] = useState(false);
+  const modelBoxRef = useRef<HTMLDivElement>(null);
   const [attachments, setAttachments] = useState<string[]>([]);
   const [mentionMenu, setMentionMenu] = useState<null | { kind: "integration" | "doc"; query: string }>(null);
   const [mentionOptions, setMentionOptions] = useState<{ label: string; value: string; sub: string }[]>([]);
@@ -92,10 +98,10 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
   const [size, setSize] = useState<WindowSize | null>(null);
   const [dragging, setDragging] = useState(false);
   const [resizing, setResizing] = useState(false);
-  const eventSourceRef = useRef<EventSource | null>(null);
+  const eventSourceRef = useRef<AgUiEventSource | null>(null);
   const sessionIdRef = useRef<string | null>(null);
   const sessionsRef = useRef<Partial<Record<AssistantKind, string>>>({});
-  const eventSourcesRef = useRef<Partial<Record<AssistantKind, EventSource>>>({});
+  const eventSourcesRef = useRef<Partial<Record<AssistantKind, AgUiEventSource>>>({});
   const thinkingRef = useRef("");
   const lastSeqRef = useRef(0);
   const lastDiagRef = useRef(0);
@@ -182,30 +188,29 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
     });
   }, []);
 
-  const bindEventSource = useCallback((source: EventSource) => {
-    source.addEventListener("pi_event", (event) => {
-      const payload = JSON.parse((event as MessageEvent).data) as PiEvent;
-      if (typeof payload.seq === "number") lastSeqRef.current = Math.max(lastSeqRef.current, payload.seq);
-      if (payload.type === "agent_start") { setBusy(true); setStatus("正在思考"); thinkingRef.current = ""; }
-      if (payload.type === "agent_end" || payload.type === "agent_settled") { setBusy(false); setStatus("已连接"); thinkingRef.current = ""; }
-      if (payload.type === "pi_error") { setBusy(false); setStatus(payload.error || "Pi 运行失败"); thinkingRef.current = ""; }
-      const delta = payload.assistantMessageEvent;
+  // 统一 AG-UI 消费层：与 Toonflow 创作 Agent 共用 aguiSocket 的事件分发。
+  // 后端 /api/pi/sessions/{id}/events 已直出标准 AG-UI 事件，此处不再解析私有协议。
+  const connectEvents = useCallback((sid: string): AgUiEventSource => createAgUiEventSource({
+    url: piRpcApi.eventsUrl(sid),
+    after: lastSeqRef.current,
+    onSeq: (seq) => { lastSeqRef.current = Math.max(lastSeqRef.current, seq); },
+    onRunStarted: () => { setBusy(true); setStatus("正在思考"); thinkingRef.current = ""; },
+    onReasoningStart: () => { thinkingRef.current = ""; },
+    onReasoning: (delta) => { thinkingRef.current += delta; },
+    onReasoningEnd: () => { commitThinking(); },
+    onText: (delta) => {
       if (!delta) return;
-      if (delta.type === "thinking_start") { thinkingRef.current = ""; }
-      else if (delta.type === "thinking_delta" && delta.delta) { thinkingRef.current += delta.delta; }
-      else if (delta.type === "thinking_end") { commitThinking(); }
-      else if (delta.type === "text_delta" && delta.delta) {
-        const text = delta.delta;
-        setMessages((items) => {
-          const last = items[items.length - 1];
-          if (last?.role === "assistant") return [...items.slice(0, -1), { ...last, text: last.text + text }];
-          const thinking = thinkingRef.current.trim() || undefined;
-          thinkingRef.current = "";
-          return [...items, { role: "assistant", text, thinking }];
-        });
-      }
-    });
-    source.onerror = () => {
+      setMessages((items) => {
+        const last = items[items.length - 1];
+        if (last?.role === "assistant") return [...items.slice(0, -1), { ...last, text: last.text + delta }];
+        const thinking = thinkingRef.current.trim() || undefined;
+        thinkingRef.current = "";
+        return [...items, { role: "assistant", text: delta, thinking }];
+      });
+    },
+    onRunFinished: () => { setBusy(false); setStatus("已连接"); thinkingRef.current = ""; },
+    onRunError: (message) => { setBusy(false); setStatus(message || "Pi 运行失败"); thinkingRef.current = ""; },
+    onError: () => {
       // EventSource 会自动重连。先向后端询问真实诊断原因，避免只显示笼统的「事件连接中断」。
       const now = Date.now();
       if (now - lastDiagRef.current > 8000) {
@@ -221,13 +226,13 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
       } else {
         setStatus("Pi 事件连接中断，正在重连…");
       }
-    };
-  }, [commitThinking]);
+    },
+  }), [commitThinking]);
 
   useEffect(() => {
     let disposed = false;
     setStatus("正在连接 Pi");
-    piRpcApi.createSession(`agent-${assistant}`, current.prompt).then(({ data }) => {
+    piRpcApi.createSession(`agent-${assistant}`, current.prompt, model || undefined).then(({ data }) => {
       if (disposed) return;
       setSessionId(data.session_id);
       sessionIdRef.current = data.session_id;
@@ -236,14 +241,35 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
       lastSeqRef.current = data.seq || 0;
       setStatus("已连接");
       onReady?.();
-      const source = new EventSource(`${piRpcApi.eventsUrl(data.session_id)}?after=${lastSeqRef.current}`, { withCredentials: true });
+      const source = connectEvents(data.session_id);
       eventSourceRef.current = source;
       eventSourcesRef.current[assistant]?.close();
       eventSourcesRef.current[assistant] = source;
-      bindEventSource(source);
     }).catch((error) => setStatus(normalizeApiError(error).message));
     return () => { disposed = true; };
-  }, [assistant, current.prompt, onReady, sessionEpoch, bindEventSource]);
+  }, [assistant, current.prompt, onReady, sessionEpoch, connectEvents, model]);
+
+  // 模型目录（真源 agent/config/models.json，全部走项目模型路由器）
+  useEffect(() => {
+    piRpcApi.modelCatalog().then((catalog) => setModels(catalog.models)).catch(() => setModels([]));
+  }, []);
+
+  useEffect(() => {
+    if (!modelOpen) return;
+    const onDown = (event: MouseEvent) => {
+      if (modelBoxRef.current && !modelBoxRef.current.contains(event.target as Node)) setModelOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [modelOpen]);
+
+  // 切换模型需要重建 Pi 会话（模型在建会话时生效），等价于新建对话
+  const chooseModel = useCallback((next: string) => {
+    setModelOpen(false);
+    if (next === model) return;
+    setModel(next);
+    setSessionEpoch((value) => value + 1);
+  }, [model]);
 
   useEffect(() => () => {
     Object.values(eventSourcesRef.current).forEach((source) => source?.close());
@@ -310,8 +336,11 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
     } else {
       piRpcApi.scan("docs").then(({ data }) => {
         const items = (data as { name: string; path: string }[]).map((doc) => {
-          const rel = doc.path.replace(/\\/g, "/").split("/backend/config/agent/docs/")[1];
-          return { label: doc.name, value: `&doc:${rel || doc.name}`, sub: "文档" };
+          const normalized = doc.path.replace(/\\/g, "/");
+          const rel = (normalized.includes("/agent/instructions/")
+            ? normalized.split("/agent/instructions/")[1]
+            : normalized.split("/backend/config/agent/docs/")[1]) || doc.name;
+          return { label: doc.name, value: `&doc:${rel}`, sub: "文档" };
         });
         setMentionOptions(items);
       }).catch(() => setMentionOptions([]));
@@ -393,9 +422,8 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
       setMessages(data.messages || item.messages);
       lastSeqRef.current = data.seq || 0;
       stickToBottomRef.current = true;
-      const source = new EventSource(`${piRpcApi.eventsUrl(data.session_id)}?after=${lastSeqRef.current}`, { withCredentials: true });
+      const source = connectEvents(data.session_id);
       eventSourceRef.current = source;
-      bindEventSource(source);
     }
     setStatus("已恢复历史会话");
     setHistoryOpen(false);
@@ -539,6 +567,65 @@ export default function PiAssistantWindow({ visible = true, onClose, onMinimize,
           <div className="min-w-0">
             <div className="truncate text-[13px] font-semibold leading-4">{current.label}</div>
             <div className="truncate text-[11px] leading-4 text-muted-foreground">{current.description}</div>
+          </div>
+          <div ref={modelBoxRef} className="relative ml-auto shrink-0">
+            <button
+              type="button"
+              onClick={() => setModelOpen((value) => !value)}
+              disabled={busy}
+              title={model || "跟随 config.yaml 的 pi.model"}
+              className="flex max-w-[220px] items-center gap-1 rounded-full border border-black/[0.08] bg-white/70 px-2.5 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary disabled:opacity-50 dark:bg-card/70"
+            >
+              <span className="truncate">
+                {model ? (models.find((m) => m.id === model)?.name || model) : "默认模型"}
+              </span>
+              <ChevronDown className={cn("h-3 w-3 shrink-0 transition-transform", modelOpen && "rotate-180")} />
+            </button>
+            {modelOpen && (
+              <div className="absolute right-0 top-full z-50 mt-1 w-72 overflow-hidden rounded-xl border border-border/60 bg-background/95 shadow-xl backdrop-blur-xl">
+                <div className="max-h-72 overflow-y-auto p-1.5">
+                  <button
+                    type="button"
+                    onClick={() => chooseModel("")}
+                    className={cn("flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[11px] hover:bg-muted", !model && "text-primary")}
+                  >
+                    <span>默认（跟随配置）</span>
+                    {!model && <Check className="h-3 w-3" />}
+                  </button>
+                  {models.length === 0 && (
+                    <div className="px-2 py-3 text-center text-[11px] text-muted-foreground">模型目录不可用</div>
+                  )}
+                  {[...new Set(models.map((m) => m.provider))]
+                    .sort((a, b) => {
+                      const ca = models.some((m) => m.provider === a && m.configured);
+                      const cb = models.some((m) => m.provider === b && m.configured);
+                      return Number(cb) - Number(ca) || a.localeCompare(b);
+                    })
+                    .slice(0, 20).map((provider) => (
+                    <div key={provider} className="mt-1">
+                      <div className="flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+                        <span>{provider}</span>
+                        {models.some((m) => m.provider === provider && m.configured)
+                          ? <span className="rounded bg-emerald-500/10 px-1 text-[9px] text-emerald-600">可用</span>
+                          : <span className="rounded bg-muted px-1 text-[9px]">未配置 Key</span>}
+                      </div>
+                      {models.filter((m) => m.provider === provider).slice(0, 15).map((m) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => chooseModel(m.id)}
+                          title={m.id}
+                          className={cn("flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11px] hover:bg-muted", m.id === model && "text-primary")}
+                        >
+                          <span className="truncate">{m.name}</span>
+                          {m.id === model && <Check className="h-3 w-3 shrink-0" />}
+                        </button>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
         {/* 消息流 */}

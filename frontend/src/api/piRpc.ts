@@ -20,22 +20,6 @@ export interface PiChatMessage {
   thinking?: string;
 }
 
-export interface PiEvent {
-  type: string;
-  seq?: number;
-  message?: { role?: string; content?: unknown };
-  assistantMessageEvent?: {
-    type?: string;
-    delta?: string;
-    content?: string;
-    kind?: string;
-    thinking?: string;
-  };
-  toolName?: string;
-  isError?: boolean;
-  error?: string;
-}
-
 export interface PiHistorySession {
   id: number;
   session_id: string;
@@ -54,6 +38,14 @@ export interface PiIntegration {
   path: string;
   enabled: boolean;
 }
+
+export interface PiAttachment {
+  name: string;
+  path: string;
+  size: number;
+  mime_type: string;
+  is_image: boolean;
+}
 export interface PiExpertPackSkill {
   slug: string;
   installed: boolean;
@@ -67,6 +59,40 @@ export interface PiExpertPack {
   source: string;
   skills: PiExpertPackSkill[];
 }
+/** 工作台智能体的持久化记录（设置 + 对话历史 + 事件），字段名与后端 pi_agent_studio 对齐 */
+export interface StudioAgentRecord {
+  agent_id: string;
+  name: string;
+  preset_id: string;
+  system_prompt: string;
+  backend_id: string;
+  project_id: string;
+  session_id: string;
+  model: string;
+  seq: number;
+  config: Record<string, unknown>;
+  messages: unknown[];
+  events: unknown[];
+  status: string;
+  created_at?: number;
+  updated_at?: number;
+}
+
+export interface AgentTemplate {
+  id: string;
+  name: string;
+  icon: string;
+  category: string;
+  description: string;
+  system_prompt: string;
+  suggestions: string[];
+  model: string;
+  builtin: boolean;
+  sort_order: number;
+  created_at: number;
+  updated_at: number;
+}
+
 export interface PiAgentSettings {
   model_mode: "router" | "custom";
   custom_base_url: string;
@@ -90,10 +116,11 @@ export interface PiAgentSettings {
 }
 
 export const piRpcApi = {
-  createSession: (projectId: string, systemPrompt?: string) =>
+  createSession: (projectId: string, systemPrompt?: string, model?: string) =>
     client.post<PiSession>("/api/pi/sessions", {
       project_id: projectId,
       system_prompt: systemPrompt,
+      model,
     }),
   getSession: (sessionId: string) =>
     client.get<PiSession>(`/api/pi/sessions/${encodeURIComponent(sessionId)}`),
@@ -102,12 +129,23 @@ export const piRpcApi = {
     message: string,
     streamingBehavior?: "steer" | "followUp",
     attachments?: string[],
+    images?: string[],
   ) =>
     client.post(`/api/pi/sessions/${encodeURIComponent(sessionId)}/prompt`, {
       message,
       streaming_behavior: streamingBehavior,
       attachments,
+      images,
     }),
+  /** 浏览器上传附件/图片，返回服务端绝对路径（可直接放进 prompt 的 attachments/images） */
+  uploadAttachment: (sessionId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return client.post<PiAttachment>(
+      `/api/pi/sessions/${encodeURIComponent(sessionId)}/attachments`,
+      form,
+    );
+  },
   abort: (sessionId: string) =>
     client.post(`/api/pi/sessions/${encodeURIComponent(sessionId)}/abort`),
   close: (sessionId: string) =>
@@ -165,19 +203,67 @@ export const piRpcApi = {
       "/api/pi/cache/clear",
       { category },
     ),
-  models: () =>
-    client.get<
-      {
+  // 智能体模板库（统一解包 data，调用方直接拿到业务数据）
+  listTemplates: async () => (await client.get<AgentTemplate[]>("/api/pi/templates")).data,
+  saveTemplate: async (values: Partial<AgentTemplate>) =>
+    (await client.post<AgentTemplate>("/api/pi/templates", { values })).data,
+  deleteTemplate: async (id: string) =>
+    (await client.delete<{ success: boolean; id: string }>(
+      `/api/pi/templates/${encodeURIComponent(id)}`,
+    )).data,
+  exportTemplates: async () =>
+    (await client.get<{ version: number; templates: AgentTemplate[] }>(
+      "/api/pi/templates/export",
+    )).data,
+  importTemplates: async (templates: AgentTemplate[]) =>
+    (await client.post<{ count: number; templates: AgentTemplate[] }>(
+      "/api/pi/templates/import",
+      { templates },
+    )).data,
+  // 智能体工作台（设置 + 对话历史持久化）
+  studioAgents: async () =>
+    (await client.get<StudioAgentRecord[]>("/api/pi/studio/agents")).data,
+  saveStudioAgents: async (agents: StudioAgentRecord[]) =>
+    (await client.put<{ count: number; agents: StudioAgentRecord[] }>(
+      "/api/pi/studio/agents", { agents },
+    )).data,
+  /** Agent 可选模型（真源 agent/config/models.json，按模型组分组） */
+  modelCatalog: async () => {
+    const { data } = await client.get<{
+      source: string;
+      base_url: string;
+      count: number;
+      groups: { name: string; count: number }[];
+      models: {
         id: string;
         name: string;
-        api: string;
         provider: string;
-        baseUrl: string;
-        reasoning: boolean;
-        contextWindow: number;
-        maxTokens: number;
-      }[]
-    >("/api/pi/settings/models"),
+        group?: string;
+        api?: string;
+        reasoning?: boolean;
+        contextWindow?: number;
+      }[];
+    }>("/api/pi/settings/models");
+    return {
+      source: data.source,
+      baseUrl: data.base_url,
+      groups: data.groups ?? [],
+      models: (data.models ?? []).map((m) => ({
+        id: m.id,
+        name: m.name || m.id,
+        provider: m.group || m.provider,
+        api: m.api,
+        reasoning: m.reasoning,
+        contextWindow: m.contextWindow,
+        configured: true,
+      })),
+    };
+  },
+  /** 把项目大模型路由器的模型清单刷新写入 agent/config/models.json */
+  refreshModels: () =>
+    client.post<{ success: boolean; count: number; groups: { name: string; count: number }[]; baseUrl: string }>(
+      "/api/pi/settings/models/refresh",
+    ),
   install: (
     kind: "skill" | "mcp",
     name: string,

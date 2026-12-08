@@ -17657,7 +17657,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=txt2music",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=txt2music",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -17855,7 +17855,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=instrumental",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=instrumental",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -17993,7 +17993,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=lyrics",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=lyrics",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -18104,7 +18104,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=extend",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=extend",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -18303,7 +18303,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=cover",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=cover",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -18476,7 +18476,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=add_instrumental",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=add_instrumental",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -18637,7 +18637,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=add_vocals",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=add_vocals",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -18807,7 +18807,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=separate",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=separate",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -18929,7 +18929,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=to_wav",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=to_wav",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19006,7 +19006,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=upload_extend",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=upload_extend",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19181,7 +19181,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=persona",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=persona",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19296,7 +19296,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=replace_section",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=replace_section",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19443,7 +19443,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=music_video",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=music_video",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19527,7 +19527,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=timestamped",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=timestamped",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19600,7 +19600,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=sounds",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=sounds",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19826,7 +19826,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=mashup",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=mashup",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -19944,7 +19944,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=boost_style",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=boost_style",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -20037,7 +20037,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=cover_art",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=cover_art",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -20104,7 +20104,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=voice_clone",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=voice_clone",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -20289,7 +20289,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=midi",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=midi",
         "placeholder": "跟随接口默认模型"
       },
       {
@@ -20373,7 +20373,7 @@ export const FALLBACK_NODE_TYPES = [
         "label": "模型",
         "type": "api-select",
         "colSpan": "half",
-        "apiEndpoint": "/api/musicgen-interfaces/default/models-for-node?mode=recovery",
+        "apiEndpoint": "/api/musicgen-interfaces/kieai_music/models-for-node?mode=recovery",
         "placeholder": "跟随接口默认模型"
       },
       {

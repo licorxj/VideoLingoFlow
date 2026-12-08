@@ -18,6 +18,7 @@ import { BatchRoleModal } from "./dubbing/dialogs/BatchRoleModal";
 import { ImportTextModal } from "./dubbing/dialogs/ImportTextModal";
 import { ChapterExportModal } from "./dubbing/dialogs/ChapterExportModal";
 import { AIDialogueModal } from "./dubbing/dialogs/AIDialogueModal";
+import { EmotionDesignModal } from "./dubbing/dialogs/EmotionDesignModal";
 import { AICharacterModal } from "./dubbing/dialogs/AICharacterModal";
 import { AddCharacterModal } from "./dubbing/dialogs/AddCharacterModal";
 import { BindVoiceModal } from "./dubbing/dialogs/BindVoiceModal";
@@ -117,6 +118,7 @@ function DubbingWorkspaceInner() {
   const [addCharacterOpen, setAddCharacterOpen] = useState(false);
   const [bindVoiceOpen, setBindVoiceOpen] = useState(false);
   const [aiDialogueOpen, setAiDialogueOpen] = useState(false);
+  const [emotionDesignOpen, setEmotionDesignOpen] = useState(false);
   const [aiCharacterOpen, setAiCharacterOpen] = useState(false);
   const [previewSectionOpen, setPreviewSectionOpen] = useState(false);
   const [exportedAudioOpen, setExportedAudioOpen] = useState(false);
@@ -264,6 +266,7 @@ function DubbingWorkspaceInner() {
   }, [projectId, selectedIds, dispatch, load]);
 
   const handleToolbarAIDialogue = useCallback(() => setAiDialogueOpen(true), []);
+  const handleToolbarEmotionDesign = useCallback(() => setEmotionDesignOpen(true), []);
 
   const handleToolbarTextClean = useCallback(() => setTextCleanOpen(true), []);
 
@@ -743,30 +746,28 @@ function DubbingWorkspaceInner() {
     [projectId, selectedChapterId, load, dispatch],
   );
 
-  // AIDialogueModal
+  // AIDialogueModal：仅填充说话人与文本，且先清空当前项目再填充（不追加）
   const handleAIDialogueApply = useCallback(
     async (
       dialogues: Array<{
         speaker: string;
         text: string;
-        emotion: string;
-        tone_description: string;
       }>,
     ) => {
       dispatch({ type: "SET_BUSY", payload: "ai-dialogue" });
       try {
-        // Use the dialogue results as a text plan
         const sentences = dialogues.map((d) => ({
           text: d.text,
           character_name: d.speaker,
-          emotion: d.emotion,
-          tone_description: d.tone_description,
         }));
         await voiceForgeApi.applyTextPlan(projectId, {
           chapter_title: "AI对话",
           sentences,
+          replace: true,
         });
         setAiDialogueOpen(false);
+        // 清空后旧章节已不存在，重置选中项，否则 shownSentences 会过滤出空白
+        dispatch({ type: "SET_CHAPTER", payload: null });
         await load();
       } catch {
         dispatch({ type: "SET_ERROR", payload: "应用AI对话失败" });
@@ -776,6 +777,11 @@ function DubbingWorkspaceInner() {
     },
     [projectId, load, dispatch],
   );
+
+  // EmotionDesignModal：应用情绪设计后刷新句子
+  const handleEmotionDesignApplied = useCallback(async () => {
+    await load();
+  }, [load]);
 
   // AICharacterModal
   const handleAICharacterApply = useCallback(
@@ -976,6 +982,7 @@ function DubbingWorkspaceInner() {
                 onSelectAll={handleSelectAll}
                 onDelete={handleDelete}
                 onAIDialogue={handleToolbarAIDialogue}
+                onEmotionDesign={handleToolbarEmotionDesign}
                 onTextClean={handleToolbarTextClean}
                 onSentenceSplit={handleToolbarSentenceSplit}
                 onBatchRole={handleToolbarBatchRole}
@@ -1076,9 +1083,18 @@ function DubbingWorkspaceInner() {
           .map((s) => s.edited_text || s.text)
           .join("\n")}
         characterNames={characters.map((c) => c.name)}
-        emotionTags={emotionTags}
         onApply={handleAIDialogueApply}
         busy={busy === "ai-dialogue"}
+      />
+
+      <EmotionDesignModal
+        open={emotionDesignOpen}
+        onOpenChange={setEmotionDesignOpen}
+        projectId={projectId}
+        sentences={shownSentences}
+        emotionTags={emotionTags}
+        onApplied={handleEmotionDesignApplied}
+        busy={busy === "emotion-design"}
       />
 
       <AICharacterModal

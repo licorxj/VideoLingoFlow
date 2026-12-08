@@ -52,6 +52,7 @@ import client from "@/api/client";
 import { settingsApi } from "@/api/settings";
 import toonflowApi, { ProjectCreatePayload, TfProject, TfVoiceItem } from "@/api/toonflow";
 import { useCanvasWheelGuard } from "@/lib/canvasWheelGuard";
+import { createTfAgentClient } from "@/lib/aguiSocket";
 
 // ---------------- 快照类型 ----------------
 interface Snapshot {
@@ -615,53 +616,88 @@ export default function CreationCanvas() {
   const flowWrapperRef = useRef<HTMLDivElement>(null);
   useCanvasWheelGuard(flowWrapperRef);
 
-  // ---------------- Agent 会话（WS 单向推送，Agent 服务端执行） ----------------
-  const wsRef = useRef<WebSocket | null>(null);
+  // ---------------- Agent 会话（AG-UI 协议，/ws/tf-agent-agui） ----------------
   const [agentBusy, setAgentBusy] = useState(false);
 
   const appendLine = useCallback((m: Omit<ChatMessage, "role">) => {
     setMessages((prev) => [...prev, { role: "assistant" as const, ...m }]);
   }, []);
 
-  const ensureWs = useCallback(() => {
-    if (wsRef.current && wsRef.current.readyState <= WebSocket.OPEN) return wsRef.current;
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    const ws = new WebSocket(`${proto}://${location.host}/ws/tf-agent`);
-    ws.onmessage = (evt) => {
-      try {
-        const data = JSON.parse(evt.data);
-        if (data.type === "message") appendLine({ kind: "md", text: data.content || "" });
-        else if (data.type === "thinking") appendLine({ kind: "note", text: `💭 ${String(data.text || "").slice(-300)}` });
-        else if (data.type === "tool") {
-          const args = typeof data.args === "object" ? JSON.stringify(data.args) : String(data.args || "");
-          appendLine({ kind: "tool", text: `${data.name} ${args.slice(0, 160)}` });
-        } else if (data.type === "tool_result") {
-          appendLine({ kind: "tool_result", text: String(data.preview || "") });
-        } else if (data.type === "warn") appendLine({ kind: "note", text: `⚠️ ${data.message}` });
-        else if (data.type === "error") appendLine({ kind: "note", text: `⛔ ${data.message}` });
-        else if (data.type === "done") setAgentBusy(false);
-      } catch { /* ignore */ }
-    };
-    ws.onclose = () => { wsRef.current = null; setAgentBusy(false); };
-    wsRef.current = ws;
-    return ws;
+  // 流式拼接：AG-UI 以增量 delta 推送文本/思考，需聚合成单条消息再渲染
+  const streamingRef = useRef<{ kind: "md" | "note"; text: string; prefix: string } | null>(null);
+  const toolArgsRef = useRef("");
+  const [, forceTick] = useState(0);
+
+  const flushStream = useCallback(() => {
+    const s = streamingRef.current;
+    if (!s) return;
+    streamingRef.current = null;
+    appendLine({ kind: s.kind, text: s.text });
   }, [appendLine]);
+
+  const pushStream = useCallback((kind: "md" | "note", prefix: string, delta: string) => {
+    if (!delta) return;
+    const s = streamingRef.current;
+    if (s && s.kind === kind) {
+      s.text += delta;
+    } else {
+      flushStream();
+      streamingRef.current = { kind, prefix, text: prefix + delta };
+    }
+    forceTick((t) => t + 1);
+  }, [flushStream]);
+
+  const breakStream = useCallback(() => {
+    flushStream();
+    forceTick((t) => t + 1);
+  }, [flushStream]);
+
+  // 切换项目（或卸载）时重建 AG-UI 客户端；appendLine/pushStream/breakStream 均稳定
+  const agentClientRef = useRef<ReturnType<typeof createTfAgentClient> | null>(null);
+  useEffect(() => {
+    streamingRef.current = null;
+    toolArgsRef.current = "";
+    if (!activeId) {
+      agentClientRef.current?.close();
+      agentClientRef.current = null;
+      return;
+    }
+    const client = createTfAgentClient({
+      projectId: activeId,
+      agent: "production",
+      onRunStarted: () => { breakStream(); setAgentBusy(true); },
+      onText: (delta) => pushStream("md", "", delta),
+      onReasoning: (delta) => pushStream("note", "💭 ", delta),
+      onToolStart: (name) => { breakStream(); appendLine({ kind: "tool", text: `🔧 ${name}` }); },
+      onToolArgs: (delta) => { toolArgsRef.current += delta; },
+      onToolEnd: () => {
+        const buf = toolArgsRef.current.trim();
+        if (buf) appendLine({ kind: "note", text: `   参数: ${buf.slice(0, 160)}` });
+        toolArgsRef.current = "";
+        breakStream();
+      },
+      onToolResult: (content) => { breakStream(); appendLine({ kind: "tool_result", text: content }); },
+      onWarn: (msg) => { breakStream(); appendLine({ kind: "note", text: `⚠️ ${msg}` }); },
+      onRunError: (msg) => { breakStream(); appendLine({ kind: "note", text: `⛔ ${msg}` }); },
+      onRunFinished: () => { breakStream(); setAgentBusy(false); },
+    });
+    agentClientRef.current = client;
+    return () => { client.close(); agentClientRef.current = null; };
+  }, [activeId, appendLine, pushStream, breakStream]);
 
   const sendChat = () => {
     const text = draft.trim();
     if (!text || !activeId) return;
-    const ws = ensureWs();
-    const doSend = () => {
-      setMessages((prev) => [...prev, { role: "user", text }]);
-      setAgentBusy(true);
-      ws.send(JSON.stringify({ type: "chat", projectId: activeId, agent: "production", text }));
-    };
-    if (ws.readyState === WebSocket.OPEN) doSend();
-    else {
-      ws.onopen = () => doSend();
-    }
+    setMessages((prev) => [...prev, { role: "user", text }]);
+    setAgentBusy(true);
+    agentClientRef.current?.send(text);
     setDraft("");
   };
+
+  // 渲染时把正在流式的片段作为最后一条临时消息拼接进去
+  const displayMessages: ChatMessage[] = streamingRef.current
+    ? [...messages, { role: "assistant", kind: streamingRef.current.kind, text: streamingRef.current.text } as ChatMessage]
+    : messages;
 
   const activeProject = projects.find((p) => p.id === activeId);
 
@@ -835,7 +871,7 @@ export default function CreationCanvas() {
             {activeProject && <span className="ml-auto text-xs text-muted-foreground truncate max-w-[110px]">{activeProject.name}</span>}
           </div>
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
-            {messages.map((m, i) => {
+            {displayMessages.map((m, i) => {
               if (m.kind === "tool") {
                 return (
                   <div key={i} className="text-[11px] font-mono text-muted-foreground/90 truncate max-w-[92%]" title={m.text}>

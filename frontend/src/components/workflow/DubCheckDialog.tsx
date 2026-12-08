@@ -466,6 +466,46 @@ export default function DubCheckDialog({ open, taskId, dubPath, onClose }: Props
     }
   };
 
+  // 使用原音片段：把该句参考音频（原音）复制为配音片段，跳过 TTS 合成
+  const useOriginal = async (indices: number[]) => {
+    if (!dubPath || indices.length === 0) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await client.post("/api/dub-check/use-original", {
+        path: dubPath,
+        task_id: taskId || "",
+        indices,
+      });
+      const data = res.data || {};
+      const nextSegments = (data.segments || segments) as DubSegment[];
+      pendingScrollTop.current = tableScrollRef.current?.scrollTop ?? 0;
+      setSegments(nextSegments);
+      // 使用原音后变速比率趋近 1，刷新这些行的重生速率默认值
+      setSpeeds((prev) => {
+        const next = { ...prev };
+        nextSegments.forEach((s) => {
+          if (indices.includes(s.index)) next[s.index] = computeRatio(s);
+        });
+        return next;
+      });
+      setTick(Date.now());
+      setDirty((prev) => {
+        const next = { ...prev };
+        indices.forEach((i) => delete next[i]);
+        return next;
+      });
+      const failed = (data.results || []).filter((r: any) => !r.success);
+      if (failed.length) {
+        setError(`${failed.length} 条未能使用原音：${failed.map((f: any) => `#${f.index}（${f.error || "失败"}）`).join("、")}`);
+      }
+    } catch (e: any) {
+      setError(e?.response?.data?.detail || e?.message || "使用原音片段失败");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (!open) return null;
 
   return createPortal(
@@ -914,6 +954,16 @@ export default function DubCheckDialog({ open, taskId, dubPath, onClose }: Props
                   </td>
                   <td className="px-3 py-2.5">
                     <div className="flex flex-col gap-1">
+                      <button
+                        type="button"
+                        disabled={busy || !seg.ref_audio_exists}
+                        title={seg.ref_audio_exists ? "将该句参考音频（原音）复制为配音片段，跳过 TTS 合成" : "该句暂无参考音频（原音片段）"}
+                        onClick={() => useOriginal([seg.index])}
+                        className="inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-md border border-teal-500/40 bg-teal-500/10 px-2 py-1 text-[15px] font-medium text-teal-600 shadow-sm hover:bg-teal-500/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-teal-300"
+                      >
+                        <Music className="h-3 w-3" />
+                        使用原音片段
+                      </button>
                       <button
                         type="button"
                         disabled={busy}

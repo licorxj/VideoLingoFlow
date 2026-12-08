@@ -2,6 +2,7 @@ import {
   CheckSquare,
   Trash2,
   Bot,
+  WandSparkles,
   Eraser,
   Scissors,
   Users,
@@ -27,6 +28,7 @@ interface DubbingToolbarProps {
   onSelectAll: () => void;
   onDelete: () => void;
   onAIDialogue: () => void;
+  onEmotionDesign: () => void;
   onTextClean: () => void;
   onSentenceSplit: () => void;
   onBatchRole: () => void;
@@ -55,6 +57,7 @@ export function DubbingToolbar({
   onSelectAll,
   onDelete,
   onAIDialogue,
+  onEmotionDesign,
   onTextClean,
   onSentenceSplit,
   onBatchRole,
@@ -112,6 +115,17 @@ export function DubbingToolbar({
         >
           <Bot className="h-4 w-4" />
           AI提取对话
+        </Button>
+
+        {/* 情绪设计按钮 */}
+        <Button
+          variant="ai-soft"
+          size="sm"
+          onClick={onEmotionDesign}
+          className="gap-1.5"
+        >
+          <WandSparkles className="h-4 w-4" />
+          情绪设计
         </Button>
 
         {/* 文本清洗按钮 */}

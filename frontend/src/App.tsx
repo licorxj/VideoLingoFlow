@@ -26,6 +26,7 @@ const LLMRouter = lazy(() => import("./pages/llm-router"));
 const AiEditingDesk = lazy(() => import("./pages/AiEditingDesk"));
 const MaterialLibrary = lazy(() => import("./pages/MaterialLibrary"));
 const CreationCanvas = lazy(() => import("./pages/creation-canvas/CreationCanvas"));
+const AgentStudio = lazy(() => import("./pages/AgentStudio"));
 const Collaboration = lazy(() => import("./pages/Collaboration"));
 const Community = lazy(() => import("./pages/Community"));
 const Guide = lazy(() => import("./pages/Guide"));
@@ -111,6 +112,7 @@ export default function App() {
       <WelcomeModal />
       <Routes>
         <Route element={<AppLayout />}>
+          <Route path="/agents" element={<AgentStudio />} />
           <Route path="/" element={<Workbench />} />
           <Route path="/batch" element={<BatchWorkshop />} />
           <Route path="/history" element={<History />} />

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { Boxes, Cable, Check, FolderOpen, Loader2, RefreshCw, Search, Sparkles, X } from "lucide-react";
+import { Boxes, Cable, Check, ExternalLink, FolderOpen, Loader2, RefreshCw, Search, ShoppingBag, Sparkles, X } from "lucide-react";
 import client from "@/api/client";
 import { cn } from "@/lib/utils";
 
@@ -156,7 +156,19 @@ export default function SkillMcpPickerDialog({
             <span className="text-sm font-semibold">选择{label}</span>
             <span className="hidden truncate text-[11px] text-muted-foreground/80 md:inline">安装智能体或者专家团，请打开小π智能助手安装</span>
           </div>
-          <button type="button" onClick={onClose} className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="关闭"><X className="h-4 w-4" /></button>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => window.open(kind === "packs" ? "https://skillhub.cn/skillspackage" : "https://skillhub.cn/skills?category=design-media&sortBy=score", "_blank", "noopener,noreferrer")}
+              title={kind === "packs" ? "在浏览器打开 SkillHUB 在线专家库" : "在浏览器打开 SkillHUB 在线市场"}
+              className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1.5 text-[11px] font-semibold text-primary transition-colors hover:bg-primary/15"
+            >
+              {kind === "packs" ? <Boxes className="h-3.5 w-3.5" /> : <ShoppingBag className="h-3.5 w-3.5" />}
+              {kind === "packs" ? "打开在线专家库" : "在线skill市场"}
+              <ExternalLink className="h-3 w-3 text-primary/70" />
+            </button>
+            <button type="button" onClick={onClose} className="rounded-md p-1.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive" title="关闭"><X className="h-4 w-4" /></button>
+          </div>
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-[1.1fr_0.9fr]">

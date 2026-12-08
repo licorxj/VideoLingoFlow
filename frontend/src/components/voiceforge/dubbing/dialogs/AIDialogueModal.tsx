@@ -19,13 +19,10 @@ interface AIDialogueModalProps {
   projectId: string;
   text: string;
   characterNames: string[];
-  emotionTags: Array<{ id: string; name: string }>;
   onApply: (
     dialogues: Array<{
       speaker: string;
       text: string;
-      emotion: string;
-      tone_description: string;
     }>,
   ) => void;
   busy: boolean;
@@ -48,8 +45,6 @@ const NARRATION_STYLES = [
 interface DialogueResult {
   speaker: string;
   text: string;
-  emotion: string;
-  tone_description: string;
   selected: boolean;
 }
 
@@ -59,7 +54,6 @@ export function AIDialogueModal({
   projectId,
   text: sourceText,
   characterNames,
-  emotionTags,
   onApply,
   busy,
 }: AIDialogueModalProps) {
@@ -94,16 +88,12 @@ export function AIDialogueModal({
       const sentences: Array<{
         speaker?: string;
         text?: string;
-        emotion?: string;
-        tone_description?: string;
       }> = res.data?.sentences ?? [];
       const parsed: DialogueResult[] = sentences
         .filter((s) => (s.text ?? "").trim())
         .map((s) => ({
           speaker: s.speaker || "旁白",
           text: (s.text ?? "").trim(),
-          emotion: s.emotion || "neutral",
-          tone_description: s.tone_description || "",
           selected: true,
         }));
       if (parsed.length === 0) {
@@ -133,11 +123,9 @@ export function AIDialogueModal({
     const selected = results.filter((r) => r.selected);
     if (selected.length) {
       onApply(
-        selected.map(({ speaker, text, emotion, tone_description }) => ({
+        selected.map(({ speaker, text }) => ({
           speaker,
           text,
-          emotion,
-          tone_description,
         })),
       );
     }
@@ -157,7 +145,7 @@ export function AIDialogueModal({
             AI 提取对话
           </DialogTitle>
           <DialogDescription>
-            从文本中提取对话和旁白，分配角色与情绪标签。
+            仅从文本稿（小说、剧本等）中提取对话与旁白并分配说话人，不设计情绪与语气。情绪与语气请使用「情绪设计」。确认应用后将清空当前内容再填充。
           </DialogDescription>
         </DialogHeader>
 
@@ -222,25 +210,6 @@ export function AIDialogueModal({
           </div>
         )}
 
-        {/* Emotion tags display */}
-        {emotionTags.length > 0 && (
-          <div>
-            <label className="mb-1 block text-xs font-medium text-muted-foreground">
-              可用情绪标签
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {emotionTags.map((tag) => (
-                <span
-                  key={tag.id}
-                  className="rounded-full border border-border/60 bg-muted/30 px-2 py-0.5 text-xs text-muted-foreground"
-                >
-                  {tag.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
         {/* Source text input */}
         <div>
           <label className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -249,7 +218,7 @@ export function AIDialogueModal({
           <textarea
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="粘贴需要提取对话的文本…"
+            placeholder="粘贴小说、剧本等文本稿…"
             className="voice-input min-h-28 resize-y"
           />
         </div>
@@ -299,8 +268,6 @@ export function AIDialogueModal({
                     <th className="w-10 p-2 text-center">#</th>
                     <th className="p-2 text-left">说话人</th>
                     <th className="p-2 text-left">文本</th>
-                    <th className="p-2 text-left">情绪</th>
-                    <th className="p-2 text-left">语气描述</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -333,16 +300,8 @@ export function AIDialogueModal({
                           {r.speaker}
                         </span>
                       </td>
-                      <td className="max-w-[200px] truncate p-2 text-sm">
+                      <td className="max-w-[420px] truncate p-2 text-sm">
                         {r.text}
-                      </td>
-                      <td className="p-2">
-                        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs">
-                          {r.emotion}
-                        </span>
-                      </td>
-                      <td className="max-w-[120px] truncate p-2 text-xs text-muted-foreground">
-                        {r.tone_description}
                       </td>
                     </tr>
                   ))}

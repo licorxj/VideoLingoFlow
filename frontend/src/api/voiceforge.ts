@@ -223,6 +223,12 @@ export const voiceForgeApi = {
   splitPreview: (projectId: string, data: Record<string, unknown>) => client.post(`/api/voiceforge/projects/${projectId}/text/split-preview`, data),
   aiSplitPreview: (projectId: string, data: Record<string, unknown>) => client.post(`/api/voiceforge/projects/${projectId}/text/ai-split`, data, { timeout: 180000 }),
   aiDialoguePreview: (projectId: string, data: Record<string, unknown>) => client.post(`/api/voiceforge/projects/${projectId}/text/ai-dialogue`, data, { timeout: 180000 }),
+  aiEmotionDesign: (projectId: string, data: { sentences: Array<{ id: string; speaker: string; text: string }> }) =>
+    client.post<{ tags: string[]; sentences: Array<{ id: string; index: number; speaker: string; text: string; emotion: string; tone_description: string }> }>(
+      `/api/voiceforge/projects/${projectId}/text/ai-emotion-design`, data, { timeout: 180000 },
+    ),
+  applyEmotionDesign: (projectId: string, items: Array<{ id: string; emotion: string; tone_description: string }>) =>
+    client.post<{ updated: number }>(`/api/voiceforge/projects/${projectId}/text/apply-emotion-design`, { items }),
   aiChapterPreview: (projectId: string, data: Record<string, unknown>) => client.post(`/api/voiceforge/projects/${projectId}/text/ai-chapters`, data, { timeout: 180000 }),
   applyTextPlan: (projectId: string, data: Record<string, unknown>) => client.post(`/api/voiceforge/projects/${projectId}/text/apply`, data),
   synthesize: (sentenceId: string, interfaceId?: string, model?: string) =>

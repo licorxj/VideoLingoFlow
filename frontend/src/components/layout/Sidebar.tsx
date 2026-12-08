@@ -25,11 +25,13 @@ import {
   Sparkles,
   Library,
   Boxes,
+  Bot,
 } from "lucide-react";
 import SkillMcpPickerDialog, { type PickerKind } from "@/components/workflow/SkillMcpPickerDialog";
 
 const NAV_GROUPS = [
   [
+    { to: "/agents", icon: Bot, label: "智能体" },
     { to: "/", icon: LayoutDashboard, label: "工作流编排" },
     { to: "/batch", icon: Layers, label: "批量工作台" },
     { to: "/history", icon: History, label: "历史项目" },
