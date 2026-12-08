@@ -23,6 +23,7 @@ from services.draft_merge import (
     merge_config, validate_draft_for_publish, build_platform_kwargs,
     _get_account_default_config,
 )
+from services.work_stats_sync import get_sync_status, trigger_bind, trigger_sync
 
 ext_api = Blueprint('ext_api', __name__, url_prefix='/api/v2')
 
@@ -379,6 +380,40 @@ def queue_status():
 
 # ========== 发布历史 ==========
 
+def _get_latest_work_stats(detail_id):
+    """查 publish_work_stats 该明细最新一行快照 → stats dict。
+
+    无快照（未同步过 / 表尚不存在）时各字段为 null；
+    synced_at 为最新快照 captured_at 的北京时间。
+    """
+    stats = {"views": None, "likes": None, "favorites": None,
+             "comments": None, "share": None, "synced_at": None}
+    if not detail_id:
+        return stats
+    try:
+        conn = _db_conn()
+        row = conn.execute(
+            "SELECT views, likes, favorites, comments, share, captured_at"
+            " FROM publish_work_stats WHERE detail_id = ?"
+            " ORDER BY id DESC LIMIT 1",
+            (detail_id,),
+        ).fetchone()
+        conn.close()
+    except Exception:
+        return stats
+    if not row:
+        return stats
+    stats.update({
+        "views": row['views'],
+        "likes": row['likes'],
+        "favorites": row['favorites'],
+        "comments": row['comments'],
+        "share": row['share'],
+        "synced_at": _to_beijing_time(row['captured_at']),
+    })
+    return stats
+
+
 def _normalize_detail_row(d):
     """把 publish_details 1 行 dict 规范化：JSON 反序列化 account_configs + 计算 duration"""
     try:
@@ -412,6 +447,8 @@ def _normalize_detail_row(d):
     elif plat in _PLATFORM_KEY_TO_NAME:
         # 是拼音 key,转成中文名
         d['platform'] = _PLATFORM_KEY_TO_NAME[plat]
+    # 注入作品数据统计快照（最新一行；无快照时各字段 null）
+    d['stats'] = _get_latest_work_stats(d.get('id'))
     return d
 
 
@@ -427,6 +464,7 @@ def _serialize_batch_with_items(b, items):
         )
     # 兜底：当 batch 列上的 material_id 都为空（封面是从视频抽帧得到的，没有 materials.id）时，
     # 从第一个 detail 的 account_configs 里取 coverLandscape / coverPortrait / thumbnail_path。
+    # 文章发布(type=article)的封面存于 coverStoredPath(如 covers/2026/10/23/uuid.jpg)。
     fallback_cover_url = ''
     if items:
         first_cfg = items[0].get('account_configs') or {}
@@ -434,7 +472,28 @@ def _serialize_batch_with_items(b, items):
             _resolve_cover_from_path(first_cfg.get('coverLandscape', ''))
             or _resolve_cover_from_path(first_cfg.get('coverPortrait', ''))
             or _resolve_cover_from_path(first_cfg.get('thumbnail_path', ''))
+            or _resolve_cover_from_path(first_cfg.get('coverStoredPath', ''))
         )
+    # 图集批次(type=image)未单独选封面时,landscape/portrait_cover_material_id
+    # 均为空,而图集明细没有 coverLandscape 等字段 → 兜底链全部落空。
+    # 取 image_material_ids 首图作为封面(2026-11-10)
+    image_first_cover_url = ''
+    if not fallback_cover_url and b.get('type') == 'image':
+        try:
+            image_ids = json.loads(b.get('image_material_ids') or '[]')
+            if image_ids:
+                image_first_cover_url = _resolve_cover_url(image_ids[0])
+        except (json.JSONDecodeError, TypeError):
+            pass
+    # 批次级聚合统计：各 detail 最新快照同指标分别求和（全 null 则省略该键）。
+    # detail 的 stats 已由 _normalize_detail_row 注入，这里直接累加即可。
+    aggregate_stats = {}
+    for d_item in items:
+        st = d_item.get('stats') or {}
+        for key in ('views', 'likes', 'favorites', 'comments', 'share'):
+            v = st.get(key)
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                aggregate_stats[key] = aggregate_stats.get(key, 0) + v
     return {
         'id': b['id'],
         'type': b['type'],
@@ -444,7 +503,8 @@ def _serialize_batch_with_items(b, items):
         'portrait_cover_material_id': b.get('portrait_cover_material_id', ''),
         'cover_url': _resolve_cover_url(b.get('landscape_cover_material_id', ''))
                     or _resolve_cover_url(b.get('portrait_cover_material_id', ''))
-                    or fallback_cover_url,
+                    or fallback_cover_url
+                    or image_first_cover_url,
         'account_count': b.get('account_count', 0),
         'success_count': b.get('success_count', 0),
         'failed_count': b.get('failed_count', 0),
@@ -456,6 +516,7 @@ def _serialize_batch_with_items(b, items):
         'created_at': _to_beijing_time(b.get('created_at')),
         'started_at': _to_beijing_time(b.get('started_at')),
         'finished_at': _to_beijing_time(b.get('finished_at')),
+        'aggregate_stats': aggregate_stats,
         'items': items,
     }
 
@@ -661,6 +722,53 @@ def delete_history_batch(batch_id):
         conn.close()
 
 
+# ========== 作品回链与数据统计同步 ==========
+
+@ext_api.route('/history/<batch_id>/bind-works', methods=['POST'])
+def bind_batch_works(batch_id):
+    """手动补绑：对该批次全部 success 明细立即执行一次绑定。
+
+    复用 services.work_stats_sync.trigger_bind：先清空退避计数
+    （bind_exhausted 复位），再按 §2.2 匹配规则立即重试，返回每个 detail 的结果。
+    Response 200: {"code": 200, "data": [{detail_id, batch_id, bound,
+                   publish_url, work_id, reason}, ...]}
+    Response 409: {"code": 409, "msg": "已有绑定/同步任务在进行中..."}
+    """
+    try:
+        results = trigger_bind(batch_id)
+        return jsonify({"code": 200, "data": results})
+    except RuntimeError as e:
+        return jsonify({"code": 409, "msg": str(e)}), 409
+    except Exception as e:
+        return jsonify({"code": 500, "msg": str(e)}), 500
+
+
+@ext_api.route('/works/sync', methods=['POST'])
+def works_sync():
+    """立即触发一轮统计同步（异步执行）。
+
+    Body: {"detail_ids": [str, ...]}（可选；缺省同步窗口期内全部明细）
+    Response 200: {"code": 200, "data": {"started": true}}
+    Response 400: detail_ids 不是数组
+    """
+    data = request.get_json(silent=True) or {}
+    detail_ids = data.get('detail_ids')
+    if detail_ids is not None and not isinstance(detail_ids, list):
+        return jsonify({"code": 400, "msg": "detail_ids 必须是数组"}), 400
+    started = trigger_sync(detail_ids)
+    return jsonify({"code": 200, "data": {"started": started}})
+
+
+@ext_api.route('/works/sync-status', methods=['GET'])
+def works_sync_status():
+    """统计同步运行状态（历史页/设置页展示用）。
+
+    Response 200: {"code": 200, "data": {running, last_synced_at,
+                   interval_minutes, enabled}}
+    """
+    return jsonify({"code": 200, "data": get_sync_status()})
+
+
 # ========== 统计数据 ==========
 
 @ext_api.route('/stats', methods=['GET'])
@@ -748,15 +856,32 @@ def get_settings():
             "autoSaveInterval": "10",
             "accountCheckMode": "pre-publish",
             "batchTaskInterval": "0",
+            "manualReview": "false",
+            # 作品数据统计同步（services/work_stats_sync.py）：
+            # 同步间隔分钟（0=关闭）/ 同步窗口天数 / 绑定窗口天数
+            "workStatsSyncInterval": "60",
+            "workStatsSyncWindowDays": "30",
+            "workStatsBindWindowDays": "2",
         }
         defaults.update(settings)
+        # manualReview 归一化为小写字符串 'true'/'false'
+        # （历史上可能存过 'True'/'False'/布尔，大小写不一致会让前端下拉无法匹配）
+        if 'manualReview' in defaults:
+            defaults['manualReview'] = (
+                'true' if str(defaults['manualReview']).strip().lower()
+                in ('1', 'true', 'yes') else 'false'
+            )
+        else:
+            defaults['manualReview'] = 'false'
         # 转换布尔值类型
         for key in ['autoFillTitle', 'autoSaveDraft']:
             if key in defaults:
                 defaults[key] = defaults[key] in ('true', 'True', '1', True)
         # 转换数值类型
         for key in ['publishInterval', 'maxConcurrent', 'heartbeatInterval',
-                    'autoSaveInterval', 'batchTaskInterval']:
+                    'autoSaveInterval', 'batchTaskInterval',
+                    'workStatsSyncInterval', 'workStatsSyncWindowDays',
+                    'workStatsBindWindowDays']:
             if key in defaults:
                 try:
                     defaults[key] = int(defaults[key])
@@ -1028,6 +1153,10 @@ def _active_draft_view(draft_data):
 def _extract_draft_title(draft_data):
     """从草稿数据中提取标题（第一个非空的平台标题）"""
     draft_data = _active_draft_view(draft_data)
+    # 文章草稿: 标题在 commonConfig.articleTitle(视频/图集在 platformConfigs.*.title)
+    article_title = (draft_data.get('commonConfig') or {}).get('articleTitle')
+    if article_title and str(article_title).strip():
+        return str(article_title).strip()[:100]
     pc = draft_data.get('platformConfigs', {})
     for key in ['douyin', 'xiaohongshu', 'kuaishou', 'bilibili', 'channels',
                 'baijiahao', 'tiktok', 'youtube', 'iqiyi', 'tencent_video']:
@@ -1156,6 +1285,66 @@ def get_changelog():
 
     files.sort(key=lambda x: x['date'], reverse=True)
     return jsonify({"code": 200, "data": files})
+
+
+# ========== 平台元数据（MCP / AI 自描述） ==========
+
+@ext_api.route('/platforms', methods=['GET'])
+def get_platforms():
+    """平台清单 + 各平台发布配置元数据。
+
+    registry 自动枚举平台（新平台注册后本端点自动可见），impl.platform_meta
+    补充发布字段定义（default_config / fields / schedule）。
+    """
+    from impl.registry import iter_platforms
+    from impl.platform_meta import build_platform_entry
+
+    platforms = [
+        build_platform_entry(p["platform_id"], p["platform_key"], p["platform_name"])
+        for p in iter_platforms()
+    ]
+    return jsonify({"code": 200, "data": {"platforms": platforms}})
+
+
+# ========== API 目录自省（MCP / AI 自动发现新端点） ==========
+
+@ext_api.route('/api-catalog', methods=['GET'])
+def get_api_catalog():
+    """枚举当前应用全部 HTTP 路由（path/methods/doc）。
+
+    后端新增任何路由，本端点自动可见——MCP 的 api_catalog / api_call
+    工具据此发现并调用未封装为专用工具的新能力。
+    Query: prefix（可选，按路径前缀过滤）
+    """
+    from flask import current_app
+
+    prefix = (request.args.get('prefix') or '').strip()
+    skip_paths = {'/', '/favicon.ico', '/vite.svg'}
+    skip_prefixes = ('/assets/', '/changelog/', '/static/')
+
+    items = []
+    for rule in current_app.url_map.iter_rules():
+        if rule.endpoint == 'static':
+            continue
+        path = rule.rule
+        if path in skip_paths or path.startswith(skip_prefixes):
+            continue
+        if prefix and not path.startswith(prefix):
+            continue
+        view = current_app.view_functions.get(rule.endpoint)
+        doc = ''
+        if view is not None and getattr(view, '__doc__', None):
+            # 首行文档（多行 docstring 取第一非空行）
+            doc = next((ln.strip() for ln in view.__doc__.splitlines() if ln.strip()), '')
+        items.append({
+            "path": path,
+            "methods": sorted(m for m in rule.methods if m not in ('HEAD', 'OPTIONS')),
+            "endpoint": rule.endpoint,
+            "doc": doc,
+        })
+
+    items.sort(key=lambda it: (it['path'], ','.join(it['methods'])))
+    return jsonify({"code": 200, "data": {"total": len(items), "apis": items}})
 
 
 # ========== 一键填写模板 ==========
@@ -1438,6 +1627,7 @@ def batch_publish_drafts():
                         payload=payload,
                         # 草稿批量发布:失败立即标记 FAILED,不重试(用户需求)
                         max_retries=0,
+                        form_snapshot=merged,
                     )
                     try:
                         task_queue.add_task(task)
@@ -1606,6 +1796,9 @@ def videos_batch_publish():
                     account_ov,
                 )
 
+                from services.draft_merge import limit_platform_tags
+                merged['tags'] = limit_platform_tags(account_platform, merged)
+
                 # 逐账号补充校验（标题/描述长度、视频时长/大小）
                 acc_errs = _validate_batch_account(account_platform, merged)
                 if acc_errs:
@@ -1669,6 +1862,7 @@ def videos_batch_publish():
                     # 本次批量发布间隔（分钟）；worker 优先取该值再回退全局设置
                     batch_interval_minutes=batch_interval_minutes,
                 )
+                task.form_snapshot = merged
                 try:
                     # 发布链调度：链头视频立即入队；后续视频只写库（details=pending）
                     # 并暂存到 TaskQueue，等前驱视频完成后按间隔排程入队。

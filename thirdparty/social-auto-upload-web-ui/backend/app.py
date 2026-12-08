@@ -20,6 +20,16 @@ import requests as _requests
 for _k in ('ALL_PROXY', 'all_proxy'):
     os.environ.pop(_k, None)
 
+# [FIX 2026-11-02] Windows 下 stdout/stderr 若为管道（打包桌面应用 / 重定向日志），
+# 编码回退到 GBK(cp936)，print 含 emoji 的标题/描述会抛 UnicodeEncodeError
+# 导致图集/微博发布接口 500。统一重配置为 UTF-8（非法字符 replace 不中断）。
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        if _stream is not None and hasattr(_stream, "reconfigure"):
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass  # 个别环境（如 pythonw 的 None 流）不支持时忽略，不影响启动
+
 from flask import Flask, Response, g, jsonify, request, send_from_directory
 from flask_cors import CORS
 
@@ -72,6 +82,7 @@ logger.info(f"[Startup] SAU_PORT={os.environ.get('SAU_PORT')}, SAU_DATA_DIR={os.
 from impl.registry import get_platform
 from impl.settings import read_settings
 from services import publish_executor as _publish_exec
+from services.work_stats_sync import start_work_stats_sync
 
 app = Flask(__name__)
 CORS(app)
@@ -119,6 +130,10 @@ from blueprints.image_publish_bp import image_publish_bp  # noqa: E402
 app.register_blueprint(image_publish_bp)
 logger.info("[Startup] image_publish_bp registered OK")
 
+from blueprints.article_publish_bp import article_publish_bp  # noqa: E402
+app.register_blueprint(article_publish_bp)
+logger.info("[Startup] article_publish_bp registered OK")
+
 from blueprints.douyin_image_bp import douyin_image_bp  # noqa: E402
 app.register_blueprint(douyin_image_bp)
 logger.info("[Startup] douyin_image_bp registered OK")
@@ -131,9 +146,17 @@ from blueprints.toutiao_bp import toutiao_bp  # noqa: E402
 app.register_blueprint(toutiao_bp)
 logger.info("[Startup] toutiao_bp registered OK")
 
+from blueprints.csdn_bp import csdn_bp  # noqa: E402
+app.register_blueprint(csdn_bp)
+logger.info("[Startup] csdn_bp registered OK")
+
 from blueprints.vivo_bp import vivo_bp  # noqa: E402
 app.register_blueprint(vivo_bp)
 logger.info("[Startup] vivo_bp registered OK")
+
+from blueprints.kuaishou_bp import kuaishou_bp  # noqa: E402
+app.register_blueprint(kuaishou_bp)
+logger.info("[Startup] kuaishou_bp registered OK")
 
 from blueprints.xiaohongshu_bp import xiaohongshu_bp  # noqa: E402
 app.register_blueprint(xiaohongshu_bp)
@@ -302,8 +325,18 @@ def getAccounts():
 
 @app.route("/getValidAccounts", methods=['GET'])
 def getValidAccounts():
-    """获取所有账号并使用新引擎逐个验证 cookie 有效性"""
+    """获取所有账号并使用新引擎逐个验证 cookie 有效性。
+
+    Query: ids（可选，逗号分隔的账号 ID）——只重校验指定账号，缺省全量。
+    注意：每个账号会启动无头浏览器访问平台创作中心（约 10~30 秒/账号），
+    全量校验多账号时耗时较长，调用方需设置足够的超时。
+    """
     try:
+        ids_param = (request.args.get('ids') or '').strip()
+        wanted_ids = None
+        if ids_param:
+            wanted_ids = {int(x) for x in ids_param.split(',') if x.strip().isdigit()}
+
         with sqlite3.connect(str(DB_PATH)) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.cursor()
@@ -312,6 +345,8 @@ def getValidAccounts():
             rows_list = [list(row) for row in rows]
 
         for row in rows_list:
+            if wanted_ids is not None and row[0] not in wanted_ids:
+                continue
             platform = get_platform(row[1])
             if platform:
                 try:
@@ -1110,6 +1145,13 @@ def postVideo():
                 bili_keep_system_tags=bool(data.get('biliKeepSystemTags', True)),
                 # B 站充电设置(设为充电专属视频)
                 bili_charging_pay=bool(data.get('biliChargingPay', False)),
+                # B 站参与话题/可见范围/互动设置/粉丝动态
+                bili_topic_name=data.get('biliTopicName', ''),
+                bili_visibility=data.get('biliVisibility', ''),
+                bili_close_danmaku=bool(data.get('biliCloseDanmaku', False)),
+                bili_close_comment=bool(data.get('biliCloseComment', False)),
+                bili_featured_comment=bool(data.get('biliFeaturedComment', False)),
+                bili_fans_dynamic=data.get('biliFansDynamic', ''),
                 risk_warning=data.get('riskWarning', ''),
                 enable_cash_activity=data.get('enableCashActivity', False),
                 supplementary_declaration=data.get('supplementaryDeclaration', ''),
@@ -1173,6 +1215,14 @@ def postVideo():
                 vivo_declaration=data.get('vivoDeclaration', ''),
                 vivo_privacy=data.get('vivoPrivacy', '公开'),
                 vivo_download_permission=data.get('vivoDownloadPermission', '允许'),
+                # 快手特有:作者服务(关联小程序)/添加地点/互动设置/查看权限
+                ks_author_service=data.get('ksAuthorService', ''),
+                ks_mini_app_link=data.get('ksMiniAppLink', ''),
+                ks_location_name=data.get('ksLocationName', ''),
+                ks_visibility=data.get('ksVisibility', ''),
+                ks_allow_same_frame=data.get('ksAllowSameFrame') if data.get('ksAllowSameFrame') is not None else True,
+                ks_allow_download=data.get('ksAllowDownload') if data.get('ksAllowDownload') is not None else True,
+                ks_nearby_show=data.get('ksNearbyShow') if data.get('ksNearbyShow') is not None else True,
                 # 微信公众号特有参数
                 is_original=data.get('isOriginal', False),
                 gzh_collection_name=data.get('gzhCollectionName', ''),
@@ -1279,6 +1329,13 @@ def postVideoBatch():
                 bili_keep_system_tags=bool(data.get('biliKeepSystemTags', True)),
                 # B 站充电设置(设为充电专属视频)
                 bili_charging_pay=bool(data.get('biliChargingPay', False)),
+                # B 站参与话题/可见范围/互动设置/粉丝动态
+                bili_topic_name=data.get('biliTopicName', ''),
+                bili_visibility=data.get('biliVisibility', ''),
+                bili_close_danmaku=bool(data.get('biliCloseDanmaku', False)),
+                bili_close_comment=bool(data.get('biliCloseComment', False)),
+                bili_featured_comment=bool(data.get('biliFeaturedComment', False)),
+                bili_fans_dynamic=data.get('biliFansDynamic', ''),
                     risk_warning=data.get('riskWarning', ''),
                     enable_cash_activity=data.get('enableCashActivity', False),
                     supplementary_declaration=data.get('supplementaryDeclaration', ''),
@@ -1327,6 +1384,13 @@ def postVideoBatch():
                 bili_keep_system_tags=bool(data.get('biliKeepSystemTags', True)),
                 # B 站充电设置(设为充电专属视频)
                 bili_charging_pay=bool(data.get('biliChargingPay', False)),
+                # B 站参与话题/可见范围/互动设置/粉丝动态
+                bili_topic_name=data.get('biliTopicName', ''),
+                bili_visibility=data.get('biliVisibility', ''),
+                bili_close_danmaku=bool(data.get('biliCloseDanmaku', False)),
+                bili_close_comment=bool(data.get('biliCloseComment', False)),
+                bili_featured_comment=bool(data.get('biliFeaturedComment', False)),
+                bili_fans_dynamic=data.get('biliFansDynamic', ''),
                     risk_warning=data.get('riskWarning', ''),
                     enable_cash_activity=data.get('enableCashActivity', False),
                     supplementary_declaration=data.get('supplementaryDeclaration', ''),
@@ -1750,6 +1814,13 @@ if __name__ == "__main__":
         start_repair_in_background()
     except Exception as _e:
         logger.warning("[Startup] 补全任务启动失败（不影响主服务）: %s", _e)
+
+    # 启动后台任务：作品回链绑定协调器（快速拍）+ 数据统计定时同步（同步拍）
+    # （设计 spec：docs/superpowers/specs/2026-11-01-work-link-and-stats-sync-design.md）
+    try:
+        start_work_stats_sync()
+    except Exception as _e:
+        logger.warning("[Startup] 作品数据同步任务启动失败（不影响主服务）: %s", _e)
 
     # 账号登录状态检查机制:如果设置为「启动时检测」,后台异步检测所有账号 cookie
     try:

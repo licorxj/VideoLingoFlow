@@ -153,6 +153,8 @@ def merge_config(common, platform_default, platform_ov, account_ov):
         'location', 'collection', 'groupChat',
         # 批量发布补齐：与 PublishCenter mergeConfig / /postVideo 字段集对齐
         'category', 'biliRepostSource', 'biliKeepSystemTags', 'biliCollectionName', 'biliCollectionData',
+        'biliTopicName', 'biliVisibility', 'biliCloseDanmaku', 'biliCloseComment',
+        'biliFeaturedComment', 'biliFansDynamic',
         'weiboCategory', 'videoType', 'contentStatement', 'contentStatement2',
         'contentStatement2Optional', 'weiboCollectionName',
         'authorStatement', 'reprintUrl', 'compilation', 'compilationData',
@@ -171,6 +173,9 @@ def merge_config(common, platform_default, platform_ov, account_ov):
         'channelsRedEnvelopeUrl',
         'collectionId', 'collectionName', 'collectionData',
         'xhsSourceType', 'xhsShootLocation', 'xhsShootDate', 'xhsRepostSource',
+        # 快手特有:作者服务(关联小程序)/添加地点/查看权限
+        'ksAuthorService', 'ksMiniAppLink', 'ksLocationName', 'ksLocationData',
+        'ksVisibility',
     ]:
         platform_specific[field] = _first_truthy(
             account_ov.get(field), platform_ov.get(field), platform_default.get(field)
@@ -183,6 +188,17 @@ def merge_config(common, platform_default, platform_ov, account_ov):
         platform_specific[field] = _first_bool(
             account_ov.get(field), platform_ov.get(field), platform_default.get(field)
         )
+
+    # 快手互动设置三项(布尔):快手发布页默认全勾选,缺省(旧草稿未存过该键)
+    # 视为 True 保持页面默认,不能落入 _first_bool 的 False 兜底
+    for field in ('ksAllowSameFrame', 'ksAllowDownload', 'ksNearbyShow'):
+        first = next(
+            (v for v in (
+                account_ov.get(field), platform_ov.get(field), platform_default.get(field)
+            ) if v is not None),
+            None,
+        )
+        platform_specific[field] = True if first is None else bool(first)
 
     return {
         'title': title,
@@ -201,6 +217,13 @@ def merge_config(common, platform_default, platform_ov, account_ov):
         'isOriginal': is_original,
         **platform_specific,
     }
+
+
+def _declaration_missing(config, field):
+    # YouTube 的“否”是合法布尔值，不能用 truthiness 判断是否已选择。
+    if field == 'alteredContent':
+        return not isinstance(config.get(field), bool)
+    return not config.get(field)
 
 
 def validate_draft_for_publish(draft):
@@ -250,6 +273,8 @@ def validate_draft_for_publish(draft):
 
         merged = merge_config(common, platform_default, platform_overrides.get(platform), account_ov)
 
+        merged['tags'] = limit_platform_tags(platform, merged)
+
         # 标题
         if not merged.get('title') or not str(merged['title']).strip():
             errors.append(f'账号 {account_id}({platform}) 缺标题')
@@ -259,7 +284,7 @@ def validate_draft_for_publish(draft):
         if decl_field:
             if isinstance(decl_field, list):
                 # YouTube: 多个字段
-                missing = [f for f in decl_field if not merged.get(f)]
+                missing = [f for f in decl_field if _declaration_missing(merged, f)]
                 if missing:
                     errors.append(f'账号 {account_id}({platform}) 缺 {"+".join(missing)}')
             else:
@@ -314,7 +339,7 @@ def validate_image_draft_for_publish(draft):
     decl_field = _IMAGE_DECLARATION_PLATFORMS.get(platform)
     if decl_field:
         if isinstance(decl_field, list):
-            missing = [f for f in decl_field if not config.get(f)]
+            missing = [f for f in decl_field if _declaration_missing(config, f)]
             if missing:
                 errors.append(f'图集草稿({platform}) 缺 {"+".join(missing)}')
         else:
@@ -344,6 +369,17 @@ def _resolve_stored_path(material):
         except Exception:
             return stored
     return ''
+
+
+def limit_platform_tags(platform, config):
+    """Keep tag order; reserve slots for existing description topics and activities."""
+    limit = {'douyin': 5, 'kuaishou': 4}.get(platform, 10)
+    if platform in ('douyin', 'xiaohongshu'):
+        pattern = DOUYIN_HASHTAG_RE if platform == 'douyin' else XHS_HASHTAG_RE
+        limit -= len(pattern.findall(config.get('description') or ''))
+    if platform == 'douyin':
+        limit -= len(config.get('activityId') or [])
+    return (config.get('tags') or [])[:max(0, limit)]
 
 
 def build_platform_kwargs(merged, common, account):
@@ -422,7 +458,7 @@ def build_platform_kwargs(merged, common, account):
     return {
         'title': merged.get('title', '') or '',
         'desc': merged.get('description', '') or '',
-        'tags': merged.get('tags') or [],
+        'tags': limit_platform_tags(platform_key, merged),
         'activities': merged.get('activityId') or [],
         'files': [selected_video] if selected_video else [],
         'account_file': [account.file_path] if account and getattr(account, 'file_path', None) else [],
@@ -468,7 +504,7 @@ def build_platform_kwargs(merged, common, account):
         'reprint_url': merged.get('reprintUrl', '') or '',
         # 今日头条特有参数
         'enable_generate_image': merged.get('enableGenerateImage') if merged.get('enableGenerateImage') is not None else True,
-        'collection_id': merged.get('collection', '') or '',
+        'collection_id': merged.get('collection_id') or merged.get('collection') or '',
         'extend_link': bool(merged.get('extendLink')),
         'extend_link_url': merged.get('extendLinkUrl', '') or '',
         # CSDN 是否推荐
@@ -519,8 +555,27 @@ def build_platform_kwargs(merged, common, account):
         'xhs_repost_source': merged.get('xhsRepostSource', '') or '',
         # B 站合集(账号级)
         'bili_collection_name': merged.get('biliCollectionName', '') or '',
+        # B 站参与话题/可见范围/互动设置/粉丝动态
+        'bili_topic_name': merged.get('biliTopicName', '') or '',
+        'bili_visibility': merged.get('biliVisibility', '') or '',
+        'bili_close_danmaku': bool(merged.get('biliCloseDanmaku', False)),
+        'bili_close_comment': bool(merged.get('biliCloseComment', False)),
+        'bili_featured_comment': bool(merged.get('biliFeaturedComment', False)),
+        'bili_fans_dynamic': merged.get('biliFansDynamic', '') or '',
         # 视频号合集(账号级)
         'channels_collection_name': merged.get('channelsCollectionName', '') or '',
         # 视频号位置(平台级,空=不显示位置)
         'channels_location_name': merged.get('channelsLocationName', '') or '',
+        # 快手特有:作者服务(关联小程序)/添加地点/互动设置/查看权限
+        'ks_author_service': merged.get('ksAuthorService', '') or '',
+        'ks_mini_app_link': merged.get('ksMiniAppLink', '') or '',
+        'ks_location_name': merged.get('ksLocationName', '') or '',
+        'ks_visibility': merged.get('ksVisibility', '') or '',
+        'ks_allow_same_frame': bool(merged.get('ksAllowSameFrame', True)),
+        'ks_allow_download': bool(merged.get('ksAllowDownload', True)),
+        'ks_nearby_show': bool(merged.get('ksNearbyShow', True)),
+        # 快手合集(账号级)
+        'kuaishou_collection_name': merged.get('kuaishouCollectionName', '') or '',
+        # 百家号合集(账号级)
+        'baijiahao_collection_name': merged.get('baijiahaoCollectionName', '') or '',
     }

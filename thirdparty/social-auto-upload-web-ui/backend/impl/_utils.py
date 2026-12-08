@@ -1524,8 +1524,12 @@ async def clear_input(page, element=None):
                 return
         except Exception:
             pass
-        # contenteditable 或其他:点击聚焦 + 全选 + 删除
-        await element.click()
+        # contenteditable 或其他:聚焦 + 全选 + 删除
+        # 优先 focus()(避免 click 受遮挡/不可点击导致 30s 超时),失败退回 click
+        try:
+            await element.focus()
+        except Exception:
+            await element.click()
         await asyncio.sleep(0.1)
 
     # 全选 + 删除(跨平台)

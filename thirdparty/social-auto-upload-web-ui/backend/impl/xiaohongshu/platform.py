@@ -22,6 +22,11 @@ from .._utils import (
 
 from util._logger import bind_account_name, get_channel_logger
 from ..base_platform import BasePlatform
+from .._manual_review import (
+    manual_review_enabled,
+    pause_after_input,
+    wait_for_manual_publish,
+)
 
 logger = get_channel_logger("xiaohongshu")
 
@@ -37,6 +42,8 @@ _XHS_PUBLISH_VIDEO_URL = (
 _XHS_PUBLISH_IMAGE_URL = (
     "https://creator.xiaohongshu.com/publish/publish?from=menu&target=image"
 )
+# 笔记管理页(视频/图文混排, 发布成功白名单页之一, 见 _manual_review.is_success_url)
+_XHS_NOTE_MANAGER_URL = "https://creator.xiaohongshu.com/new/note-manager"
 _XHS_LOGIN_BOX_SELECTOR = "div[class*='login-box']"
 _XHS_LOGIN_SWITCH_SELECTOR = "img.css-wemwzq"
 _PUBLISH_STRATEGY_IMMEDIATE = "immediate"
@@ -60,6 +67,68 @@ def _count_hashtags(text: str) -> int:
     if not text:
         return 0
     return len(_HASHTAG_PATTERN.findall(text))
+
+
+# 笔记管理页 .note-card__stat 的统计图标 svg path 前缀 -> 字段
+# (2026-11-02 踩点实证, 样本见 scratch/xhs_notes.html)
+_XHS_STAT_ICON_MAP = {
+    "M7.99902 3.83398": "views",      # 眼睛 = 观看(浏览)
+    "M3.18233 10.985": "comments",    # 气泡 = 评论
+    "M3.25611 3.91336": "likes",      # 心形 = 点赞
+    "M10.8848 14.2322": "favorites",  # 五角星 = 收藏
+    "M8.28672 5.15797": "share",      # 箭头 = 分享
+}
+
+
+def _parse_xhs_count(text: str):
+    """把列表页数字文本转 int: '29' / '1.2万' / '3亿' -> int, 解析失败返回 None。"""
+    t = (text or "").strip().replace(",", "").replace(" ", "")
+    if not t:
+        return None
+    mult = 1
+    if t.endswith("万"):
+        mult, t = 10000, t[:-1]
+    elif t.endswith("亿"):
+        mult, t = 100000000, t[:-1]
+    try:
+        return int(float(t) * mult)
+    except ValueError:
+        return None
+
+
+# 笔记管理页卡片提取脚本: 一次性抓所有 .note-card 的
+# note_id(data-impression JSON) / 标题 / 时间 / 类型标记 / 行内统计。
+# stats 只回传 (图标 path 前缀, 数字文本), 字段归由 Python 侧映射。
+_XHS_NOTE_CARDS_JS = """() => {
+  const cards = [];
+  document.querySelectorAll('.note-card').forEach(card => {
+    let noteId = '';
+    try {
+      const imp = JSON.parse(card.getAttribute('data-impression') || '{}');
+      noteId = (imp.noteTarget && imp.noteTarget.value
+                && imp.noteTarget.value.noteId) || '';
+    } catch (e) { noteId = ''; }
+    const titleEl = card.querySelector('.note-card__title');
+    const timeEl = card.querySelector('.note-card__time');
+    const stats = [];
+    card.querySelectorAll('.note-card__stat').forEach(statEl => {
+      const path = statEl.querySelector('svg path');
+      const numEl = statEl.querySelector('span');
+      stats.push({
+        d: path ? (path.getAttribute('d') || '').slice(0, 40) : '',
+        num: numEl ? (numEl.textContent || '').trim() : '',
+      });
+    });
+    cards.push({
+      note_id: noteId,
+      title: titleEl ? (titleEl.textContent || '').trim() : '',
+      time: timeEl ? (timeEl.textContent || '').trim() : '',
+      is_video: !!card.querySelector('.play_time'),
+      stats: stats,
+    });
+  });
+  return cards;
+}"""
 
 
 # ======================================================================
@@ -414,9 +483,11 @@ class XiaohongshuPlatform(BasePlatform):
         )
         logger.info("[发布策略] 发布策略: %s", strategy)
 
+        failed_accounts = []
         for index, file_path in enumerate(file_paths):
             logger.info("-" * 40)
             logger.info("[发布进度] 处理第 %d/%d 个视频: %s", index + 1, len(file_paths), file_path)
+
             for cookie_index, cookie_path in enumerate(account_paths):
                 cookie_name = Path(cookie_path).name
                 nick = get_account_name_by_cookie_file(cookie_name)
@@ -429,31 +500,46 @@ class XiaohongshuPlatform(BasePlatform):
                         else publish_datetimes[index]
                     )
 
-                    asyncio.run(
-                        _publish_single_video(
-                            title=title,
-                            file_path=str(file_path),
-                            tags=tags,
-                            publish_date=pub_date,
-                            account_file=str(cookie_path),
-                            # 不开 humanize:no_viewport=True 与拟人化鼠标轨迹冲突,
-                            # 会抛 "Viewport size not available"
-                            create_browser_fn=self.create_browser,
-                            create_context_fn=self.create_context,
-                            thumbnail_path=effective_cover,
-                            desc=desc,
-                            ai_content=ai_content,
-                            publish_strategy=strategy,
-                            collection_id=collection_id,
-                            collection_name=collection_name,
-                            xhs_source_type=xhs_source_type,
-                            xhs_shoot_location=xhs_shoot_location,
-                            xhs_shoot_date=xhs_shoot_date,
-                            xhs_repost_source=xhs_repost_source,
+                    try:
+                        asyncio.run(
+                            _publish_single_video(
+                                title=title,
+                                file_path=str(file_path),
+                                tags=tags,
+                                publish_date=pub_date,
+                                account_file=str(cookie_path),
+                                # 不开 humanize:no_viewport=True 与拟人化鼠标轨迹冲突,
+                                # 会抛 "Viewport size not available"
+                                create_browser_fn=self.create_browser,
+                                create_context_fn=self.create_context,
+                                thumbnail_path=effective_cover,
+                                desc=desc,
+                                ai_content=ai_content,
+                                publish_strategy=strategy,
+                                collection_id=collection_id,
+                                collection_name=collection_name,
+                                xhs_source_type=xhs_source_type,
+                                xhs_shoot_location=xhs_shoot_location,
+                                xhs_shoot_date=xhs_shoot_date,
+                                xhs_repost_source=xhs_repost_source,
+                            )
                         )
-                    )
+                    except Exception as exc:
+                        # 单账号失败记录下来,继续发下一个账号;全部结束后统一上报
+                        failed_accounts.append(f"视频{index + 1} {nick or cookie_name}: {exc}")
+                        logger.error("[发布进度] 账号 %s 发布失败: %s", nick or cookie_name, exc)
 
         logger.info("=" * 60)
+        if failed_accounts:
+            total = len(file_paths) * len(account_paths)
+            logger.error(
+                "[发布视频] 视频发布流程结束: %d/%d 个发布任务失败 —— %s",
+                len(failed_accounts), total, "; ".join(failed_accounts),
+            )
+            raise RuntimeError(
+                f"小红书发布失败({len(failed_accounts)}/{total} 个发布任务): "
+                + "; ".join(failed_accounts)
+            )
         logger.info("[发布视频] 视频发布流程完成!")
         logger.info("=" * 60)
         return True
@@ -577,6 +663,130 @@ class XiaohongshuPlatform(BasePlatform):
         logger.info("=" * 60)
         return success_count > 0
 
+    # ------------------------------------------------------------------
+    # list_works() — 作品列表抓取(作品回链 + 统计同步)
+    # ------------------------------------------------------------------
+
+    async def list_works(
+        self, cookie_file: str, limit: int = 20, work_type: str = ""
+    ) -> list:
+        """抓取笔记管理页的作品列表(按发布时间倒序)。
+
+        页面结构(2026-11-02 踩点实证, 样本见 scratch/xhs_notes.html):
+        - 视频与图文在 .notes-container 里混排(只有 全部/已发布/审核中/未通过
+          状态 tab, 无类型 tab), 靠 .play_time 时长标记区分: 有 = 视频
+        - note_id 藏在卡片的 data-impression 属性(JSON, noteTarget.value.noteId),
+          页面没有任何 <a> 链接
+        - 行内统计五项按图标区分(见 _XHS_STAT_ICON_MAP)
+
+        work_type='video'/'image' 都抓同一页后按类型过滤; 'article' 不支持返回 []。
+        异常一律 log + return [], 不抛出。
+        """
+        if work_type == "article":
+            return []
+        if work_type not in ("video", "image", ""):
+            return []
+        cookie_path = str(Path(BASE_DIR / "cookiesFile" / cookie_file))
+
+        browser = await self.create_browser(headless=True)
+        try:
+            context = await self.create_context(browser, storage_state=cookie_path)
+            page = await context.new_page()
+            try:
+                try:
+                    await page.goto(
+                        _XHS_NOTE_MANAGER_URL,
+                        wait_until="domcontentloaded",
+                        timeout=30000,
+                    )
+                    await page.wait_for_selector(".note-card", timeout=15000)
+                except Exception as exc:
+                    logger.info(f"[xhs list_works] 打开笔记管理页失败: {exc}")
+                    return []
+                if _XHS_LOGIN_URL in (page.url or ""):
+                    logger.info("[xhs list_works] cookie 已失效(跳登录页)")
+                    return []
+
+                # 混排列表按需滚动: 目标类型攒够 limit 或连续两轮无新增即停。
+                # 用鼠标滚轮(而非 window.scrollTo), 兼容内层滚动容器。
+                want_video = work_type != "image"
+
+                def _count_cards(cards: list) -> int:
+                    if not work_type:
+                        return len(cards)
+                    return sum(1 for c in cards if c.get("is_video") is want_video)
+
+                cards = []
+                last_total, stable = -1, 0
+                for _ in range(10):
+                    viewport = page.viewport_size or {"width": 1280, "height": 720}
+                    await page.mouse.move(
+                        viewport["width"] / 2, viewport["height"] / 2
+                    )
+                    await page.mouse.wheel(0, 3000)
+                    await asyncio.sleep(1.2)
+                    cards = await page.evaluate(_XHS_NOTE_CARDS_JS)
+                    total = len(cards)
+                    if _count_cards(cards) >= limit:
+                        break
+                    if total == last_total:
+                        stable += 1
+                        if stable >= 2:
+                            break
+                    else:
+                        stable = 0
+                    last_total = total
+
+                works = []
+                for card in cards:
+                    note_id = str(card.get("note_id") or "")
+                    # 图标 path 前缀 -> 统计字段, 数字文本 -> int(识别不出 = None)
+                    stat_values = {"views": None, "likes": None,
+                                   "favorites": None, "comments": None,
+                                   "share": None}
+                    for stat in card.get("stats") or []:
+                        d = str(stat.get("d") or "")
+                        for prefix, field in _XHS_STAT_ICON_MAP.items():
+                            if d.startswith(prefix):
+                                stat_values[field] = _parse_xhs_count(
+                                    stat.get("num")
+                                )
+                                break
+                    works.append({
+                        "work_id": note_id,
+                        "work_type": "video" if card.get("is_video") else "image",
+                        "title": str(card.get("title") or ""),
+                        "publish_time": str(card.get("time") or ""),
+                        "url": (
+                            f"https://www.xiaohongshu.com/explore/{note_id}"
+                            if note_id else ""
+                        ),
+                        "views": stat_values["views"],
+                        "likes": stat_values["likes"],
+                        "favorites": stat_values["favorites"],
+                        "comments": stat_values["comments"],
+                        "share": stat_values["share"],
+                    })
+                if work_type:
+                    works = [
+                        w for w in works if w["work_type"] == work_type
+                    ]
+                logger.info(
+                    "[xhs list_works] 抓到 %d 条笔记(work_type=%s, 返回 %d 条)",
+                    len(cards), work_type or "全部", len(works[:limit]),
+                )
+                return works[:limit]
+            except Exception as exc:
+                logger.info(f"[xhs list_works] 抓取失败: {exc}")
+                return []
+            finally:
+                await context.close()
+        except Exception as exc:
+            logger.info(f"[xhs list_works] 抓取失败: {exc}")
+            return []
+        finally:
+            await browser.close()
+
 
 # ======================================================================
 # Internal publish helper
@@ -614,7 +824,7 @@ async def _publish_single_video(
         await context.grant_permissions(["geolocation"])
         try:
             page = await context.new_page()
-            await _upload_video_content(
+            publish_ok = await _upload_video_content(
                 page=page,
                 title=title,
                 file_path=file_path,
@@ -631,6 +841,10 @@ async def _publish_single_video(
                 xhs_shoot_date=xhs_shoot_date,
                 xhs_repost_source=xhs_repost_source,
             )
+            if not publish_ok:
+                raise RuntimeError(
+                    "小红书发布失败: 点击发布后页面未出现「发布成功」提示,也未跳转到成功页"
+                )
             await context.storage_state(path=account_file)
             logger.info("[发布] Cookie状态已更新")
         finally:
@@ -670,6 +884,10 @@ async def _publish_single_image(
     (XiaohongshuPlatform.publish_image) 传入 ``self.create_browser``，确保
     与其他平台一致地经过 BasePlatform 统一入口。
     """
+    # 表单截图目录(供 E2E 测试报告做平台表单填写佐证)
+    log_dir = Path(BASE_DIR / "logs")
+    log_dir.mkdir(parents=True, exist_ok=True)
+
     browser = await create_browser_fn(headless=False)
     try:
         context = await create_context_fn(browser, storage_state=account_file)
@@ -704,13 +922,25 @@ async def _publish_single_image(
             # Wait for page readiness
             await asyncio.sleep(2)
 
+            # 表单截图钩子: 图片上传完成、表单渲染就绪(供 E2E 报告佐证)
+            try:
+                await page.screenshot(
+                    path=str(log_dir / "xiaohongshu_image_before_form.png"),
+                    full_page=True,
+                )
+            except Exception as exc:
+                logger.warning("[截图钩子] before_form 截图失败(不影响发布): %s", exc)
+
             # Fill title, description, tags
             logger.info("[填写标题] 开始填写标题、简介与标签...")
             await _fill_title(page, title)
+            await pause_after_input()
             await _fill_desc(page, desc)
+            await pause_after_input()
 
             await page.keyboard.press("Space")
             await _fill_tags(page, tags)
+            await pause_after_input()
 
             # Set original declaration (原创声明)
             if is_original:
@@ -732,25 +962,46 @@ async def _publish_single_image(
             # Wait for publish button to hydrate
             await _wait_for_page_ready(page)
 
+            # 表单截图钩子: 全部字段填写完成、点击发布前(供 E2E 报告核心佐证)
+            try:
+                await page.screenshot(
+                    path=str(log_dir / "xiaohongshu_image_before_submit.png"),
+                    full_page=True,
+                )
+            except Exception as exc:
+                logger.warning("[截图钩子] before_submit 截图失败(不影响发布): %s", exc)
+
             if not dry_run:
                 # Click publish
                 btn_text = "定时发布" if is_scheduled else "发布"
                 logger.info("[发布] 正在点击发布按钮...")
                 await _click_publish_button(page, btn_text)
 
-                # Wait for page navigation after click
-                current_url = page.url
-                await asyncio.sleep(3)
-                new_url = page.url
-                logger.info("[发布] 页面URL变化: %s -> %s", current_url, new_url)
-
-                if "success" in new_url.lower() or "publish/publish" not in new_url:
-                    logger.info("[发布] 图集发布成功: %s", title)
+                if manual_review_enabled():
+                    logger.info("[人工验收] 图集发布结果已确认: %s", title)
                 else:
-                    logger.error("[发布] 页面未跳转到成功页: %s", new_url)
-                    return False
+                    # Wait for page navigation after click（自动提交，默认）
+                    current_url = page.url
+                    await asyncio.sleep(3)
+                    new_url = page.url
+                    logger.info("[发布] 页面URL变化: %s -> %s", current_url, new_url)
+
+                    if "success" in new_url.lower() or "publish/publish" not in new_url:
+                        logger.info("[发布] 图集发布成功: %s", title)
+                    else:
+                        logger.error("[发布] 页面未跳转到成功页: %s", new_url)
+                        return False
             else:
-                logger.info("[发布] [演练模式] 图集发布演练完成: %s", title)
+                raise RuntimeError('演练模式未实际发布，不计为发布成功')
+
+            # 表单截图钩子: 发布提交成功后、流程收尾前(供 E2E 报告佐证)
+            try:
+                await page.screenshot(
+                    path=str(log_dir / "xiaohongshu_image_after_submit.png"),
+                    full_page=True,
+                )
+            except Exception as exc:
+                logger.warning("[截图钩子] after_submit 截图失败(不影响发布): %s", exc)
 
             # Save cookies
             await context.storage_state(path=account_file)
@@ -828,6 +1079,10 @@ async def _upload_video_content(
 ):
     """All browser interaction for a single XHS video upload."""
 
+    # 表单截图目录(供 E2E 测试报告做平台表单填写佐证)
+    log_dir = Path(BASE_DIR / "logs")
+    log_dir.mkdir(parents=True, exist_ok=True)
+
     logger.info("[上传视频] 开始上传视频: %s", title)
     await page.goto(_XHS_PUBLISH_VIDEO_URL)
     await page.wait_for_url(_XHS_PUBLISH_VIDEO_URL)
@@ -888,14 +1143,28 @@ async def _upload_video_content(
     finally:
         await cdp.detach()
 
+    # 表单截图钩子: 表单渲染就绪(上传完成、发布按钮可用,供 E2E 报告佐证)
+    try:
+        await page.screenshot(
+            path=str(log_dir / "xiaohongshu_before_form.png"),
+            full_page=True,
+        )
+    except Exception as exc:
+        logger.warning("[截图钩子] before_form 截图失败(不影响发布): %s", exc)
+
     # --- Fill title (20 char limit) ---
     logger.info("[填写标题] 开始填写标题、简介与标签...")
     await _fill_title(page, title)
+    await pause_after_input()
     await _fill_desc(page, desc)
+    await pause_after_input()
     await _fill_tags(page, tags)
+    await pause_after_input()
     logger.info("[填写标题] 标题: %s", title)
 
     # --- Set cover / thumbnail ---
+    # PK封面新功能引导弹窗(若出现)会遮挡封面预览,先点「我知道了」关掉
+    await _dismiss_pk_cover_guide(page)
     logger.info("[设置封面] 开始设置视频封面...")
     await _set_thumbnail(page, thumbnail_path)
 
@@ -927,6 +1196,15 @@ async def _upload_video_content(
     # --- Wait for publish button to hydrate ---
     await _wait_for_page_ready(page)
 
+    # 表单截图钩子: 全部字段填写完成、点击发布前(供 E2E 报告核心佐证)
+    try:
+        await page.screenshot(
+            path=str(log_dir / "xiaohongshu_before_submit.png"),
+            full_page=True,
+        )
+    except Exception as exc:
+        logger.warning("[截图钩子] before_submit 截图失败(不影响发布): %s", exc)
+
     # --- 调试:输出本次发布的全部参数(便于人工核对填写是否正确) ---
     logger.info("=" * 60)
     logger.info("[发布调试] ===== 本次发布参数汇总 (dry_run=%s) =====", _PUBLISH_DRY_RUN)
@@ -950,23 +1228,55 @@ async def _upload_video_content(
 
     if _PUBLISH_DRY_RUN:
         logger.warning("[发布调试] DRY_RUN 已开启 —— 跳过实际点击发布,流程到此结束(不发布)")
-        return
+        raise RuntimeError('演练模式未实际发布，不计为发布成功')
 
     # --- Click publish ---
     btn_text = "定时发布" if publish_strategy == _PUBLISH_STRATEGY_SCHEDULED else "发布"
     logger.info("[发布] 正在点击发布按钮...")
     await _click_publish_button(page, btn_text)
 
-    # Wait for page navigation after click
-    current_url = page.url
-    await asyncio.sleep(3)
-    new_url = page.url
-    logger.info("[发布] 页面URL变化: %s -> %s", current_url, new_url)
+    if manual_review_enabled():
+        logger.info("[人工验收] 视频发布结果已确认")
+        return True
 
-    if "success" in new_url.lower() or "publish/publish" not in new_url:
-        logger.info("[发布] 视频发布成功! 页面跳转到: %s", new_url)
-    else:
-        logger.error("[发布] 页面未跳转到成功页: %s", new_url)
+    # --- 判定发布成功:持续轮询等待页面出现「发布成功」文案(不限时) ---
+    # 小红书发布时可能弹出验证弹窗要求用户扫码确认,等待时长不可预估,
+    # 故不设超时,一直等到出现成功信号为止(浏览器为有头模式,用户可看到现场)。
+    # 成功信号(满足其一): ① 页面出现「发布成功」文案 ② URL 离开 /publish/publish 编辑页。
+    logger.info("[发布] 等待页面出现「发布成功」提示(如弹出验证请扫码确认,将持续等待)...")
+    success = False
+    wait_seconds = 0
+    while True:
+        await asyncio.sleep(1)
+        wait_seconds += 1
+        # 1. 主判定:页面出现「发布成功」文案
+        try:
+            if await page.get_by_text("发布成功").count() > 0:
+                success = True
+                break
+        except Exception:
+            pass  # 页面跳转瞬间 DOM 可能 detach,下一轮再试
+        # 2. 兜底判定:URL 已离开发布编辑页(或跳到 success 页)
+        new_url = page.url
+        if "success" in new_url.lower() or "publish/publish" not in new_url:
+            success = True
+            logger.info("[发布] 页面已跳转(未等到「发布成功」文案): %s", new_url)
+            break
+        if wait_seconds % 30 == 0:
+            logger.info("[发布] 已等待 %d 秒,继续等待(可能正在等待人工验证)...", wait_seconds)
+
+    logger.info("[发布] 视频发布成功! 页面URL: %s", page.url)
+
+    # 表单截图钩子: 发布提交成功后、流程收尾前(供 E2E 报告佐证)
+    try:
+        await page.screenshot(
+            path=str(log_dir / "xiaohongshu_after_submit.png"),
+            full_page=True,
+        )
+    except Exception as exc:
+        logger.warning("[截图钩子] after_submit 截图失败(不影响发布): %s", exc)
+
+    return True
 
 
 # ======================================================================
@@ -975,6 +1285,12 @@ async def _upload_video_content(
 
 async def _click_publish_button(page, btn_text: str) -> None:
     """Click the publish button. Playwright locators pierce shadow DOM by default."""
+    if manual_review_enabled():
+        # 人工验收：保留表单，等待用户亲自点击平台发布按钮
+        await wait_for_manual_publish(page, 'xiaohongshu')
+        return
+
+    # 自动提交（默认）：CDP 穿透 closed shadow DOM 点击发布按钮
     await page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
     await asyncio.sleep(1)
 
@@ -1110,6 +1426,33 @@ async def _fill_tags(page, tags: list) -> None:
         await asyncio.sleep(0.3)
 
 
+async def _dismiss_pk_cover_guide(page) -> None:
+    """关闭「PK封面新功能」引导弹窗(若出现)。
+
+    小红书视频发布页偶尔会弹出 pk-cover-guide-popover 引导弹窗,
+    遮挡封面预览导致后续悬停/点击「修改封面」失败。
+    优先点「我知道了」(.pk-cover-guide-confirm),兜底点右上角关闭(.pk-cover-guide-close)。
+    """
+    try:
+        if await page.locator(".pk-cover-guide-popover").count() == 0:
+            return
+        logger.info("[PK封面引导] 检测到 PK 封面新功能引导弹窗,点击「我知道了」...")
+        confirm = page.locator(".pk-cover-guide-confirm")
+        if await confirm.count() > 0:
+            await confirm.first.click(timeout=3000)
+        else:
+            # 兜底:点右上角 X
+            await page.locator(".pk-cover-guide-close").first.click(timeout=3000)
+        # 等弹窗退场动画结束,避免残影遮挡点击
+        for _ in range(5):
+            if await page.locator(".pk-cover-guide-popover").count() == 0:
+                break
+            await asyncio.sleep(0.3)
+        logger.info("[PK封面引导] 引导弹窗已关闭")
+    except Exception as e:
+        logger.info("[PK封面引导] 关闭失败(不阻断,继续后续流程): %s", e)
+
+
 async def _set_thumbnail(page, thumbnail_path: str) -> None:
     """Upload a custom cover image via the cover modal.
 
@@ -1126,23 +1469,56 @@ async def _set_thumbnail(page, thumbnail_path: str) -> None:
     logger.info("[封面] 开始设置封面图片")
 
     try:
-        # The cover editor modal opens only after hovering the cover
-        # preview then clicking the "修改封面" overlay that appears.
-        # Step 1: hover the cover preview to reveal the operator overlay
-        cover_sel = 'div[style*="background-image"]'
-        cover_loc = page.locator(cover_sel).first
-        try:
-            await cover_loc.wait_for(state="attached", timeout=10_000)
-            await cover_loc.hover()
-            await page.wait_for_timeout(1000)
-            logger.info("[封面] 已悬停封面预览, 查找操作按钮...")
+        # Step 1: 悬停封面预览区,展开「编辑封面」操作层
+        # 新 UI(2026-09): 封面预览容器 .default--ai-cover-layout,悬停后出现
+        #   .operator > .cover-edit-entry > .cover-edit-entry-text(文案「编辑封面」)
+        # 旧 UI 兜底: div[style*="background-image"] + div.operator.pointer
+        cover_selectors = [
+            ".default--ai-cover-layout",
+            "div.default.column.default--ai-cover-layout",
+            'div[style*="background-image"]',
+        ]
+        cover_loc = None
+        for sel in cover_selectors:
+            loc = page.locator(sel).first
+            try:
+                if await loc.count() == 0:
+                    continue
+                await loc.wait_for(state="visible", timeout=10_000)
+                await loc.hover()
+                await page.wait_for_timeout(1000)
+                cover_loc = loc
+                logger.info("[封面] 已悬停封面预览 (%s)", sel)
+                break
+            except Exception as e:
+                logger.info("[封面] 悬停 %s 失败: %s", sel, e)
 
-            # Step 2: click the operator overlay
-            op_loc = page.locator("div.operator.pointer").first
-            await op_loc.click(force=True, timeout=5_000)
-            logger.info("[封面] 已点击封面操作遮罩")
-        except Exception as e:
-            logger.info("[封面] 封面悬停/点击失败: %s, 跳过", e)
+        if cover_loc is None:
+            logger.info("[封面] 未找到封面预览区, 跳过封面设置")
+            return
+
+        # Step 2: 点击「编辑封面」入口打开封面设置弹窗
+        entry_selectors = [
+            ".cover-edit-entry-text",
+            ".cover-edit-entry",
+            "div.operator.pointer",
+            "div.operator",
+        ]
+        clicked = False
+        for sel in entry_selectors:
+            loc = page.locator(sel).first
+            try:
+                if await loc.count() == 0:
+                    continue
+                await loc.click(force=True, timeout=5_000)
+                logger.info("[封面] 已点击「编辑封面」入口 (%s)", sel)
+                clicked = True
+                break
+            except Exception as e:
+                logger.info("[封面] 点击 %s 失败: %s", sel, e)
+
+        if not clicked:
+            logger.info("[封面] 未找到「编辑封面」入口, 跳过封面设置")
             return
 
         # Find the cover modal — retry once with an extra click if needed
@@ -1166,7 +1542,7 @@ async def _set_thumbnail(page, thumbnail_path: str) -> None:
                 try:
                     await cover_loc.hover()
                     await page.wait_for_timeout(500)
-                    await page.locator("div.operator.pointer").first.click(force=True, timeout=5_000)
+                    await page.locator(".cover-edit-entry-text").first.click(force=True, timeout=5_000)
                 except Exception:
                     pass
 
@@ -1187,7 +1563,14 @@ async def _set_thumbnail(page, thumbnail_path: str) -> None:
         await page.wait_for_timeout(3000)
 
         # Click confirm button
+        # 新 UI(2026-09): 上传图片后弹窗底部是红色「完成」按钮
+        #   button.mojito-button.custom-button.bg-red > .circle-button-content(文案「完成」)
+        # 旧 UI 兜底: 「确定」
         confirm_selectors = [
+            "button.mojito-button:has-text('完成')",
+            "button.custom-button.bg-red:has-text('完成')",
+            ".circle-button-content:has-text('完成')",
+            "button:has-text('完成')",
             "button.mojito-button:has-text('确定')",
             "button:has-text('确定')",
             ".d-modal-footer button:has-text('确定')",
@@ -1196,6 +1579,7 @@ async def _set_thumbnail(page, thumbnail_path: str) -> None:
         for sel in confirm_selectors:
             if await modal.locator(sel).count() > 0:
                 confirm_button = modal.locator(sel).first
+                logger.info("[封面] 找到确认按钮 (%s)", sel)
                 break
 
         if confirm_button:
@@ -1406,7 +1790,7 @@ async def _set_content_declaration(
 
     严格遵循禁用 class/data-v 定位原则,全程用可见文案 + placeholder 定位。
     """
-    if not ai_content:
+    if not ai_content or ai_content == '无需声明':
         return
 
     logger.info("[内容声明] 设置内容类型声明: %s", ai_content)
