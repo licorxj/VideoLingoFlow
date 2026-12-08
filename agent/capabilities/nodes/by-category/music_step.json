@@ -1,0 +1,567 @@
+{
+  "schema_version": "1.0",
+  "category": "music_step",
+  "count": 4,
+  "nodes": [
+    {
+      "id": "step_music_txt2music",
+      "name": "免费AI音乐-文生音乐",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 标签模式：按提示词描述生成完整歌曲（可选提供歌词，未提供时由 LM 创作）。官方标价 $0 免费；提示词与歌词分开接入，节点自定义输入优先于连线输入。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "lyrics",
+          "label": "歌词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio_1",
+          "label": "音频1",
+          "type": "audio"
+        },
+        {
+          "id": "audio_2",
+          "label": "音频2",
+          "type": "audio"
+        },
+        {
+          "id": "audio_3",
+          "label": "音频3",
+          "type": "audio"
+        },
+        {
+          "id": "audio_4",
+          "label": "音频4",
+          "type": "audio"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取API key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_download_pack",
+          "label": "下载整合包",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "api_type",
+          "label": "接口类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/musicgen-interfaces/acestep_music/models-for-node?mode=step_txt2music&api_type={api_type}"
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_lyrics",
+          "label": "自定义歌词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "lm_optimize",
+          "label": "LM优化提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "thinking",
+          "label": "LM深度思考",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "batch_size",
+          "label": "批次生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bpm",
+          "label": "曲速 BPM",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "key_scale",
+          "label": "调性",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "time_signature",
+          "label": "节拍",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vocal_language",
+          "label": "演唱语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_format",
+          "label": "音频格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "step_music_natural",
+      "name": "免费AI音乐-自然语言创作",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 自然语言模式：输入一句话描述（如「生成一首关于夏天和旅行的欢快流行歌」），LM 自动创作描述与歌词并生成完整歌曲。官方标价 $0 免费。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio_1",
+          "label": "音频1",
+          "type": "audio"
+        },
+        {
+          "id": "audio_2",
+          "label": "音频2",
+          "type": "audio"
+        },
+        {
+          "id": "audio_3",
+          "label": "音频3",
+          "type": "audio"
+        },
+        {
+          "id": "audio_4",
+          "label": "音频4",
+          "type": "audio"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取API key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_download_pack",
+          "label": "下载整合包",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "api_type",
+          "label": "接口类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/musicgen-interfaces/acestep_music/models-for-node?mode=step_natural&api_type={api_type}"
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "lm_optimize",
+          "label": "LM优化提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "thinking",
+          "label": "LM深度思考",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "batch_size",
+          "label": "批次生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bpm",
+          "label": "曲速 BPM",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "key_scale",
+          "label": "调性",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "time_signature",
+          "label": "节拍",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vocal_language",
+          "label": "演唱语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_format",
+          "label": "音频格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "step_music_lyrics2music",
+      "name": "免费AI音乐-歌词生音乐",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 纯歌词模式：以歌词为主输入生成歌曲（可附加风格提示词），支持 [Verse] / [Chorus] 结构标记。官方标价 $0 免费；歌词必填。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "lyrics",
+          "label": "歌词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio_1",
+          "label": "音频1",
+          "type": "audio"
+        },
+        {
+          "id": "audio_2",
+          "label": "音频2",
+          "type": "audio"
+        },
+        {
+          "id": "audio_3",
+          "label": "音频3",
+          "type": "audio"
+        },
+        {
+          "id": "audio_4",
+          "label": "音频4",
+          "type": "audio"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取API key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_download_pack",
+          "label": "下载整合包",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "api_type",
+          "label": "接口类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/musicgen-interfaces/acestep_music/models-for-node?mode=step_lyrics2music&api_type={api_type}"
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_lyrics",
+          "label": "自定义歌词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "lm_optimize",
+          "label": "LM优化提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "thinking",
+          "label": "LM深度思考",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "batch_size",
+          "label": "批次生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bpm",
+          "label": "曲速 BPM",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "key_scale",
+          "label": "调性",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "time_signature",
+          "label": "节拍",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vocal_language",
+          "label": "演唱语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_format",
+          "label": "音频格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "step_music_instrumental",
+      "name": "免费AI音乐-纯音乐",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 纯音乐模式：按提示词生成无人声的纯音乐 / BGM（instrumental）。官方标价 $0 免费；适合视频配乐。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio_1",
+          "label": "音频1",
+          "type": "audio"
+        },
+        {
+          "id": "audio_2",
+          "label": "音频2",
+          "type": "audio"
+        },
+        {
+          "id": "audio_3",
+          "label": "音频3",
+          "type": "audio"
+        },
+        {
+          "id": "audio_4",
+          "label": "音频4",
+          "type": "audio"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取API key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_download_pack",
+          "label": "下载整合包",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "api_type",
+          "label": "接口类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/musicgen-interfaces/acestep_music/models-for-node?mode=step_instrumental&api_type={api_type}"
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "lm_optimize",
+          "label": "LM优化提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "thinking",
+          "label": "LM深度思考",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "batch_size",
+          "label": "批次生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bpm",
+          "label": "曲速 BPM",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "key_scale",
+          "label": "调性",
+          "type": "combobox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "time_signature",
+          "label": "节拍",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vocal_language",
+          "label": "演唱语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_format",
+          "label": "音频格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

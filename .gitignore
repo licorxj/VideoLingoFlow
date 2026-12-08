@@ -129,6 +129,19 @@ data/workspace/*
 # 例外内再排除：QM 数据备份目录（可能含敏感运行数据/密钥快照）
 thirdparty/QM-LocalRouter/backend/data/backups/
 
+# agent 统一资产：运行期数据不入库，目录骨架与占位文件仍入库
+agent/data/**
+!agent/data/
+!agent/data/**/
+!agent/data/**/.gitkeep
+# 凭据类运行期文件不入库（由本地生成）
+agent/config/auth.json
+agent/config/.qmhub_api_key.json
+
+# 阶段 4：Pi runtime 装配产物（约 306MB / 3317 文件，含 node_modules）不入库。
+# 由 python agent/scripts/migrate_stage4.py 生成；未装配时自动回退 thirdparty/pi。
+agent/runtime/pi/
+
 # Model files
 _model_cache/
 

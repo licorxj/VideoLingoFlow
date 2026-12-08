@@ -1,0 +1,218 @@
+{
+  "schema_version": "1.0",
+  "category": "prompt_opt",
+  "count": 3,
+  "nodes": [
+    {
+      "id": "music_prompt_optimizer",
+      "name": "音乐提示词优化",
+      "category": "prompt_opt",
+      "description": "把对音乐的简单描述按目标平台（ACE-Step / Suno）提示词规范，用 LLM 扩写成中文提示词、英文提示词、歌词与全信息 JSON；纯音乐模式下不生成歌词。结果可直接接入「免费AI音乐step music」或「AI音乐」节点使用。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "音乐简单描述",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "prompt_zh",
+          "label": "中文提示词",
+          "type": "text"
+        },
+        {
+          "id": "prompt_en",
+          "label": "英文提示词",
+          "type": "text"
+        },
+        {
+          "id": "lyrics",
+          "label": "歌词",
+          "type": "text"
+        },
+        {
+          "id": "params",
+          "label": "全信息Json",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "custom_description",
+          "label": "自定义音乐描述",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "platform",
+          "label": "优化平台",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "instrumental",
+          "label": "是否纯音乐",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vocal_language",
+          "label": "歌词语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "singer_gender",
+          "label": "歌者性别",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "temperature",
+          "label": "温度",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "prompt_opt_image",
+      "name": "生图提示词优化",
+      "category": "prompt_opt",
+      "description": "通用·生图提示词优化：原始提示词取「输入端口 text」优先、其次节点「自定义原始提示词」；用所选优化模板（backend/config/drama_prompts/image_prompt_optimize.md）调 LLM 补全主体/构图/光线/风格等静态画面维度，优化结果落盘为 .txt 并输出到 text 端口。可先点「提示词组装」选画风模板，风格段会作为约束一起发给 LLM",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "原始提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "优化后提示词",
+          "type": "text"
+        },
+        {
+          "id": "file_path",
+          "label": "落盘路径",
+          "type": "filepath"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义原始提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "opt_template",
+          "label": "优化模板",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "style_template_id",
+          "label": "已选风格模板",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "assemble_result",
+          "label": "风格/组装结果",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "prompt_opt_video",
+      "name": "生视频提示词优化",
+      "category": "prompt_opt",
+      "description": "通用·生视频提示词优化：原始提示词取「输入端口 text」优先、其次节点「自定义原始提示词」；用所选优化模板（backend/config/drama_prompts/video_prompt_optimize.md）调 LLM 补全运动、运镜、景别与镜头状态，优化结果落盘为 .txt 并输出到 text 端口。可先点「提示词组装」选视频风格模板（景别/运镜/光线/色调/节奏）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "原始提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "优化后提示词",
+          "type": "text"
+        },
+        {
+          "id": "file_path",
+          "label": "落盘路径",
+          "type": "filepath"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义原始提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "opt_template",
+          "label": "优化模板",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "style_template_id",
+          "label": "已选风格模板",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "assemble_result",
+          "label": "风格/组装结果",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

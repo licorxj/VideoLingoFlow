@@ -1,0 +1,531 @@
+{
+  "schema_version": "1.0",
+  "category": "utility",
+  "count": 12,
+  "nodes": [
+    {
+      "id": "video_publish",
+      "name": "视频发布",
+      "category": "utility",
+      "description": "将视频发布到指定社交平台，支持多平台分发、定时发布、草稿模式",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video",
+          "required": true
+        },
+        {
+          "id": "cover_landscape",
+          "label": "横屏封面",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "cover_portrait",
+          "label": "竖屏封面",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "json",
+          "label": "标题/描述",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "发布结果",
+          "type": "text"
+        },
+        {
+          "id": "result_file",
+          "label": "结果文件",
+          "type": "file"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "account_ids",
+          "label": "选择发布账号",
+          "type": "account-select",
+          "apiEndpoint": "/api/publish/accounts/all"
+        },
+        {
+          "key": "title",
+          "label": "视频标题",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "title_affix",
+          "label": "标题附加文本",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "title_affix_mode",
+          "label": "附加位置",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "description",
+          "label": "视频描述",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "desc_affix",
+          "label": "描述附加文本",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "desc_affix_mode",
+          "label": "附加位置",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tags",
+          "label": "标签(逗号分隔)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "is_original",
+          "label": "原创内容",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "publish_mode",
+          "label": "发布方式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "declaration",
+          "label": "内容声明",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "schedule_enabled",
+          "label": "定时发布",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "schedule_time",
+          "label": "定时时间",
+          "type": "datetime-local",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "json_to_text",
+      "name": "JSON转文本",
+      "category": "utility",
+      "description": "将JSON转换为文本文件，支持全量转文本或按key表达式取值",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "JSON",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "文本文件",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "mode",
+          "label": "输出模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "key_expr",
+          "label": "key表达式",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "json_editor",
+      "name": "JSON编辑",
+      "category": "utility",
+      "description": "按key表达式修改JSON中指定字段的值，覆盖保存原文件",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "JSON",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "修改值",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "key_expr",
+          "label": "key表达式",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "value_source",
+          "label": "修改值来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_value",
+          "label": "自定义输入值",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "json_get",
+      "name": "JSON取值",
+      "category": "utility",
+      "description": "按key表达式从输入JSON中取值，输出端口数量可在卡片上用+号任意增加（1~8），每个端口下对应一个取值表达式；结果以any类型输出，数据不落盘（内存流转给下游，并写入任务数据库）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "JSON",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out_1",
+          "label": "取值1",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "outputCount",
+          "label": "输出端口数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "value_source",
+          "label": "JSON来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_json",
+          "label": "自定义JSON",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "srt_to_json",
+      "name": "SRT字幕转json",
+      "category": "utility",
+      "description": "将 SRT 字幕转换为 ASR 结果格式 JSON（包含 text 与 segments，不生成词级时间戳 words），可直接接入 ASR 结果校验、预处理等下游节点。输入为「字幕」类型，可连线「字幕生成」等字幕节点的输出（默认输出 .srt）。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "字幕",
+          "type": "subtitle",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "ASR结果JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "srt_to_text",
+      "name": "SRT转文本",
+      "category": "utility",
+      "description": "将 SRT 字幕直接转换为纯文本：去掉序号与时间轴，提取每条字幕的文本内容，按原顺序拼接为 .txt 文本文件输出。输入为「字幕」类型，可连线「字幕生成」等字幕节点的输出（默认输出 .srt）。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "字幕",
+          "type": "subtitle",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "文本",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "image_format_convert",
+      "name": "图片格式转换",
+      "category": "utility",
+      "description": "将输入的图片转换为指定格式并保存为新文件。输入端口为 any：自动识别上游传入的是图片文件路径还是 base64 图片数据（兼容 data:image/...;base64, 前缀），无法识别时报错。输出转换后的图片路径，可接入预览、剪辑、生图参考等图片类下游节点。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "图片",
+          "type": "any",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "target_format",
+          "label": "目标格式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "json_visual_editor",
+      "name": "JSON可视化编辑",
+      "category": "utility",
+      "description": "可视化编辑 JSON，默认透传，可另存副本",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "open_editor",
+          "label": "打开 JSON 编辑页",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "enable_copy",
+          "label": "另存副本",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "text_editor",
+      "name": "文本编辑",
+      "category": "utility",
+      "description": "可视化编辑文本，支持查找删除/替换/正则，默认透传，可另存副本",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "文本",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "文本",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "open_editor",
+          "label": "打开文本编辑页",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "enable_copy",
+          "label": "另存副本",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "text_concat",
+      "name": "文本拼接",
+      "category": "utility",
+      "description": "把「输入1 / 输入2 / 输入框文本」三个对象按卡片指定顺序拼接，连接符可选换行符/空格/自定义",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "input1",
+          "label": "输入1",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "input2",
+          "label": "输入2",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "拼接文本",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "custom_text",
+          "label": "输入框文本",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "order_1",
+          "label": "第一位",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "order_2",
+          "label": "第二位",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "order_3",
+          "label": "第三位",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "separator",
+          "label": "拼接连接符号",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_separator",
+          "label": "自定义连接符",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "subtitle_editor",
+      "name": "字幕编辑",
+      "category": "utility",
+      "description": "逐条编辑字幕（文本/时间/合并/拆分），带视频预览，默认透传，可另存副本",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "字幕",
+          "type": "subtitle",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "字幕",
+          "type": "subtitle"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "open_editor",
+          "label": "打开字幕编辑页",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "enable_copy",
+          "label": "另存副本",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "output_merge_list",
+      "name": "输出合并为列表",
+      "category": "utility",
+      "description": "将多个上游节点的输出（文本或路径）合并为列表格式 JSON，内存传递、不落盘；输入端口数量可在卡片上动态加减",
+      "execution_domain": "thread",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "列表JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "inputCount",
+          "label": "输入端口数",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

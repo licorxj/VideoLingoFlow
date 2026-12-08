@@ -1,0 +1,499 @@
+{
+  "schema_version": "1.0",
+  "category": "network_request",
+  "count": 7,
+  "nodes": [
+    {
+      "id": "platform_download",
+      "name": "平台视频下载",
+      "category": "network_request",
+      "description": "使用 yt-dlp 下载平台视频",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "url",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "subtitle",
+          "label": "字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "image",
+          "label": "封面",
+          "type": "image"
+        },
+        {
+          "id": "filename",
+          "label": "下载文件名",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "download_subs",
+          "label": "下载字幕",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "download_cover",
+          "label": "下载封面",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_as_task_name",
+          "label": "记录为任务名称",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution",
+          "label": "下载分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cookie_file",
+          "label": "Cookie 文件",
+          "type": "file",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "batch_download",
+      "name": "批量视频下载",
+      "category": "network_request",
+      "description": "使用 yt-dlp 的专辑/播放列表批量下载能力，一次下载整张专辑；产物统一保存到新建的专辑目录，并输出下载产物清单 JSON",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "url",
+          "label": "专辑/播放列表 URL",
+          "type": "url",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "下载产物清单",
+          "type": "json"
+        },
+        {
+          "id": "folder",
+          "label": "产物目录",
+          "type": "text"
+        },
+        {
+          "id": "video",
+          "label": "首个视频",
+          "type": "video"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "download_subs",
+          "label": "下载字幕",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "download_cover",
+          "label": "下载封面",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution",
+          "label": "下载分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "playlist_items",
+          "label": "下载范围",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_items",
+          "label": "最多下载条数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "folder_name",
+          "label": "产物文件夹名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cookie_file",
+          "label": "Cookie 文件",
+          "type": "file",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "http_request",
+      "name": "网络请求",
+      "category": "network_request",
+      "description": "执行可配置的 HTTP 网络请求，支持请求体占位符、重试和响应保存",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "input_1",
+          "label": "输入 1",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "input_2",
+          "label": "输入 2",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "input_3",
+          "label": "输入 3",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "request_data",
+          "label": "请求 Data",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "label": "结果文件",
+          "type": "any"
+        },
+        {
+          "id": "json",
+          "label": "JSON 结果",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "文本结果",
+          "type": "text"
+        },
+        {
+          "id": "status",
+          "label": "状态码",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "request_client",
+          "label": "请求客户端",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "method",
+          "label": "请求方法",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "url",
+          "label": "请求 URL",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "headers",
+          "label": "请求头",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "browser_impersonation",
+          "label": "模拟浏览器",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "body_type",
+          "label": "请求体格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "body",
+          "label": "请求体",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ignore_connected_inputs",
+          "label": "忽略连线输入",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "retry_enabled",
+          "label": "失败时重试",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "retry_count",
+          "label": "重试次数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "retry_interval",
+          "label": "重试间隔（秒）",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "timeout",
+          "label": "超时时长（秒）",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "success_status_codes",
+          "label": "成功状态码",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "file_downloader",
+      "name": "文件下载器",
+      "category": "network_request",
+      "description": "按「下载地址」下载文件到任务目录的 download/ 文件夹；「文件名称」留空时自动命名（Content-Disposition → URL 末段 → 时间戳），缺扩展名按响应类型补全。输出下载后的文件路径",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "url",
+          "label": "下载地址",
+          "type": "any",
+          "required": true
+        },
+        {
+          "id": "filename",
+          "label": "文件名称",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "file",
+          "label": "文件路径",
+          "type": "any"
+        },
+        {
+          "id": "filename",
+          "label": "文件名",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "timeout",
+          "label": "下载超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "overwrite",
+          "label": "同名文件覆盖",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "headers",
+          "label": "附加请求头",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "media_to_url",
+      "name": "媒体转链接",
+      "category": "network_request",
+      "description": "上传本地视频/图片到腾讯云 VOD，返回 URL 及完整媒体详情（尺寸/时长/码率等）保存为 JSON",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "媒体详情",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "file_path",
+          "label": "手动指定文件路径",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "normalize_video",
+          "label": "标准化视频",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "segment_duration",
+          "label": "时长分段(分钟)",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "timeout_sec",
+          "label": "超时时间(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "qm_virtual_mailbox",
+      "name": "QM虚拟邮箱",
+      "category": "network_request",
+      "description": "通过晴沐智坊虚拟邮箱，向已验证的转发目标发送验证码邮件。费用2分钱/条（云端处理）。使用前请确保已在网页端设置并验证转发目标。详情访问：https://www.licorxj.online/mail-forwarding",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "文本内容",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "发送结果",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "kie_media_host",
+      "name": "图床网存-kie",
+      "category": "network_request",
+      "description": "把本地图片 / 视频 / 音频上传到 KIE 免费媒体暂存，返回可直接访问的外链 URL，供其它接口（生图、生视频、对口型、图声生视频等）引用。支持 image / video / audio / file 四个输入口，可同时上传多个文件（已连接的口都会上传）。注意：本节点仅做文件暂存，不消耗生成额度；使用前请先注册 KIE 账号并获取 API Key，填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "file",
+          "label": "其它文件",
+          "type": "filepath",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "url",
+          "label": "首个链接",
+          "type": "url"
+        },
+        {
+          "id": "urls",
+          "label": "链接列表",
+          "type": "json"
+        },
+        {
+          "id": "json",
+          "label": "上传明细",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_usage_logs",
+          "label": "用量日志",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "upload_path",
+          "label": "存储目录",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "timeout",
+          "label": "超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

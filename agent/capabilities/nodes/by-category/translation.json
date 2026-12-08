@@ -1,0 +1,1029 @@
+{
+  "schema_version": "1.0",
+  "category": "translation",
+  "count": 16,
+  "nodes": [
+    {
+      "id": "ai_punctuate",
+      "name": "AI标点补全",
+      "category": "translation",
+      "description": "读取 ASR 结果 JSON，对识别全文进行 LLM 标点修复，支持按字数上限分批与上下文重叠处理",
+      "execution_domain": "llm",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "ASR JSON",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "ASR JSON",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "修复全文TXT",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "maxChars",
+          "label": "LLM请求字数上限",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "langSource",
+          "label": "识别语音来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "manualLang",
+          "label": "语言代码",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "ai_subtitle_correct",
+      "name": "AI字幕纠错",
+      "category": "translation",
+      "description": "读取 ASR JSON，按字数上限切分后请求 LLM（vlf-02）修复识别错误、去除空格并修正标点；专有名词可辅助识别。prompt 可在 Prompt 工程中修改。",
+      "execution_domain": "llm",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "ASR JSON",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "ASR JSON",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "纠错全文TXT",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "homophone_fix",
+      "name": "同音字修复",
+      "category": "translation",
+      "description": "对字幕（SRT）或 ASR JSON 做中文同音字修复：按术语表的拼音匹配，把 ASR 常见同音错字替换为正确写法（如「比例比例」→「哔哩哔哩」）。等长替换、不改变时间戳；术语来源为项目根 自定义术语表.json、指定术语文件或节点内自填。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "字幕/ASR JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "修复后 JSON",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "修复报告",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "include_project_glossary",
+          "label": "使用项目术语表",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "terms_file",
+          "label": "术语表文件",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "extra_terms",
+          "label": "额外术语（逗号或换行分隔）",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fuzzy",
+          "label": "匹配模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "min_len",
+          "label": "术语最短字数",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "asr",
+      "name": "语音识别 (ASR)",
+      "category": "translation",
+      "description": "从音频/视频中提取文字，支持 WhisperX / Qwen3-ASR 等引擎",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "asr_audio",
+          "label": "ASR音源",
+          "type": "audio",
+          "required": true
+        },
+        {
+          "id": "vocal_audio",
+          "label": "人声音源",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "ASR结果JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "engine",
+          "label": "ASR 引擎",
+          "type": "api-select",
+          "apiEndpoint": "/api/asr-interfaces/enabled"
+        },
+        {
+          "key": "language",
+          "label": "识别语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/asr-interfaces/models"
+        },
+        {
+          "key": "compute_type",
+          "label": "计算精度",
+          "type": "api-select",
+          "apiEndpoint": "/api/asr-interfaces/config-fields"
+        },
+        {
+          "key": "batch_size",
+          "label": "批处理大小",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "word_timestamps",
+          "label": "启用词级时间戳对齐",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vad_onset",
+          "label": "VAD 起始阈值",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vad_offset",
+          "label": "VAD 结束阈值",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "hotwords_enabled",
+          "label": "附加热词",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "hotwords",
+          "label": "热词",
+          "type": "hotwords",
+          "apiEndpoint": null
+        },
+        {
+          "key": "post_vad",
+          "label": "执行 VAD 断句",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "post_alignment",
+          "label": "执行时间戳对齐",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "post_diarization",
+          "label": "执行说话人识别",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "asr_recognize",
+      "name": "ASR识别",
+      "category": "translation",
+      "description": "仅执行语音识别（不执行后处理），输出原始识别结果供下游 ASR后处理 节点继续处理",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "asr_audio",
+          "label": "ASR音源",
+          "type": "audio",
+          "required": true
+        },
+        {
+          "id": "vocal_audio",
+          "label": "人声音源",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "ASR识别结果JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "engine",
+          "label": "ASR 引擎",
+          "type": "api-select",
+          "apiEndpoint": "/api/asr-interfaces/enabled"
+        },
+        {
+          "key": "language",
+          "label": "识别语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/asr-interfaces/models"
+        },
+        {
+          "key": "compute_type",
+          "label": "计算精度",
+          "type": "api-select",
+          "apiEndpoint": "/api/asr-interfaces/config-fields"
+        },
+        {
+          "key": "batch_size",
+          "label": "批处理大小",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "word_timestamps",
+          "label": "启用词级时间戳对齐",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "hotwords_enabled",
+          "label": "附加热词",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "hotwords",
+          "label": "热词",
+          "type": "hotwords",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "asr_postprocess",
+      "name": "ASR后处理",
+      "category": "translation",
+      "description": "对上游 ASR 结果执行 VAD断句 / 时间戳对齐 / 说话人识别 / 标点恢复，可逐阶段勾选并单独选择模型",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "ASR结果JSON",
+          "type": "json",
+          "required": true
+        },
+        {
+          "id": "asr_audio",
+          "label": "ASR音源",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "vocal_audio",
+          "label": "人声音源",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "alignment_audio",
+          "label": "对齐音源",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "后处理结果JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "run_vad",
+          "label": "执行 VAD 断句",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vad_engine",
+          "label": "VAD 引擎",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vad_onset",
+          "label": "VAD 起始阈值",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "vad_offset",
+          "label": "VAD 结束阈值",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "run_alignment",
+          "label": "执行时间戳对齐",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "alignment_engine",
+          "label": "对齐引擎",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "alignment_model",
+          "label": "对齐模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "dtype",
+          "label": "计算精度 (Qwen3)",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "run_diarization",
+          "label": "执行说话人识别",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "diarize_engine",
+          "label": "说话人引擎",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "diarize_model",
+          "label": "说话人模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_speakers",
+          "label": "说话人数(精确)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "min_speakers",
+          "label": "最少说话人数",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_speakers",
+          "label": "最多说话人数",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "run_punctuation",
+          "label": "执行标点恢复",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "punc_engine",
+          "label": "标点恢复引擎",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force_rerun",
+          "label": "强制重新执行（忽略已有后处理结果）",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "sentence_split",
+      "name": "句子分割",
+      "category": "translation",
+      "description": "将ASR结果按标点和长度分割为独立句子，保留单词级时间戳",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "ASR结果JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "分割结果JSON",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "句子文本",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "processing_language",
+          "label": "处理语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_sentence_length",
+          "label": "最大句子长度（以中文长度基准设置，其他语言自动按照权重调整）",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "split_sentence_ends",
+          "label": "句末类标点切割",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "split_clause_breaks",
+          "label": "句中类标点切割",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "split_on_speaker",
+          "label": "说话人切换时切割",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_llm_split",
+          "label": "AI兜底切割长句",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "merge_min_duration",
+          "label": "最短句段合并阈值(秒)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "merge_short_enabled",
+          "label": "启用最短句段合并",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "merge_max_gap",
+          "label": "句子间隔小于*秒合并(秒)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "merge_gap_enabled",
+          "label": "启用相邻间隙合并",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "pause_split_threshold",
+          "label": "停顿大于*秒断句(秒)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "pause_split_enabled",
+          "label": "执行",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "sentence_preprocess",
+      "name": "断句预处理",
+      "category": "translation",
+      "description": "基于全文文本（ASR JSON 或长文本 TXT）按 ASR分段/标点符号/AI 三种方法重新断句，生成更可靠的初始 segments，可选重建句子级时间戳",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "ASR结果JSON",
+          "type": "json",
+          "required": false
+        },
+        {
+          "id": "text",
+          "label": "长文本TXT",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "断句预处理JSON",
+          "type": "json"
+        },
+        {
+          "id": "word_index",
+          "label": "词级时间戳表",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "processing_language",
+          "label": "处理语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "method",
+          "label": "断句预处理方法",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "split_on_speaker",
+          "label": "多人会话切割",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "llm_max_chars",
+          "label": "LLM请求字数上限",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "asr_result_validate",
+      "name": "ASR结果校验",
+      "category": "translation",
+      "description": "校验 ASR JSON 中 text / segments / words 的一致性：先校验 text 与压平 segments（去标点空格后顺序匹配），再校验压平 segments 与压平 words。校验通过则原样透传输出，不通过则抛出错误并指明错误点。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "ASR结果JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "ASR结果JSON(透传)",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "auto_fix",
+          "label": "自动修复",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "summarize",
+      "name": "内容总结",
+      "category": "translation",
+      "description": "总结上下文、提取术语表",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "句子文本",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "总结结果JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "summary_length",
+          "label": "总结文本长度",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_custom_terminology",
+          "label": "自定义术语表",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_terminology_file",
+          "label": "术语表JSON文件",
+          "type": "file",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "translate",
+      "name": "逐句翻译",
+      "category": "translation",
+      "description": "AI驱动的高质量翻译",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "切割句子JSON",
+          "type": "json",
+          "required": true
+        },
+        {
+          "id": "summary",
+          "label": "总结结果JSON",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "直译结果JSON",
+          "type": "json"
+        },
+        {
+          "id": "reflect",
+          "label": "反思翻译JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "processing_language",
+          "label": "处理语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "target_language",
+          "label": "目标语言",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "batch_char_limit",
+          "label": "单批次请求字数上限",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "reflect_translate",
+          "label": "是否反思翻译",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "translation_style",
+          "label": "翻译风格",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "subtitle_gen",
+      "name": "字幕生成",
+      "category": "translation",
+      "description": "兼容句子分割、逐句翻译、双语对齐结果并生成字幕文件",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "句子/翻译/对齐JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "译文字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "original",
+          "label": "原文字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "bilingual",
+          "label": "双语字幕",
+          "type": "subtitle"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "file_prefix",
+          "label": "文件名前缀",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "filter_punctuation",
+          "label": "是否过滤标点",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "punctuation_replace_mode",
+          "label": "标点替换模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "processing_language",
+          "label": "处理语言",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "dub_task",
+      "name": "生成配音任务",
+      "category": "translation",
+      "description": "将带时间戳的句子 JSON 包装为可编辑的 TTS 任务单",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "subtitle",
+          "label": "句子时间戳JSON",
+          "type": "json",
+          "required": false
+        },
+        {
+          "id": "text_file",
+          "label": "文本文件",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "TTS任务单JSON",
+          "type": "json"
+        },
+        {
+          "id": "pandas",
+          "label": "TTS任务表",
+          "type": "pandas"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "ai_read_tone",
+          "label": "AI设计朗读语气",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "normalize_chinese_read_text",
+          "label": "中文朗读文本归一化",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ai_dialect_colloquial",
+          "label": "AI方言口语化",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "dialect_name",
+          "label": "方言",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "speed_predict_reduce",
+          "label": "语速预测+句子缩减",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "min_sentence_duration",
+          "label": "单句最短时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "dub_visual_check",
+      "name": "配音审听及微调",
+      "category": "translation",
+      "description": "读取上游配音任务 JSON，打开审听页面逐句试听与微调：可修改朗读文本/指令、更换参考音频、按语速重生单条或批量重生；本节点把上游输入 JSON 透传到输出（json），可选等待审听完成后再继续下游。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "配音任务JSON",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "配音任务JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "open_check",
+          "label": "打开检查页面",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "wait_audition",
+          "label": "是否等待审听",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "wait_seconds",
+          "label": "等待时间（秒）",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "subtitle_align",
+      "name": "译文断句和双语对齐",
+      "category": "translation",
+      "description": "对超长译文进行断句并与原文对齐，调整时间戳",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "asr",
+          "label": "asr格式json",
+          "type": "json",
+          "required": true
+        },
+        {
+          "id": "subtitle",
+          "label": "翻译结果JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "subtitle",
+          "label": "对齐结果JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "max_subtitle_length",
+          "label": "译文单行最大字符数",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "batch_align",
+          "label": "批量对齐(多句合并请求)",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_request_chars",
+          "label": "单次请求字数上限",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "request_interval",
+          "label": "请求最小间隔(秒)",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "translate_task_name",
+      "name": "翻译项目名称",
+      "category": "translation",
+      "description": "将项目名称翻译为目标语言，可选择是否用译文替换任务名称",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "输入",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "翻译结果",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "replace_task_name",
+          "label": "将翻译后名称替换任务名称",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

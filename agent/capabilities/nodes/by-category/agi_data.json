@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0",
+  "category": "agi_data",
+  "count": 3,
+  "nodes": [
+    {
+      "id": "agi_query",
+      "name": "项目数据查询",
+      "category": "agi_data",
+      "description": "AI 漫剧·项目数据查询(只读)：按目标读取项目/章节/分镜/人物/场景/道具/素材，输出 JSON 与文本。用于把项目内的提示词、台词、设定取出来交给外部节点(LLM/生图/生视频/配音)加工，不修改任何数据",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(可选)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "ids",
+          "label": "记录ID(可选)",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "target",
+          "label": "数据目标",
+          "type": "text"
+        },
+        {
+          "id": "count",
+          "label": "记录数",
+          "type": "number"
+        },
+        {
+          "id": "ids",
+          "label": "记录ID列表",
+          "type": "json"
+        },
+        {
+          "id": "items",
+          "label": "数据(JSON)",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "数据(文本)",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(可选)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "target",
+          "label": "数据目标",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fields",
+          "label": "保留字段",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "asset_kind",
+          "label": "素材类型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "status",
+          "label": "状态过滤",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "limit",
+          "label": "条数上限",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_write",
+      "name": "项目数据写入",
+      "category": "agi_data",
+      "description": "AI 漫剧·项目数据写入(只写)：把外部处理结果回写到项目指定数据点。同一份补丁可批量应用到多个记录ID，也可用带 id 的数组逐条写回；字段需在该类记录的白名单内",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "ids",
+          "label": "记录ID列表",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "data",
+          "label": "写入数据(JSON)",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "target",
+          "label": "数据目标",
+          "type": "text"
+        },
+        {
+          "id": "count",
+          "label": "写入条数",
+          "type": "number"
+        },
+        {
+          "id": "ids",
+          "label": "记录ID列表",
+          "type": "json"
+        },
+        {
+          "id": "updated",
+          "label": "写入结果",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "target",
+          "label": "数据目标",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ids",
+          "label": "记录ID(可留空)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "data",
+          "label": "写入数据",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_asset_register",
+      "name": "素材登记入库",
+      "category": "agi_data",
+      "description": "AI 漫剧·素材登记入库(写素材)：把外部生图/生视频/配音等产物登记为项目资产，并按分镜/章节归属入库，供分镜导出与章节导出节点按分镜消费",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "files",
+          "label": "素材文件",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "shot_id",
+          "label": "分镜ID(可选)",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(可选)",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "count",
+          "label": "登记数量",
+          "type": "number"
+        },
+        {
+          "id": "asset_ids",
+          "label": "素材ID列表",
+          "type": "json"
+        },
+        {
+          "id": "assets",
+          "label": "素材记录",
+          "type": "json"
+        },
+        {
+          "id": "paths",
+          "label": "素材路径",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(可选)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "shot_id",
+          "label": "分镜(可选)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/shots?chapter_id={chapter_id}"
+        },
+        {
+          "key": "asset_kind",
+          "label": "素材类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "name",
+          "label": "素材名称",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_id",
+          "label": "关联ID",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration_seconds",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "description",
+          "label": "备注",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+{
+  "schema_version": "1.0",
+  "category": "agi_shot",
+  "count": 4,
+  "nodes": [
+    {
+      "id": "agi_shot_prompt",
+      "name": "组装分镜提示词",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第5步·分镜链【img2img 一致性链路的关键，文生图可跳过】：把分镜用到的角色图/场景图/道具图按【image1】/【image2】顺序组装，细化为 8 个故事走向关键帧的生图提示词(JSON)。上游：「分镜剧本」chapter_id(整章批处理) 或 shot_id(单个)；场景/道具/角色图按项目读库自动收集。下游：提示词与有序参考图写入分镜记录，「分镜首尾帧」img2img 模式自动取用（无需连线，但先跑本节点）",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID(单个)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(批处理)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(可选)",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID",
+          "type": "text"
+        },
+        {
+          "id": "shot_ids",
+          "label": "分镜ID列表",
+          "type": "json"
+        },
+        {
+          "id": "image_prompts",
+          "label": "组装提示词",
+          "type": "json"
+        },
+        {
+          "id": "image_prompt_refs",
+          "label": "有序参考图",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(批处理)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "shot_id",
+          "label": "分镜(单个)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/shots?chapter_id={chapter_id}"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/llm/interfaces/enabled"
+        },
+        {
+          "key": "force",
+          "label": "强制重组装",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_shot_frames",
+      "name": "分镜首尾帧",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第6步·分镜链【生图，耗时主要在此】：为分镜生成首/尾帧概念图（可整章批处理），注入角色多视角图/场景图作为参考图保证一致性；img2img 模式优先用「组装分镜提示词」的有序参考图。上游：「分镜剧本/组装分镜提示词」shot_id(单个) 或 chapter_id(整章批处理)。下游：first_frame/last_frame 端口 → 「分镜视频制作」同名端口（不连线时节点也会按库自动取最新首尾帧）",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID(单个)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(批处理)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(可选)",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "first_frame",
+          "label": "首帧(可选)",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧(可选)",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID",
+          "type": "text"
+        },
+        {
+          "id": "first_frame",
+          "label": "首帧",
+          "type": "image"
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image"
+        },
+        {
+          "id": "shot_ids",
+          "label": "分镜ID列表",
+          "type": "json"
+        },
+        {
+          "id": "first_frames",
+          "label": "首帧列表",
+          "type": "json"
+        },
+        {
+          "id": "last_frames",
+          "label": "尾帧列表",
+          "type": "json"
+        },
+        {
+          "id": "images",
+          "label": "帧图",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(批处理)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "shot_id",
+          "label": "分镜(单个)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/shots?chapter_id={chapter_id}"
+        },
+        {
+          "key": "generate_first",
+          "label": "生成首帧",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "generate_last",
+          "label": "生成尾帧",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_char_ref",
+          "label": "角色参考图",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_scene_ref",
+          "label": "场景参考图",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_ref_images",
+          "label": "参考图上限",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "gen_mode",
+          "label": "生图模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_prompt",
+          "label": "画风补充提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_interface",
+          "label": "生图接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/enabled"
+        },
+        {
+          "key": "image_model",
+          "label": "文生图模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/models-for-node?mode=txt2img"
+        },
+        {
+          "key": "img2img_model",
+          "label": "图生图模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/models-for-node?mode=img2img"
+        },
+        {
+          "key": "image_resolution",
+          "label": "出图分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/param-options?model={image_model}"
+        },
+        {
+          "key": "negative_prompt",
+          "label": "反向提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force",
+          "label": "强制重生成",
+          "type": "switch",
+          "apiEndpoint": null
+        },
+        {
+          "key": "retry_failed",
+          "label": "仅重试失败分镜",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_shot_video",
+      "name": "分镜视频制作",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第7步·分镜链【生视频，耗时最长/最贵】：以首/尾帧 + 画面描述(场景+运镜)做图生视频（可整章批处理），登记 shot_video 资产。上游：「分镜首尾帧」first_frame/last_frame 端口（缺省时自动按库取该分镜最新首尾帧）；shot_id/chapter_id 定位分镜。下游：video 端口 → 「分镜配音」video 端口与「分镜导出」video 端口",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID(单个)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(批处理)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(可选)",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "first_frame",
+          "label": "首帧",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "视频提示词(可选)",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID",
+          "type": "text"
+        },
+        {
+          "id": "video",
+          "label": "分镜视频",
+          "type": "video"
+        },
+        {
+          "id": "shot_ids",
+          "label": "分镜ID列表",
+          "type": "json"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(批处理)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "shot_id",
+          "label": "分镜(单个)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/shots?chapter_id={chapter_id}"
+        },
+        {
+          "key": "video_interface",
+          "label": "生视频接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/videogen-interfaces/enabled"
+        },
+        {
+          "key": "video_model",
+          "label": "生视频模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/videogen-interfaces/{video_interface}/models-for-node?mode=i2v"
+        },
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "camera_prompt",
+          "label": "运镜提示词",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/videogen-interfaces/{video_interface}/param-options?model={video_model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/videogen-interfaces/{video_interface}/param-options?model={video_model}"
+        },
+        {
+          "key": "num_videos",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "negative_prompt",
+          "label": "反向提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force",
+          "label": "强制重生成",
+          "type": "switch",
+          "apiEndpoint": null
+        },
+        {
+          "key": "retry_failed",
+          "label": "仅重试失败分镜",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_shot_dub",
+      "name": "分镜配音",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第8步·分镜链【依赖人物音色已生产】：按分镜对话逐句 TTS（依人物 voice_ref 音色克隆，可整章批处理），拼接配音并同步产出 SRT 字幕。上游：「分镜剧本」shot_id/chapter_id 定位分镜；可选接「分镜视频制作」video 端口（用于试听对齐，不影响登记）。下游：audio 端口 → 「分镜导出」audio 端口；subtitles → 「分镜导出」subtitle 端口（烧录字幕用）",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID(单个)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(批处理)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(可选)",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "video",
+          "label": "分镜视频(可选)",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "bgm",
+          "label": "背景音乐(可选)",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID",
+          "type": "text"
+        },
+        {
+          "id": "audio",
+          "label": "配音片段",
+          "type": "audio"
+        },
+        {
+          "id": "voiceover",
+          "label": "配音信息",
+          "type": "json"
+        },
+        {
+          "id": "shot_ids",
+          "label": "分镜ID列表",
+          "type": "json"
+        },
+        {
+          "id": "audios",
+          "label": "配音列表",
+          "type": "json"
+        },
+        {
+          "id": "subtitles",
+          "label": "SRT字幕列表",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(批处理)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "shot_id",
+          "label": "分镜(单个)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/shots?chapter_id={chapter_id}"
+        },
+        {
+          "key": "tts_interface",
+          "label": "TTS 接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/enabled"
+        },
+        {
+          "key": "tts_model",
+          "label": "TTS 模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_interface}/models-for-node"
+        },
+        {
+          "key": "tts_mode",
+          "label": "合成模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_voice",
+          "label": "预设音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_interface}/voices"
+        },
+        {
+          "key": "tts_speed",
+          "label": "语速",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "make_srt",
+          "label": "生成SRT字幕",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_voice_design",
+          "label": "音色/克隆指令",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force",
+          "label": "强制重生成",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

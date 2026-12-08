@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "count": 24,
+  "categories": [
+    {
+      "id": "agent",
+      "count": 2,
+      "file": "by-category/agent.json"
+    },
+    {
+      "id": "agi_asset",
+      "count": 6,
+      "file": "by-category/agi_asset.json"
+    },
+    {
+      "id": "agi_data",
+      "count": 3,
+      "file": "by-category/agi_data.json"
+    },
+    {
+      "id": "agi_render",
+      "count": 2,
+      "file": "by-category/agi_render.json"
+    },
+    {
+      "id": "agi_shot",
+      "count": 4,
+      "file": "by-category/agi_shot.json"
+    },
+    {
+      "id": "agi_story",
+      "count": 4,
+      "file": "by-category/agi_story.json"
+    },
+    {
+      "id": "ai_desk",
+      "count": 7,
+      "file": "by-category/ai_desk.json"
+    },
+    {
+      "id": "ai_gen",
+      "count": 22,
+      "file": "by-category/ai_gen.json"
+    },
+    {
+      "id": "aigc",
+      "count": 4,
+      "file": "by-category/aigc.json"
+    },
+    {
+      "id": "asset",
+      "count": 9,
+      "file": "by-category/asset.json"
+    },
+    {
+      "id": "audio",
+      "count": 11,
+      "file": "by-category/audio.json"
+    },
+    {
+      "id": "file",
+      "count": 3,
+      "file": "by-category/file.json"
+    },
+    {
+      "id": "flow_control",
+      "count": 6,
+      "file": "by-category/flow_control.json"
+    },
+    {
+      "id": "hyperframes",
+      "count": 4,
+      "file": "by-category/hyperframes.json"
+    },
+    {
+      "id": "io",
+      "count": 10,
+      "file": "by-category/io.json"
+    },
+    {
+      "id": "music_gen",
+      "count": 21,
+      "file": "by-category/music_gen.json"
+    },
+    {
+      "id": "music_step",
+      "count": 4,
+      "file": "by-category/music_step.json"
+    },
+    {
+      "id": "network_request",
+      "count": 7,
+      "file": "by-category/network_request.json"
+    },
+    {
+      "id": "ocr",
+      "count": 3,
+      "file": "by-category/ocr.json"
+    },
+    {
+      "id": "preview",
+      "count": 4,
+      "file": "by-category/preview.json"
+    },
+    {
+      "id": "prompt_opt",
+      "count": 3,
+      "file": "by-category/prompt_opt.json"
+    },
+    {
+      "id": "translation",
+      "count": 16,
+      "file": "by-category/translation.json"
+    },
+    {
+      "id": "utility",
+      "count": 12,
+      "file": "by-category/utility.json"
+    },
+    {
+      "id": "video",
+      "count": 20,
+      "file": "by-category/video.json"
+    }
+  ]
+}

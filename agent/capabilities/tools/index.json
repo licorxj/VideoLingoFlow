@@ -1,0 +1,137 @@
+{
+  "schema_version": "1.0",
+  "stage": 3,
+  "invoke_enabled": true,
+  "gateway": {
+    "api_prefix": "/api/agent",
+    "list": "GET /api/agent/tools",
+    "invoke": "POST /api/agent/invoke",
+    "confirm": "POST /api/agent/invoke/confirm",
+    "audit": "GET /api/agent/invoke/audit",
+    "mcp_server": "agent/mcp/vlf-capabilities/server.py",
+    "pi_extension": "agent/mcp/vlf-capabilities/extension.mjs",
+    "note": "统一网关是唯一写通道；工具名与参数白名单以本文件为准，客户端不能指定任意模块或路由。"
+  },
+  "risk_levels": {
+    "read": "只读，直接执行",
+    "write": "写入 Agent 资产，需一次性确认令牌",
+    "high_risk": "触发业务提交或任务控制，需一次性确认令牌 + 默认演练"
+  },
+  "tools": [
+    {
+      "name": "vlf.capabilities.catalog",
+      "description": "读取能力目录摘要（渐进披露第一层）",
+      "risk": "read",
+      "args": {},
+      "backend": {"kind": "builtin", "target": "capabilities.catalog"},
+      "requires_confirmation": false,
+      "audit": true
+    },
+    {
+      "name": "vlf.capabilities.search",
+      "description": "按关键字检索节点 / 路由 / 表 / 命名查询 / 工作流模板",
+      "risk": "read",
+      "args": {
+        "q": {"type": "string", "required": true, "max_length": 120},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}
+      },
+      "backend": {"kind": "builtin", "target": "capabilities.search"},
+      "requires_confirmation": false,
+      "audit": true
+    },
+    {
+      "name": "vlf.capabilities.get",
+      "description": "按能力 ID 查询单项定义（node:/route:/table:/query:/template:/family:）",
+      "risk": "read",
+      "args": {
+        "capability_id": {"type": "string", "required": true, "max_length": 200}
+      },
+      "backend": {"kind": "builtin", "target": "capabilities.get"},
+      "requires_confirmation": false,
+      "audit": true
+    },
+    {
+      "name": "vlf.boundaries.get",
+      "description": "读取当前能力边界与调用约束",
+      "risk": "read",
+      "args": {},
+      "backend": {"kind": "builtin", "target": "boundaries.get"},
+      "requires_confirmation": false,
+      "audit": true
+    },
+    {
+      "name": "vlf.tools.list",
+      "description": "列出所有可调用的 vlf.* 工具及其风险等级",
+      "risk": "read",
+      "args": {},
+      "backend": {"kind": "builtin", "target": "tools.list"},
+      "requires_confirmation": false,
+      "audit": true
+    },
+    {
+      "name": "vlf.db.query",
+      "description": "执行白名单命名查询（SQLite 只读连接，敏感表/列已排除）",
+      "risk": "read",
+      "args": {
+        "query": {"type": "string", "required": true, "max_length": 80},
+        "params": {"type": "object", "default": {}},
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 20},
+        "offset": {"type": "integer", "minimum": 0, "default": 0}
+      },
+      "backend": {"kind": "builtin", "target": "db.query"},
+      "requires_confirmation": false,
+      "audit": true
+    },
+    {
+      "name": "vlf.audit.tail",
+      "description": "查看最近的 invoke 审计记录（只看元数据，不回显参数值）",
+      "risk": "read",
+      "args": {
+        "limit": {"type": "integer", "minimum": 1, "maximum": 50, "default": 10}
+      },
+      "backend": {"kind": "builtin", "target": "audit.tail"},
+      "requires_confirmation": false,
+      "audit": false
+    },
+    {
+      "name": "vlf.capabilities.refresh",
+      "description": "从项目真源重新生成能力目录快照（会改写 agent/capabilities 下的 JSON 与认知索引）",
+      "risk": "write",
+      "args": {},
+      "backend": {"kind": "builtin", "target": "capabilities.refresh"},
+      "requires_confirmation": true,
+      "permission": "workflow:write",
+      "audit": true
+    },
+    {
+      "name": "vlf.workflow.run",
+      "description": "按工作流模板提交一次执行（可触发 Celery 任务，属业务写入）",
+      "risk": "high_risk",
+      "args": {
+        "workflow_id": {"type": "string", "required": true, "max_length": 120, "pattern": "^[A-Za-z0-9_-]+$"},
+        "input_config": {"type": "object", "default": {}},
+        "mode": {"type": "string", "enum": ["new", "resume"], "default": "new"}
+      },
+      "backend": {"kind": "builtin", "target": "workflow.run"},
+      "requires_confirmation": true,
+      "default_dry_run": true,
+      "permission": "task:execute",
+      "audit": true
+    },
+    {
+      "name": "vlf.task.cancel",
+      "description": "请求取消一个控制平面任务（运行中任务由调度器处理取消标志）",
+      "risk": "high_risk",
+      "args": {
+        "task_id": {"type": "string", "required": true, "max_length": 120},
+        "reason": {"type": "string", "max_length": 200, "default": "cancelled by agent invoke"}
+      },
+      "backend": {"kind": "builtin", "target": "task.cancel"},
+      "requires_confirmation": true,
+      "default_dry_run": true,
+      "permission": "task:cancel",
+      "audit": true
+    }
+  ],
+  "note": "阶段 3：工具清单是唯一真源；网关按 risk 施加演练/确认/审计，MCP server 与 Pi 扩展均从本文件派生，不另维护一份列表。"
+}

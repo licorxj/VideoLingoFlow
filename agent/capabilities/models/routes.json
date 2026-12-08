@@ -1,0 +1,311 @@
+{
+  "schema_version": "1.0",
+  "llm": {
+    "use_router": true,
+    "router_url": "http://localhost:8800/v1",
+    "enable_step_models": true,
+    "step_models": {
+      "default_model": "vlf-01",
+      "s02_subtitle_check": "vlf-02",
+      "s03_sentence_split": "vlf-03",
+      "s04_summarize": "vlf-04",
+      "s05_translate_faithful": "vlf-05",
+      "s05_translate_reflect": "vlf-06",
+      "s07_subtitle_align": "vlf-07",
+      "s08_dub_task": "vlf-08",
+      "s09_subtitle_reduction": "vlf-09",
+      "agent_model": "vlf-agent",
+      "llm_request": "",
+      "vlf-create": "vlf-create",
+      "toonflow": "vlf-create"
+    }
+  },
+  "entrypoints": {
+    "chat": "backend.llm.llm_client.get_llm_client().chat(step_name, prompt, ...)",
+    "direct": "backend.llm.direct_router.get_direct_router().forward(step_name, body)"
+  },
+  "router_db": {
+    "available": true,
+    "tables": [
+      "strategies",
+      "strategy_rules",
+      "providers",
+      "models"
+    ],
+    "note": "只登记策略/模型表名；api_keys、request_logs 与 .encryption_key 永不进入能力目录"
+  },
+  "interface_families": [
+    {
+      "family": "asr",
+      "config_file": "backend/config/asr_interfaces.json",
+      "count": 8,
+      "entries": [
+        {
+          "id": "whisperx_local",
+          "name": "WhisperX (Local)",
+          "enabled": true
+        },
+        {
+          "id": "qwen3_asr",
+          "name": "Qwen3-ASR (Local)",
+          "enabled": true
+        },
+        {
+          "id": "elevenlabs",
+          "name": "ElevenLabs Scribe",
+          "enabled": false
+        },
+        {
+          "id": "mimo_asr",
+          "name": "MiMo ASR (Xiaomi)",
+          "enabled": true
+        },
+        {
+          "id": "funasr_nano",
+          "name": "FunASR Nano (Local)",
+          "enabled": true
+        },
+        {
+          "id": "moss",
+          "name": "MOSS-Transcribe-Diarize (Local)",
+          "enabled": true
+        },
+        {
+          "id": "openai_compat_example",
+          "name": "OpenAI 兼容 (示例)",
+          "enabled": false
+        },
+        {
+          "id": "sherpa_onnx",
+          "name": "sherpa-onnx SenseVoice (Local)",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "family": "imagegen",
+      "config_file": "backend/config/imagegen_interfaces.json",
+      "count": 6,
+      "entries": [
+        {
+          "id": "bailian",
+          "name": "阿里百炼 (DashScope)",
+          "enabled": true
+        },
+        {
+          "id": "kieai",
+          "name": "KIE AI (国际模型代理)",
+          "enabled": true
+        },
+        {
+          "id": "wuli",
+          "name": "呜哩创作平台 (Wuli)",
+          "enabled": true
+        },
+        {
+          "id": "mimo_desktop",
+          "name": "MiMo 桌面反代生图（云端）",
+          "enabled": true
+        },
+        {
+          "id": "33c78ad1",
+          "name": "字节 Seedream（火山方舟）",
+          "enabled": true
+        },
+        {
+          "id": "agnes",
+          "name": "Agnes AI 生图（云端）",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "family": "musicgen",
+      "config_file": "backend/config/musicgen_interfaces.json",
+      "count": 2,
+      "entries": [
+        {
+          "id": "kieai_music",
+          "name": "KieAI -suno音乐生成",
+          "enabled": true
+        },
+        {
+          "id": "acestep_music",
+          "name": "ACE-Step step music（免费）",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "family": "ocr",
+      "config_file": "backend/config/ocr_interfaces.json",
+      "count": 2,
+      "entries": [
+        {
+          "id": "rapidocr",
+          "name": "RapidOCR",
+          "enabled": true
+        },
+        {
+          "id": "indra_ocr",
+          "name": "Indra OCR",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "family": "separation",
+      "config_file": "backend/config/separation_interfaces.json",
+      "count": 5,
+      "entries": [
+        {
+          "id": "demucs",
+          "name": "Demucs",
+          "enabled": true
+        },
+        {
+          "id": "spleeter",
+          "name": "Spleeter",
+          "enabled": true
+        },
+        {
+          "id": "bs_roformer",
+          "name": "BS-Roformer",
+          "enabled": true
+        },
+        {
+          "id": "mdx_net_onnx",
+          "name": "MDX-NET (ONNX)",
+          "enabled": true
+        },
+        {
+          "id": "sherpa_spleeter",
+          "name": "Spleeter 2stems (sherpa-onnx 本地)",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "family": "tts",
+      "config_file": "backend/config/tts_interfaces.json",
+      "count": 14,
+      "entries": [
+        {
+          "id": "edge_tts",
+          "name": "Edge TTS",
+          "enabled": false
+        },
+        {
+          "id": "mossTTS",
+          "name": "mossTTS",
+          "enabled": true
+        },
+        {
+          "id": "openai_tts",
+          "name": "OpenAI TTS",
+          "enabled": false
+        },
+        {
+          "id": "azure_tts",
+          "name": "Azure TTS",
+          "enabled": false
+        },
+        {
+          "id": "index_tts",
+          "name": "IndexTTS-V2",
+          "enabled": true
+        },
+        {
+          "id": "8dc074bb",
+          "name": "mimoTTS",
+          "enabled": true
+        },
+        {
+          "id": "omnivoice",
+          "name": "OmniVoice",
+          "enabled": true
+        },
+        {
+          "id": "voxcpm",
+          "name": "VoxCPM",
+          "enabled": true
+        },
+        {
+          "id": "minimax_tts",
+          "name": "MiniMax TTS",
+          "enabled": false
+        },
+        {
+          "id": "elevenlabs_tts",
+          "name": "ElevenLabs TTS",
+          "enabled": false
+        },
+        {
+          "id": "confucius4_tts",
+          "name": "Confucius4-TTS",
+          "enabled": true
+        },
+        {
+          "id": "index25_tts",
+          "name": "IndexTTS-2.5",
+          "enabled": true
+        },
+        {
+          "id": "elevenlab-kie",
+          "name": "elevenlab-kie",
+          "enabled": true
+        },
+        {
+          "id": "lctts_hub",
+          "name": "LCTTS管家",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "family": "videogen",
+      "config_file": "backend/config/videogen_interfaces.json",
+      "count": 4,
+      "entries": [
+        {
+          "id": "wuli_video",
+          "name": "呜哩创作平台 (Wuli) 视频",
+          "enabled": true
+        },
+        {
+          "id": "seedance_video",
+          "name": "火山方舟 Seedance 视频",
+          "enabled": true
+        },
+        {
+          "id": "kieai_video",
+          "name": "KIE AI 视频生成",
+          "enabled": true
+        },
+        {
+          "id": "agnes_video",
+          "name": "Agnes AI 生视频（云端）",
+          "enabled": true
+        }
+      ]
+    }
+  ],
+  "excluded_keys": [
+    "api_key",
+    "apikey",
+    "api_secret",
+    "sdk_api_key",
+    "wallet_api_key",
+    "router_api_key",
+    "access_key",
+    "secret_key",
+    "access_token",
+    "refresh_token",
+    "hf_token",
+    "token",
+    "password",
+    "credential",
+    "value"
+  ],
+  "note": "所有密钥字段与密钥引用均不解析、不回显。"
+}

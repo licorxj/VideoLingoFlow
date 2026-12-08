@@ -1,0 +1,289 @@
+{
+  "schema_version": "1.0",
+  "category": "agi_render",
+  "count": 2,
+  "nodes": [
+    {
+      "id": "agi_shot_export",
+      "name": "分镜导出",
+      "category": "agi_render",
+      "description": "AI 漫剧·第9步·成片链：分镜视频+配音+BGM/音效混流成片，可烧录 SRT 字幕（可整章批处理），登记 shot_render 资产。上游：「分镜视频制作」video 端口 +「分镜配音」audio/subtitle 端口（不连线时也按库自动取该分镜最新视频/配音）。下游：render/renders 端口 → 「章节导出」renders 端口",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID(单个)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(批处理)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(可选)",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "video",
+          "label": "分镜视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "audio",
+          "label": "配音",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "bgm",
+          "label": "背景音乐",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "sfx",
+          "label": "音效",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "subtitle",
+          "label": "SRT字幕(可选)",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "shot_id",
+          "label": "分镜ID",
+          "type": "text"
+        },
+        {
+          "id": "render",
+          "label": "分镜成片",
+          "type": "video"
+        },
+        {
+          "id": "shot_ids",
+          "label": "分镜ID列表",
+          "type": "json"
+        },
+        {
+          "id": "renders",
+          "label": "成片列表",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节(批处理)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "shot_id",
+          "label": "分镜(单个)",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/shots?chapter_id={chapter_id}"
+        },
+        {
+          "key": "burn_subtitle",
+          "label": "烧录字幕",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "dub_vol",
+          "label": "配音音量",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bgm_vol",
+          "label": "BGM音量",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fade_in",
+          "label": "淡入(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fade_out",
+          "label": "淡出(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mute_original",
+          "label": "静音原声",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force",
+          "label": "强制重生成",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_chapter_export",
+      "name": "章节导出",
+      "category": "agi_render",
+      "description": "AI 漫剧·第10步·成片链【链路终点】：拼接本章全部分镜成片为一个章节视频，登记 chapter_render 资产。上游：「分镜导出」renders 端口（缺省时按库按 order_no 自动收集本章 shot_render）+「分镜剧本」chapter_id 端口。下游：无——render 即最终章节成片",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "chapter_id",
+          "label": "章节ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(多章批量)",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "renders",
+          "label": "分镜成片列表(可选)",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "video",
+          "label": "单视频(可选)",
+          "type": "video",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "chapter_id",
+          "label": "章节ID",
+          "type": "text"
+        },
+        {
+          "id": "render",
+          "label": "章节成片",
+          "type": "video"
+        },
+        {
+          "id": "chapter_ids",
+          "label": "章节ID列表(批处理)",
+          "type": "json"
+        },
+        {
+          "id": "renders",
+          "label": "章节成片列表(批处理)",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "resolution",
+          "label": "输出分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "输出比例",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "transition",
+          "label": "转场衔接",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "transition_duration",
+          "label": "转场时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "make_cover",
+          "label": "生成章节封面片头",
+          "type": "switch",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cover_duration",
+          "label": "封面时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "reuse_stitch_id",
+          "label": "重拼(拼接历史ID)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cover_prompt",
+          "label": "封面提示词(可选)",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_interface",
+          "label": "生图接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/enabled"
+        },
+        {
+          "key": "image_model",
+          "label": "封面模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/models-for-node?mode=txt2img"
+        },
+        {
+          "key": "image_resolution",
+          "label": "封面分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/param-options?model={image_model}"
+        },
+        {
+          "key": "negative_prompt",
+          "label": "反向提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2685 @@
+{
+  "providers": {
+    "videolingo": {
+      "baseUrl": "http://localhost:8800/v1",
+      "api": "openai-completions",
+      "apiKey": "$VIDEOLINGO_PI_API_KEY",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "supportsUsageInStreaming": false
+      },
+      "models": [
+        {
+          "id": "DeepSeek/deepseek-v4-flash",
+          "name": "DeepSeek/deepseek-v4-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "DeepSeek"
+        },
+        {
+          "id": "DeepSeek/deepseek-v4-pro",
+          "name": "DeepSeek/deepseek-v4-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "DeepSeek"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.5",
+          "name": "小米 MiMo-2/mimo-v2.5",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.5-asr",
+          "name": "小米 MiMo-2/mimo-v2.5-asr",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.5-pro",
+          "name": "小米 MiMo-2/mimo-v2.5-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.5-tts",
+          "name": "小米 MiMo-2/mimo-v2.5-tts",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.5-tts-voiceclone",
+          "name": "小米 MiMo-2/mimo-v2.5-tts-voiceclone",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.5-tts-voicedesign",
+          "name": "小米 MiMo-2/mimo-v2.5-tts-voicedesign",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.6-flash",
+          "name": "小米 MiMo-2/mimo-v2.6-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "小米 MiMo-2/mimo-v2.6-pro",
+          "name": "小米 MiMo-2/mimo-v2.6-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-2"
+        },
+        {
+          "id": "agnes-cn/agnes-2.5-flash",
+          "name": "agnes-cn/agnes-2.5-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "agnes-cn"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/deepseek-ai/DeepSeek-V3.2",
+          "name": "SiliconFlow (硅基流动)/deepseek-ai/DeepSeek-V3.2",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/Qwen/Qwen3.5-27B",
+          "name": "SiliconFlow (硅基流动)/Qwen/Qwen3.5-27B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+          "name": "SiliconFlow (硅基流动)/Qwen/Qwen3-Omni-30B-A3B-Instruct",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/Qwen/Qwen-Image-Edit-2509",
+          "name": "SiliconFlow (硅基流动)/Qwen/Qwen-Image-Edit-2509",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/Wan-AI/Wan2.2-I2V-A14B",
+          "name": "SiliconFlow (硅基流动)/Wan-AI/Wan2.2-I2V-A14B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/Wan-AI/Wan2.2-T2V-A14B",
+          "name": "SiliconFlow (硅基流动)/Wan-AI/Wan2.2-T2V-A14B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/zai-org/GLM-4.5V",
+          "name": "SiliconFlow (硅基流动)/zai-org/GLM-4.5V",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/tencent/Hunyuan-MT-7B",
+          "name": "SiliconFlow (硅基流动)/tencent/Hunyuan-MT-7B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "SiliconFlow (硅基流动)/deepseek-ai/DeepSeek-V3",
+          "name": "SiliconFlow (硅基流动)/deepseek-ai/DeepSeek-V3",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "SiliconFlow (硅基流动)"
+        },
+        {
+          "id": "小米 MiMo-toekenplan/mimo-v2.5",
+          "name": "小米 MiMo-toekenplan/mimo-v2.5",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-toekenplan"
+        },
+        {
+          "id": "小米 MiMo-toekenplan/mimo-v2.5-pro",
+          "name": "小米 MiMo-toekenplan/mimo-v2.5-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "小米 MiMo-toekenplan"
+        },
+        {
+          "id": "魔搭/deepseek-ai/DeepSeek-V4-Flash-0731",
+          "name": "魔搭/deepseek-ai/DeepSeek-V4-Flash-0731",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/deepseek-ai/DeepSeek-V4-Pro",
+          "name": "魔搭/deepseek-ai/DeepSeek-V4-Pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/deepseek-ai/DeepSeek-V4-Pro-0813",
+          "name": "魔搭/deepseek-ai/DeepSeek-V4-Pro-0813",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/deepseek-ai/DeepSeek-V4.1-Flash",
+          "name": "魔搭/deepseek-ai/DeepSeek-V4.1-Flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/early-access/EA-29B-A4B",
+          "name": "魔搭/early-access/EA-29B-A4B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/MedAIBase/AntAngelMed",
+          "name": "魔搭/MedAIBase/AntAngelMed",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/meituan-longcat/LongCat-Flash-Lite",
+          "name": "魔搭/meituan-longcat/LongCat-Flash-Lite",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/MiniMax/MiniMax-M1-80k",
+          "name": "魔搭/MiniMax/MiniMax-M1-80k",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/MiniMax/MiniMax-M3",
+          "name": "魔搭/MiniMax/MiniMax-M3",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/mistralai/Mistral-Large-Instruct-2407",
+          "name": "魔搭/mistralai/Mistral-Large-Instruct-2407",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/MusePublic/Qwen-Image-Edit",
+          "name": "魔搭/MusePublic/Qwen-Image-Edit",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/nex-agi/Nex-N2.5-mini",
+          "name": "魔搭/nex-agi/Nex-N2.5-mini",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/nex-agi/Nex-N2.5-Pro",
+          "name": "魔搭/nex-agi/Nex-N2.5-Pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/opencompass/CompassJudger-1-32B-Instruct",
+          "name": "魔搭/opencompass/CompassJudger-1-32B-Instruct",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/OpenGVLab/InternVL3_5-241B-A28B",
+          "name": "魔搭/OpenGVLab/InternVL3_5-241B-A28B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/PaddlePaddle/ERNIE-4.5-0.3B-PT",
+          "name": "魔搭/PaddlePaddle/ERNIE-4.5-0.3B-PT",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/PaddlePaddle/ERNIE-4.5-21B-A3B-PT",
+          "name": "魔搭/PaddlePaddle/ERNIE-4.5-21B-A3B-PT",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/PaddlePaddle/ERNIE-4.5-300B-A47B-PT",
+          "name": "魔搭/PaddlePaddle/ERNIE-4.5-300B-A47B-PT",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT",
+          "name": "魔搭/PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen-Image-Edit",
+          "name": "魔搭/Qwen/Qwen-Image-Edit",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-14B",
+          "name": "魔搭/Qwen/Qwen3-14B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-235B-A22B",
+          "name": "魔搭/Qwen/Qwen3-235B-A22B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-235B-A22B-Thinking-2507",
+          "name": "魔搭/Qwen/Qwen3-235B-A22B-Thinking-2507",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-30B-A3B",
+          "name": "魔搭/Qwen/Qwen3-30B-A3B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-30B-A3B-Thinking-2507",
+          "name": "魔搭/Qwen/Qwen3-30B-A3B-Thinking-2507",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-4B",
+          "name": "魔搭/Qwen/Qwen3-4B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-8B",
+          "name": "魔搭/Qwen/Qwen3-8B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+          "name": "魔搭/Qwen/Qwen3-Coder-30B-A3B-Instruct",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-Next-80B-A3B-Instruct",
+          "name": "魔搭/Qwen/Qwen3-Next-80B-A3B-Instruct",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-Next-80B-A3B-Thinking",
+          "name": "魔搭/Qwen/Qwen3-Next-80B-A3B-Thinking",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-VL-235B-A22B-Instruct",
+          "name": "魔搭/Qwen/Qwen3-VL-235B-A22B-Instruct",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-VL-8B-Instruct",
+          "name": "魔搭/Qwen/Qwen3-VL-8B-Instruct",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3-VL-8B-Thinking",
+          "name": "魔搭/Qwen/Qwen3-VL-8B-Thinking",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3.5-122B-A10B",
+          "name": "魔搭/Qwen/Qwen3.5-122B-A10B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3.5-27B",
+          "name": "魔搭/Qwen/Qwen3.5-27B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3.5-35B-A3B",
+          "name": "魔搭/Qwen/Qwen3.5-35B-A3B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3.5-397B-A17B",
+          "name": "魔搭/Qwen/Qwen3.5-397B-A17B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3.8-27B",
+          "name": "魔搭/Qwen/Qwen3.8-27B",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Qwen/Qwen3.8-Flash-Next",
+          "name": "魔搭/Qwen/Qwen3.8-Flash-Next",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Shanghai_AI_Laboratory/Intern-S1",
+          "name": "魔搭/Shanghai_AI_Laboratory/Intern-S1",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Shanghai_AI_Laboratory/Intern-S1-mini",
+          "name": "魔搭/Shanghai_AI_Laboratory/Intern-S1-mini",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Shanghai_AI_Laboratory/Intern-S2-Preview",
+          "name": "魔搭/Shanghai_AI_Laboratory/Intern-S2-Preview",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/stepfun-ai/Step-3.5-Flash",
+          "name": "魔搭/stepfun-ai/Step-3.5-Flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/stepfun-ai/Step-3.7-Flash",
+          "name": "魔搭/stepfun-ai/Step-3.7-Flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/Tencent-Hunyuan/Hy3",
+          "name": "魔搭/Tencent-Hunyuan/Hy3",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/XGenerationLab/XiYanSQL-QwenCoder-32B-2412",
+          "name": "魔搭/XGenerationLab/XiYanSQL-QwenCoder-32B-2412",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/XGenerationLab/XiYanSQL-QwenCoder-32B-2504",
+          "name": "魔搭/XGenerationLab/XiYanSQL-QwenCoder-32B-2504",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/ZhipuAI/GLM-4.7-Flash",
+          "name": "魔搭/ZhipuAI/GLM-4.7-Flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "魔搭/ZhipuAI/GLM-5.2",
+          "name": "魔搭/ZhipuAI/GLM-5.2",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "魔搭"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/doubao-seed-2-1-turbo-260628",
+          "name": "字节火山引擎 (豆包)/doubao-seed-2-1-turbo-260628",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/glm-5-2-260617",
+          "name": "字节火山引擎 (豆包)/glm-5-2-260617",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/deepseek-v4-flash-ga-260731",
+          "name": "字节火山引擎 (豆包)/deepseek-v4-flash-ga-260731",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/doubao-seed-2-1-lite-260915",
+          "name": "字节火山引擎 (豆包)/doubao-seed-2-1-lite-260915",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/glm-5-3-flash-260828",
+          "name": "字节火山引擎 (豆包)/glm-5-3-flash-260828",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/deepseek-v4-1-flash-260910",
+          "name": "字节火山引擎 (豆包)/deepseek-v4-1-flash-260910",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "字节火山引擎 (豆包)/doubao-seed-2-1-pro-260915",
+          "name": "字节火山引擎 (豆包)/doubao-seed-2-1-pro-260915",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "字节火山引擎 (豆包)"
+        },
+        {
+          "id": "OpenRouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "name": "OpenRouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenRouter"
+        },
+        {
+          "id": "OpenRouter/baidu/ernie-5.5-flash-preview:free",
+          "name": "OpenRouter/baidu/ernie-5.5-flash-preview:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenRouter"
+        },
+        {
+          "id": "OpenRouter/google/gemma-4-31b-it:free",
+          "name": "OpenRouter/google/gemma-4-31b-it:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenRouter"
+        },
+        {
+          "id": "OpenRouter/openrouter/free",
+          "name": "OpenRouter/openrouter/free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenRouter"
+        },
+        {
+          "id": "Google Gemini/gemini-2.5-flash",
+          "name": "Google Gemini/gemini-2.5-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Google Gemini"
+        },
+        {
+          "id": "Google Gemini/gemini-3.1-flash-image",
+          "name": "Google Gemini/gemini-3.1-flash-image",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Google Gemini"
+        },
+        {
+          "id": "Google Gemini/gemini-3.1-flash-lite-image",
+          "name": "Google Gemini/gemini-3.1-flash-lite-image",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Google Gemini"
+        },
+        {
+          "id": "Google Gemini/gemini-3.6-flash",
+          "name": "Google Gemini/gemini-3.6-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Google Gemini"
+        },
+        {
+          "id": "Google Gemini/gemini-3.7-flash",
+          "name": "Google Gemini/gemini-3.7-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Google Gemini"
+        },
+        {
+          "id": "Google Gemini/gemini-3.8-flash",
+          "name": "Google Gemini/gemini-3.8-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Google Gemini"
+        },
+        {
+          "id": "OpenCode Zen/space-bunny-free",
+          "name": "OpenCode Zen/space-bunny-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/ling-3.1-flash-free",
+          "name": "OpenCode Zen/ling-3.1-flash-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/fledge-alpha-free",
+          "name": "OpenCode Zen/fledge-alpha-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/mimo-v2.6-flash-free",
+          "name": "OpenCode Zen/mimo-v2.6-flash-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/muse-spark-1.2-contributor-free",
+          "name": "OpenCode Zen/muse-spark-1.2-contributor-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/muse-spark-1.3-contributor-free",
+          "name": "OpenCode Zen/muse-spark-1.3-contributor-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/nemotron-3.5-lightning-free",
+          "name": "OpenCode Zen/nemotron-3.5-lightning-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/jev-1.13-free",
+          "name": "OpenCode Zen/jev-1.13-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/longcat-2.5-preview-free",
+          "name": "OpenCode Zen/longcat-2.5-preview-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "OpenCode Zen/step-5-preview-free",
+          "name": "OpenCode Zen/step-5-preview-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode Zen"
+        },
+        {
+          "id": "Agnes AI/agnes-3.0-flash",
+          "name": "Agnes AI/agnes-3.0-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Agnes AI"
+        },
+        {
+          "id": "Agnes AI/agnes-2.5-flash",
+          "name": "Agnes AI/agnes-2.5-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Agnes AI"
+        },
+        {
+          "id": "ClinePass/recursive/flint-v1.0:free",
+          "name": "ClinePass/recursive/flint-v1.0:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/xingchen-agi/xing4.0-29b-a4b:free",
+          "name": "ClinePass/xingchen-agi/xing4.0-29b-a4b:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/nvidia/nemotron-3.5-super-vl:free",
+          "name": "ClinePass/nvidia/nemotron-3.5-super-vl:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/dots-studio/dots-3-note-preview:free",
+          "name": "ClinePass/dots-studio/dots-3-note-preview:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/liquid/lfm-2.5-2.6b:free",
+          "name": "ClinePass/liquid/lfm-2.5-2.6b:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/nvidia/nemotron-3.5-lightning:free",
+          "name": "ClinePass/nvidia/nemotron-3.5-lightning:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/cohere/north-mini-code:free",
+          "name": "ClinePass/cohere/north-mini-code:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "name": "ClinePass/nvidia/nemotron-3-ultra-550b-a55b:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "name": "ClinePass/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/google/gemma-4-26b-a4b-it:free",
+          "name": "ClinePass/google/gemma-4-26b-a4b-it:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/google/gemma-4-31b-it:free",
+          "name": "ClinePass/google/gemma-4-31b-it:free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "ClinePass/openrouter/free",
+          "name": "ClinePass/openrouter/free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "ClinePass"
+        },
+        {
+          "id": "Groq/allam-2-7b",
+          "name": "Groq/allam-2-7b",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/meta-llama/llama-prompt-guard-2-86m",
+          "name": "Groq/meta-llama/llama-prompt-guard-2-86m",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/openai/gpt-oss-120b",
+          "name": "Groq/openai/gpt-oss-120b",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/whisper-large-v3-turbo",
+          "name": "Groq/whisper-large-v3-turbo",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/qwen/qwen3.8-27b",
+          "name": "Groq/qwen/qwen3.8-27b",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/meta-llama/llama-prompt-guard-2-22m",
+          "name": "Groq/meta-llama/llama-prompt-guard-2-22m",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/canopylabs/orpheus-arabic-saudi",
+          "name": "Groq/canopylabs/orpheus-arabic-saudi",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/openai/gpt-oss-safeguard-20b",
+          "name": "Groq/openai/gpt-oss-safeguard-20b",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/canopylabs/orpheus-v1-english",
+          "name": "Groq/canopylabs/orpheus-v1-english",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "Groq/whisper-large-v3",
+          "name": "Groq/whisper-large-v3",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "Groq"
+        },
+        {
+          "id": "44/cn/hy3",
+          "name": "44/cn/hy3",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/hy3-x",
+          "name": "44/cn/hy3-x",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/glm-5.3",
+          "name": "44/cn/glm-5.3",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/glm-5.3-flash",
+          "name": "44/cn/glm-5.3-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/glm-5.2",
+          "name": "44/cn/glm-5.2",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/kimi-k3-1",
+          "name": "44/cn/kimi-k3-1",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/kimi-k2.8-preview",
+          "name": "44/cn/kimi-k2.8-preview",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/deepseek-v4.1-flash",
+          "name": "44/cn/deepseek-v4.1-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/deepseek-v4-pro",
+          "name": "44/cn/deepseek-v4-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/space-bunny",
+          "name": "44/cn/space-bunny",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/step-5-preview",
+          "name": "44/cn/step-5-preview",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/mimo-v2.6-pro",
+          "name": "44/cn/mimo-v2.6-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/minimax-m3.1-flash",
+          "name": "44/cn/minimax-m3.1-flash",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/kimi-k3.1-pro",
+          "name": "44/cn/kimi-k3.1-pro",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "44/cn/hy4free",
+          "name": "44/cn/hy4free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "WorkBuddy / CodeBuddy 国内版 (cn) (CLI)"
+        },
+        {
+          "id": "45/opencode/longcat-2.5-preview-free",
+          "name": "45/opencode/longcat-2.5-preview-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/space-bunny-free",
+          "name": "45/opencode/space-bunny-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/mimo-v2.6-flash-free",
+          "name": "45/opencode/mimo-v2.6-flash-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/nemotron-3-ultra-free",
+          "name": "45/opencode/nemotron-3-ultra-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/glm-5.3-flash-free",
+          "name": "45/opencode/glm-5.3-flash-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/nemotron-3.5-lightning-free",
+          "name": "45/opencode/nemotron-3.5-lightning-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/nemotron-3.5-super-vl-free",
+          "name": "45/opencode/nemotron-3.5-super-vl-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/deepseek-v4.1-flash-free",
+          "name": "45/opencode/deepseek-v4.1-flash-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "45/opencode/beam-free",
+          "name": "45/opencode/beam-free",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "OpenCode (本地服务端 / Zen 免费模型) (CLI)"
+        },
+        {
+          "id": "vlf-01",
+          "name": "vlf-01",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-02",
+          "name": "vlf-02",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-03",
+          "name": "vlf-03",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-04",
+          "name": "vlf-04",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-05",
+          "name": "vlf-05",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-06",
+          "name": "vlf-06",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-07",
+          "name": "vlf-07",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-08",
+          "name": "vlf-08",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-agent",
+          "name": "vlf-agent",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-09",
+          "name": "vlf-09",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        },
+        {
+          "id": "vlf-create",
+          "name": "vlf-create",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 128000,
+          "maxTokens": 4096,
+          "group": "策略组合"
+        }
+      ]
+    }
+  }
+}

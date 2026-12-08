@@ -1,0 +1,5796 @@
+{
+  "schema_version": "1.0",
+  "count": 569,
+  "excluded_prefixes": [
+    "/api/subscription",
+    "/api/credentials",
+    "/api/backup",
+    "/api/control",
+    "/api/github-update",
+    "/api/llm-router-update",
+    "/api/restart",
+    "/api/qm-mail",
+    "/llm-router",
+    "/openchatcut",
+    "/api/pi"
+  ],
+  "note": "只登记 method/path/summary/tags；不导出请求体、响应体 schema 与任何示例值。",
+  "routes": [
+    {
+      "id": "route:GET /api/agent/boundaries",
+      "method": "GET",
+      "path": "/api/agent/boundaries",
+      "summary": "Get Boundaries",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/capabilities",
+      "method": "GET",
+      "path": "/api/agent/capabilities",
+      "summary": "Get Catalog",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/capabilities/nodes/categories",
+      "method": "GET",
+      "path": "/api/agent/capabilities/nodes/categories",
+      "summary": "Get Node Categories",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/capabilities/nodes/category/{category}",
+      "method": "GET",
+      "path": "/api/agent/capabilities/nodes/category/{category}",
+      "summary": "Get Nodes By Category",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/capabilities/search",
+      "method": "GET",
+      "path": "/api/agent/capabilities/search",
+      "summary": "Search Capabilities",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/capabilities/{capability_id}",
+      "method": "GET",
+      "path": "/api/agent/capabilities/{capability_id}",
+      "summary": "Get Capability",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/db/queries",
+      "method": "GET",
+      "path": "/api/agent/db/queries",
+      "summary": "Get Named Queries",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/agent/db/query",
+      "method": "POST",
+      "path": "/api/agent/db/query",
+      "summary": "Run Named Query",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/agent/db/schema",
+      "method": "GET",
+      "path": "/api/agent/db/schema",
+      "summary": "Get Db Schema",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/instructions",
+      "method": "GET",
+      "path": "/api/agent/instructions",
+      "summary": "Get Instructions",
+      "tags": [
+        "agent-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/agent/invoke",
+      "method": "POST",
+      "path": "/api/agent/invoke",
+      "summary": "Invoke",
+      "tags": [
+        "agent-invoke"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/agent/invoke/audit",
+      "method": "GET",
+      "path": "/api/agent/invoke/audit",
+      "summary": "Invoke Audit",
+      "tags": [
+        "agent-invoke"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agent/invoke/boundaries",
+      "method": "GET",
+      "path": "/api/agent/invoke/boundaries",
+      "summary": "Invoke Boundaries",
+      "tags": [
+        "agent-invoke"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/agent/invoke/confirm",
+      "method": "POST",
+      "path": "/api/agent/invoke/confirm",
+      "summary": "Confirm Invoke",
+      "tags": [
+        "agent-invoke"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/agent/tools",
+      "method": "GET",
+      "path": "/api/agent/tools",
+      "summary": "List Tools",
+      "tags": [
+        "agent-invoke"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agents/contract",
+      "method": "GET",
+      "path": "/api/agents/contract",
+      "summary": "Contract",
+      "tags": [
+        "agent-providers"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agents/providers",
+      "method": "GET",
+      "path": "/api/agents/providers",
+      "summary": "List Providers",
+      "tags": [
+        "agent-providers"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/agents/providers/{provider_id}",
+      "method": "GET",
+      "path": "/api/agents/providers/{provider_id}",
+      "summary": "Get Provider",
+      "tags": [
+        "agent-providers"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/agents/providers/{provider_id}/probe",
+      "method": "POST",
+      "path": "/api/agents/providers/{provider_id}/probe",
+      "summary": "Probe Provider",
+      "tags": [
+        "agent-providers"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/aigc/comfyui/test",
+      "method": "POST",
+      "path": "/api/aigc/comfyui/test",
+      "summary": "Test Comfyui",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/aigc/config",
+      "method": "GET",
+      "path": "/api/aigc/config",
+      "summary": "Get Aigc Config",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/aigc/config",
+      "method": "PUT",
+      "path": "/api/aigc/config",
+      "summary": "Update Aigc Config",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/aigc/jimeng/install",
+      "method": "POST",
+      "path": "/api/aigc/jimeng/install",
+      "summary": "Jimeng Install",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/aigc/jimeng/version",
+      "method": "POST",
+      "path": "/api/aigc/jimeng/version",
+      "summary": "Jimeng Version",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/aigc/runninghub/test",
+      "method": "POST",
+      "path": "/api/aigc/runninghub/test",
+      "summary": "Test Runninghub",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/aigc/status",
+      "method": "GET",
+      "path": "/api/aigc/status",
+      "summary": "Aigc Status",
+      "tags": [
+        "aigc-capabilities",
+        "aigc-capabilities"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/asr-interfaces",
+      "method": "GET",
+      "path": "/api/asr-interfaces",
+      "summary": "List Interfaces",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/asr-interfaces",
+      "method": "POST",
+      "path": "/api/asr-interfaces",
+      "summary": "Create Interface",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/asr-interfaces/config-fields",
+      "method": "GET",
+      "path": "/api/asr-interfaces/config-fields",
+      "summary": "Get Asr Config Fields",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/asr-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/asr-interfaces/enabled",
+      "summary": "List Enabled",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/asr-interfaces/models",
+      "method": "GET",
+      "path": "/api/asr-interfaces/models",
+      "summary": "List Model Options",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/asr-interfaces/reload",
+      "method": "POST",
+      "path": "/api/asr-interfaces/reload",
+      "summary": "Reload Interfaces",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/asr-interfaces/test/cleanup",
+      "method": "DELETE",
+      "path": "/api/asr-interfaces/test/cleanup",
+      "summary": "Cleanup Test Results",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/asr-interfaces/test/result/{filename}",
+      "method": "GET",
+      "path": "/api/asr-interfaces/test/result/{filename}",
+      "summary": "Get Test Result",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/asr-interfaces/upload-audio",
+      "method": "POST",
+      "path": "/api/asr-interfaces/upload-audio",
+      "summary": "Upload Audio",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/asr-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/asr-interfaces/{iface_id}",
+      "summary": "Delete Interface",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/asr-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/asr-interfaces/{iface_id}",
+      "summary": "Get Interface",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/asr-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/asr-interfaces/{iface_id}",
+      "summary": "Update Interface",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/asr-interfaces/{iface_id}/fetch-sdk-languages",
+      "method": "POST",
+      "path": "/api/asr-interfaces/{iface_id}/fetch-sdk-languages",
+      "summary": "Fetch Sdk Languages",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/asr-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/asr-interfaces/{iface_id}/test",
+      "summary": "Test Interface",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/asr-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/asr-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Interface",
+      "tags": [
+        "asr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/batch",
+      "method": "GET",
+      "path": "/api/batch",
+      "summary": "List Batches",
+      "tags": [
+        "batch"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/batch/config",
+      "method": "GET",
+      "path": "/api/batch/config",
+      "summary": "Get Config",
+      "tags": [
+        "batch"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/batch/config",
+      "method": "PUT",
+      "path": "/api/batch/config",
+      "summary": "Update Config",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/create",
+      "method": "POST",
+      "path": "/api/batch/create",
+      "summary": "Create Batch",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/batch/pool-status",
+      "method": "GET",
+      "path": "/api/batch/pool-status",
+      "summary": "Pool Status",
+      "tags": [
+        "batch"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/batch/reset-pool",
+      "method": "POST",
+      "path": "/api/batch/reset-pool",
+      "summary": "Reset Thread Pool",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/resume-unfinished",
+      "method": "POST",
+      "path": "/api/batch/resume-unfinished",
+      "summary": "Resume All Unfinished",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/stop-all",
+      "method": "POST",
+      "path": "/api/batch/stop-all",
+      "summary": "Stop All Batches",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/batch/summary",
+      "method": "GET",
+      "path": "/api/batch/summary",
+      "summary": "List Batch Summaries",
+      "tags": [
+        "batch"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/batch/{batch_id}",
+      "method": "DELETE",
+      "path": "/api/batch/{batch_id}",
+      "summary": "Delete Batch",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/batch/{batch_id}",
+      "method": "GET",
+      "path": "/api/batch/{batch_id}",
+      "summary": "Get Batch Detail",
+      "tags": [
+        "batch"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/add",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/add",
+      "summary": "Add Tasks",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/archive",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/archive",
+      "summary": "Archive Batch",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/batch/{batch_id}/archive-files",
+      "method": "GET",
+      "path": "/api/batch/{batch_id}/archive-files",
+      "summary": "Get Batch Archive Files",
+      "tags": [
+        "batch"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/dispatch-tasks",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/dispatch-tasks",
+      "summary": "Dispatch Tasks",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/resume",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/resume",
+      "summary": "Resume Batch",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/start",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/start",
+      "summary": "Start Batch",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/stop",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/stop",
+      "summary": "Stop Batch",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/sync-workflow",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/sync-workflow",
+      "summary": "Sync Workflow",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/batch/{batch_id}/tasks",
+      "method": "DELETE",
+      "path": "/api/batch/{batch_id}/tasks",
+      "summary": "Delete Tasks",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/{task_id}/cancel",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/{task_id}/cancel",
+      "summary": "Cancel Task",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/{task_id}/resume",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/{task_id}/resume",
+      "summary": "Resume Task",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/batch/{batch_id}/{task_id}/retry",
+      "method": "POST",
+      "path": "/api/batch/{batch_id}/{task_id}/retry",
+      "summary": "Retry Task",
+      "tags": [
+        "batch"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/community/analyze-workflow-package",
+      "method": "POST",
+      "path": "/api/community/analyze-workflow-package",
+      "summary": "Analyze Workflow Package",
+      "tags": [
+        "community",
+        "community"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/community/import-workflow",
+      "method": "POST",
+      "path": "/api/community/import-workflow",
+      "summary": "Import Workflow Package",
+      "tags": [
+        "community",
+        "community"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/community/pack-node",
+      "method": "POST",
+      "path": "/api/community/pack-node",
+      "summary": "Pack Node",
+      "tags": [
+        "community",
+        "community"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/community/pack-workflow",
+      "method": "POST",
+      "path": "/api/community/pack-workflow",
+      "summary": "Pack Workflow",
+      "tags": [
+        "community",
+        "community"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/community/packages",
+      "method": "GET",
+      "path": "/api/community/packages",
+      "summary": "List Packages",
+      "tags": [
+        "community",
+        "community"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/community/publish",
+      "method": "POST",
+      "path": "/api/community/publish",
+      "summary": "Publish",
+      "tags": [
+        "community",
+        "community"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/creation/assets/{asset_id}/review",
+      "method": "PUT",
+      "path": "/api/creation/assets/{asset_id}/review",
+      "summary": "Review Asset",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/creation/chapters/{chapter_id}",
+      "method": "PUT",
+      "path": "/api/creation/chapters/{chapter_id}",
+      "summary": "Update Chapter",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/creation/characters/{character_id}",
+      "method": "PUT",
+      "path": "/api/creation/characters/{character_id}",
+      "summary": "Update Creation Character",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/creation/list",
+      "method": "GET",
+      "path": "/api/creation/list",
+      "summary": "List Creations",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/creation/props/{prop_id}",
+      "method": "PUT",
+      "path": "/api/creation/props/{prop_id}",
+      "summary": "Update Creation Prop",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/creation/run-stage",
+      "method": "POST",
+      "path": "/api/creation/run-stage",
+      "summary": "Run Stage",
+      "tags": [
+        "creation-tasks",
+        "creation-tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/creation/scenes/{scene_id}",
+      "method": "PUT",
+      "path": "/api/creation/scenes/{scene_id}",
+      "summary": "Update Creation Scene",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/creation/shots/{shot_id}",
+      "method": "PUT",
+      "path": "/api/creation/shots/{shot_id}",
+      "summary": "Update Creation Shot",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/creation/style-presets",
+      "method": "GET",
+      "path": "/api/creation/style-presets",
+      "summary": "List Style Presets",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/tasks",
+      "method": "GET",
+      "path": "/api/creation/tasks",
+      "summary": "List Cockpit Tasks",
+      "tags": [
+        "creation-tasks",
+        "creation-tasks"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/creation/tasks/{task_id}/cancel",
+      "method": "POST",
+      "path": "/api/creation/tasks/{task_id}/cancel",
+      "summary": "Cancel Cockpit Task",
+      "tags": [
+        "creation-tasks",
+        "creation-tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/creation/{creation_id}",
+      "method": "DELETE",
+      "path": "/api/creation/{creation_id}",
+      "summary": "Delete Creation",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/creation/{creation_id}",
+      "method": "PUT",
+      "path": "/api/creation/{creation_id}",
+      "summary": "Update Creation",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/chapters",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/chapters",
+      "summary": "List Chapters",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/characters",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/characters",
+      "summary": "List Characters",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/matrix",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/matrix",
+      "summary": "Creation Matrix",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/props",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/props",
+      "summary": "List Props",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/review-stats",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/review-stats",
+      "summary": "Creation Review Stats",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/scenes",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/scenes",
+      "summary": "List Scenes",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/shots",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/shots",
+      "summary": "List Shots",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/creation/{creation_id}/tree",
+      "method": "GET",
+      "path": "/api/creation/{creation_id}/tree",
+      "summary": "Creation Tree",
+      "tags": [
+        "creation-selects",
+        "creation-selects"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/dub-check/load",
+      "method": "POST",
+      "path": "/api/dub-check/load",
+      "summary": "Load Segments",
+      "tags": [
+        "dub-check"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/dub-check/regenerate",
+      "method": "POST",
+      "path": "/api/dub-check/regenerate",
+      "summary": "Regenerate Segments",
+      "tags": [
+        "dub-check"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/dub-check/update",
+      "method": "POST",
+      "path": "/api/dub-check/update",
+      "summary": "Update Segments",
+      "tags": [
+        "dub-check"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/dub-check/use-original",
+      "method": "POST",
+      "path": "/api/dub-check/use-original",
+      "summary": "Use Original Audio",
+      "tags": [
+        "dub-check"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/editor/tasks",
+      "method": "GET",
+      "path": "/api/editor/tasks",
+      "summary": "List Editor Tasks",
+      "tags": [
+        "editor"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/editor/tasks/pending",
+      "method": "GET",
+      "path": "/api/editor/tasks/pending",
+      "summary": "List Pending Edit Tasks",
+      "tags": [
+        "editor"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/editor/tasks/{task_id}/agent/execute",
+      "method": "POST",
+      "path": "/api/editor/tasks/{task_id}/agent/execute",
+      "summary": "Execute Agent",
+      "tags": [
+        "editor-agent"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/editor/tasks/{task_id}/agent/runs",
+      "method": "POST",
+      "path": "/api/editor/tasks/{task_id}/agent/runs",
+      "summary": "Start Agent Run",
+      "tags": [
+        "editor-agent"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/editor/tasks/{task_id}/agent/runs/{run_id}",
+      "method": "GET",
+      "path": "/api/editor/tasks/{task_id}/agent/runs/{run_id}",
+      "summary": "Get Agent Run",
+      "tags": [
+        "editor-agent"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/editor/tasks/{task_id}/agent/runs/{run_id}/approvals",
+      "method": "POST",
+      "path": "/api/editor/tasks/{task_id}/agent/runs/{run_id}/approvals",
+      "summary": "Approve Agent Run",
+      "tags": [
+        "editor-agent"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/editor/tasks/{task_id}/agent/runs/{run_id}/cancel",
+      "method": "POST",
+      "path": "/api/editor/tasks/{task_id}/agent/runs/{run_id}/cancel",
+      "summary": "Cancel Agent Run",
+      "tags": [
+        "editor-agent"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/editor/tasks/{task_id}/agent/runs/{run_id}/events",
+      "method": "GET",
+      "path": "/api/editor/tasks/{task_id}/agent/runs/{run_id}/events",
+      "summary": "Agent Events",
+      "tags": [
+        "editor-agent"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/editor/tasks/{task_id}/assets/{asset_id}/stream",
+      "method": "GET",
+      "path": "/api/editor/tasks/{task_id}/assets/{asset_id}/stream",
+      "summary": "Stream Asset",
+      "tags": [
+        "editor"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/editor/tasks/{task_id}/characters",
+      "method": "GET",
+      "path": "/api/editor/tasks/{task_id}/characters",
+      "summary": "Get Characters",
+      "tags": [
+        "editor"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/editor/tasks/{task_id}/characters",
+      "method": "PUT",
+      "path": "/api/editor/tasks/{task_id}/characters",
+      "summary": "Update Characters",
+      "tags": [
+        "editor"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/editor/tasks/{task_id}/exports",
+      "method": "POST",
+      "path": "/api/editor/tasks/{task_id}/exports",
+      "summary": "Upload Export",
+      "tags": [
+        "editor"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/editor/tasks/{task_id}/import",
+      "method": "POST",
+      "path": "/api/editor/tasks/{task_id}/import",
+      "summary": "Import Task Assets",
+      "tags": [
+        "editor"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/editor/tasks/{task_id}/import-candidates",
+      "method": "GET",
+      "path": "/api/editor/tasks/{task_id}/import-candidates",
+      "summary": "Get Import Candidates",
+      "tags": [
+        "editor"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/editor/tasks/{task_id}/project",
+      "method": "GET",
+      "path": "/api/editor/tasks/{task_id}/project",
+      "summary": "Get Project",
+      "tags": [
+        "editor"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/editor/tasks/{task_id}/project",
+      "method": "PUT",
+      "path": "/api/editor/tasks/{task_id}/project",
+      "summary": "Update Project",
+      "tags": [
+        "editor"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/file-transit/items",
+      "method": "GET",
+      "path": "/api/file-transit/items",
+      "summary": "Transit Items",
+      "tags": [
+        "file-transit"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/file-transit/items/{item_id}",
+      "method": "DELETE",
+      "path": "/api/file-transit/items/{item_id}",
+      "summary": "Transit Remove",
+      "tags": [
+        "file-transit"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/file-transit/meta",
+      "method": "GET",
+      "path": "/api/file-transit/meta",
+      "summary": "Transit Meta",
+      "tags": [
+        "file-transit"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/file-transit/pick",
+      "method": "GET",
+      "path": "/api/file-transit/pick",
+      "summary": "Transit Pick",
+      "tags": [
+        "file-transit"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/files/browse",
+      "method": "POST",
+      "path": "/api/files/browse",
+      "summary": "Browse Directory",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/files/drive",
+      "method": "GET",
+      "path": "/api/files/drive",
+      "summary": "List Drives",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/files/languages",
+      "method": "GET",
+      "path": "/api/files/languages",
+      "summary": "List Languages",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/files/native-dialog",
+      "method": "POST",
+      "path": "/api/files/native-dialog",
+      "summary": "Native File Dialog",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/files/native-save-dialog",
+      "method": "POST",
+      "path": "/api/files/native-save-dialog",
+      "summary": "Native Save Dialog",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/files/read",
+      "method": "GET",
+      "path": "/api/files/read",
+      "summary": "Read File",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/files/scan-audio",
+      "method": "POST",
+      "path": "/api/files/scan-audio",
+      "summary": "Scan Audio",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/files/stream",
+      "method": "GET",
+      "path": "/api/files/stream",
+      "summary": "Stream File",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/files/task-dir",
+      "method": "GET",
+      "path": "/api/files/task-dir",
+      "summary": "Get Task Dir",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/files/trim-audio",
+      "method": "POST",
+      "path": "/api/files/trim-audio",
+      "summary": "Trim Audio",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/files/upload",
+      "method": "POST",
+      "path": "/api/files/upload",
+      "summary": "Upload File",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/files/video-info",
+      "method": "GET",
+      "path": "/api/files/video-info",
+      "summary": "Video Info",
+      "tags": [
+        "file-browser",
+        "files"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/gpu-service/status",
+      "method": "GET",
+      "path": "/api/gpu-service/status",
+      "summary": "Status",
+      "tags": [
+        "gpu-service",
+        "gpu-service"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/health",
+      "method": "GET",
+      "path": "/api/health",
+      "summary": "Health Live",
+      "tags": [],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/health/live",
+      "method": "GET",
+      "path": "/api/health/live",
+      "summary": "Health Live",
+      "tags": [],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/health/ready",
+      "method": "GET",
+      "path": "/api/health/ready",
+      "summary": "Health Ready",
+      "tags": [],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/history",
+      "method": "GET",
+      "path": "/api/history",
+      "summary": "List History",
+      "tags": [
+        "history"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/history/archived",
+      "method": "GET",
+      "path": "/api/history/archived",
+      "summary": "List Archived",
+      "tags": [
+        "history"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/history/restore",
+      "method": "POST",
+      "path": "/api/history/restore",
+      "summary": "Restore Archived",
+      "tags": [
+        "history"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/",
+      "summary": "List Interfaces",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/",
+      "summary": "Create Interface",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/enabled",
+      "summary": "List Enabled",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/reload",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/reload",
+      "summary": "Reload Interfaces",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/schema",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/schema",
+      "summary": "Post Imagegen Schema",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/sdk/{sdk_module}/models-for-node",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/sdk/{sdk_module}/models-for-node",
+      "summary": "Get Models For Node By Sdk",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/sdk/{sdk_module}/schema",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/sdk/{sdk_module}/schema",
+      "summary": "Get Imagegen Schema By Sdk",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/test/image/{subdir}/{filename}",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/test/image/{subdir}/{filename}",
+      "summary": "Get Test Image",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/imagegen-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/imagegen-interfaces/{iface_id}",
+      "summary": "Delete Interface",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/{iface_id}",
+      "summary": "Get Interface",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/imagegen-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/imagegen-interfaces/{iface_id}",
+      "summary": "Update Interface",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/{iface_id}/fetch-models",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/{iface_id}/fetch-models",
+      "summary": "Fetch Models From Sdk",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/{iface_id}/models",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/{iface_id}/models",
+      "summary": "Get Models",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/{iface_id}/models",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/{iface_id}/models",
+      "summary": "Add Model",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/{iface_id}/models-for-node",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/{iface_id}/models-for-node",
+      "summary": "Get Models For Node",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/imagegen-interfaces/{iface_id}/models/{model_name}",
+      "method": "DELETE",
+      "path": "/api/imagegen-interfaces/{iface_id}/models/{model_name}",
+      "summary": "Remove Model",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/{iface_id}/param-options",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/{iface_id}/param-options",
+      "summary": "Get Imagegen Param Options",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/{iface_id}/params/{model}",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/{iface_id}/params/{model}",
+      "summary": "Get Model Params",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/{iface_id}/refresh-balance",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/{iface_id}/refresh-balance",
+      "summary": "Refresh Balance",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/imagegen-interfaces/{iface_id}/schema",
+      "method": "GET",
+      "path": "/api/imagegen-interfaces/{iface_id}/schema",
+      "summary": "Get Imagegen Schema By Id",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/{iface_id}/test",
+      "summary": "Test Interface",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/imagegen-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/imagegen-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Interface",
+      "tags": [
+        "imagegen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/lcwr/health",
+      "method": "GET",
+      "path": "/api/lcwr/health",
+      "summary": "Lcwr Health",
+      "tags": [
+        "lcwr",
+        "lcwr"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/lcwr/models",
+      "method": "GET",
+      "path": "/api/lcwr/models",
+      "summary": "Lcwr Models",
+      "tags": [
+        "lcwr",
+        "lcwr"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/llm/batch",
+      "method": "POST",
+      "path": "/api/llm/batch",
+      "summary": "Batch Chat",
+      "tags": [
+        "llm"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/llm/chat",
+      "method": "POST",
+      "path": "/api/llm/chat",
+      "summary": "Chat",
+      "tags": [
+        "llm"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/llm/config",
+      "method": "GET",
+      "path": "/api/llm/config",
+      "summary": "Get Llm Config",
+      "tags": [
+        "llm"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/llm/presets",
+      "method": "GET",
+      "path": "/api/llm/presets",
+      "summary": "Get Llm Presets",
+      "tags": [
+        "llm"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/llm/stream",
+      "method": "POST",
+      "path": "/api/llm/stream",
+      "summary": "Stream Chat",
+      "tags": [
+        "llm"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/llm/test",
+      "method": "POST",
+      "path": "/api/llm/test",
+      "summary": "Test Llm",
+      "tags": [
+        "llm"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/characters",
+      "method": "GET",
+      "path": "/api/materials/characters",
+      "summary": "List Characters",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/materials/characters",
+      "method": "POST",
+      "path": "/api/materials/characters",
+      "summary": "Create Character",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/materials/characters/{character_id}",
+      "method": "DELETE",
+      "path": "/api/materials/characters/{character_id}",
+      "summary": "Delete Character",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/characters/{character_id}",
+      "method": "GET",
+      "path": "/api/materials/characters/{character_id}",
+      "summary": "Get Character By Id",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/materials/characters/{character_id}",
+      "method": "PUT",
+      "path": "/api/materials/characters/{character_id}",
+      "summary": "Update Character",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/materials/files",
+      "method": "DELETE",
+      "path": "/api/materials/files",
+      "summary": "Delete Material File",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/files",
+      "method": "GET",
+      "path": "/api/materials/files",
+      "summary": "List Material Files",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/materials/files/mkdir",
+      "method": "POST",
+      "path": "/api/materials/files/mkdir",
+      "summary": "Create Material Dir",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/materials/files/rename",
+      "method": "POST",
+      "path": "/api/materials/files/rename",
+      "summary": "Rename Material File",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/materials/files/upload",
+      "method": "POST",
+      "path": "/api/materials/files/upload",
+      "summary": "Upload Material File",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/images",
+      "method": "GET",
+      "path": "/api/materials/images",
+      "summary": "List Images",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/materials/images",
+      "method": "POST",
+      "path": "/api/materials/images",
+      "summary": "Upload Image",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/materials/images/{image_id}",
+      "method": "DELETE",
+      "path": "/api/materials/images/{image_id}",
+      "summary": "Delete Image",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/images/{image_id}",
+      "method": "GET",
+      "path": "/api/materials/images/{image_id}",
+      "summary": "Get Image By Id",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/materials/images/{image_id}",
+      "method": "PUT",
+      "path": "/api/materials/images/{image_id}",
+      "summary": "Update Image",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/summary",
+      "method": "GET",
+      "path": "/api/materials/summary",
+      "summary": "Summary",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/materials/videos",
+      "method": "GET",
+      "path": "/api/materials/videos",
+      "summary": "List Videos",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/materials/videos",
+      "method": "POST",
+      "path": "/api/materials/videos",
+      "summary": "Upload Video",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/materials/videos/{video_id}",
+      "method": "DELETE",
+      "path": "/api/materials/videos/{video_id}",
+      "summary": "Delete Video",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/videos/{video_id}",
+      "method": "GET",
+      "path": "/api/materials/videos/{video_id}",
+      "summary": "Get Video By Id",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/materials/videos/{video_id}",
+      "method": "PUT",
+      "path": "/api/materials/videos/{video_id}",
+      "summary": "Update Video",
+      "tags": [
+        "materials"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/materials/voices/{voice_id}",
+      "method": "GET",
+      "path": "/api/materials/voices/{voice_id}",
+      "summary": "Get Voice Record",
+      "tags": [
+        "materials"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/metrics",
+      "method": "GET",
+      "path": "/api/metrics",
+      "summary": "Metrics",
+      "tags": [],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/",
+      "summary": "List Musicgen Interfaces",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/",
+      "summary": "Create Musicgen Interface",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/enabled",
+      "summary": "List Enabled Musicgen Interfaces",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/prompt-example/random",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/prompt-example/random",
+      "summary": "Get Random Prompt Example",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/reload",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/reload",
+      "summary": "Reload Musicgen Interfaces",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/schema",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/schema",
+      "summary": "Post Musicgen Schema",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/sdk/{sdk_module}/schema",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/sdk/{sdk_module}/schema",
+      "summary": "Get Musicgen Schema By Sdk",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/test/audio",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/test/audio",
+      "summary": "Serve Test Audio",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/musicgen-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/musicgen-interfaces/{iface_id}",
+      "summary": "Delete Musicgen Interface",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/{iface_id}",
+      "summary": "Get Musicgen Interface",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/musicgen-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/musicgen-interfaces/{iface_id}",
+      "summary": "Update Musicgen Interface",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/{iface_id}/fetch-models",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/{iface_id}/fetch-models",
+      "summary": "Fetch Musicgen Models",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/{iface_id}/models",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/{iface_id}/models",
+      "summary": "Get Musicgen Models",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/{iface_id}/models",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/{iface_id}/models",
+      "summary": "Add Musicgen Model",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/{iface_id}/models-for-node",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/{iface_id}/models-for-node",
+      "summary": "Get Musicgen Models For Node",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/musicgen-interfaces/{iface_id}/models/{model_name}",
+      "method": "DELETE",
+      "path": "/api/musicgen-interfaces/{iface_id}/models/{model_name}",
+      "summary": "Remove Musicgen Model",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/{iface_id}/params/{model}",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/{iface_id}/params/{model}",
+      "summary": "Get Musicgen Model Params",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/{iface_id}/refresh-balance",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/{iface_id}/refresh-balance",
+      "summary": "Refresh Musicgen Balance",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/musicgen-interfaces/{iface_id}/schema",
+      "method": "GET",
+      "path": "/api/musicgen-interfaces/{iface_id}/schema",
+      "summary": "Get Musicgen Schema By Id",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/{iface_id}/test",
+      "summary": "Test Musicgen Interface",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/musicgen-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/musicgen-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Musicgen Interface",
+      "tags": [
+        "musicgen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/node-types",
+      "method": "GET",
+      "path": "/api/node-types",
+      "summary": "List Node Types",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/node-types",
+      "method": "POST",
+      "path": "/api/node-types",
+      "summary": "Create Node Type",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/node-types/export",
+      "method": "POST",
+      "path": "/api/node-types/export",
+      "summary": "Export Node Type",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/node-types/import",
+      "method": "POST",
+      "path": "/api/node-types/import",
+      "summary": "Import Node Type",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/node-types/schema",
+      "method": "GET",
+      "path": "/api/node-types/schema",
+      "summary": "Get Node Types Schema",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/node-types/validate-package",
+      "method": "POST",
+      "path": "/api/node-types/validate-package",
+      "summary": "Validate Node Type Package",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/node-types/{node_id}",
+      "method": "DELETE",
+      "path": "/api/node-types/{node_id}",
+      "summary": "Delete Node Type",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/node-types/{node_id}",
+      "method": "GET",
+      "path": "/api/node-types/{node_id}",
+      "summary": "Get Node Type",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/node-types/{node_id}",
+      "method": "PUT",
+      "path": "/api/node-types/{node_id}",
+      "summary": "Update Node Type",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/node-types/{node_id}/backups",
+      "method": "GET",
+      "path": "/api/node-types/{node_id}/backups",
+      "summary": "List Node Type Backups",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/node-types/{node_id}/backups/{backup_id}/restore",
+      "method": "POST",
+      "path": "/api/node-types/{node_id}/backups/{backup_id}/restore",
+      "summary": "Restore Node Type Backup",
+      "tags": [
+        "node-types",
+        "node-types"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/notifications",
+      "method": "GET",
+      "path": "/api/notifications",
+      "summary": "Get Notifications",
+      "tags": [
+        "notifications",
+        "notifications"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/ocr-interfaces",
+      "method": "GET",
+      "path": "/api/ocr-interfaces",
+      "summary": "List Interfaces",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/ocr-interfaces",
+      "method": "POST",
+      "path": "/api/ocr-interfaces",
+      "summary": "Create Interface",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/ocr-interfaces/check-deps",
+      "method": "GET",
+      "path": "/api/ocr-interfaces/check-deps",
+      "summary": "Get Check Deps",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/ocr-interfaces/config-fields",
+      "method": "GET",
+      "path": "/api/ocr-interfaces/config-fields",
+      "summary": "Get Ocr Config Fields",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/ocr-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/ocr-interfaces/enabled",
+      "summary": "List Enabled",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/ocr-interfaces/reload",
+      "method": "POST",
+      "path": "/api/ocr-interfaces/reload",
+      "summary": "Reload Interfaces",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/ocr-interfaces/test/cleanup",
+      "method": "DELETE",
+      "path": "/api/ocr-interfaces/test/cleanup",
+      "summary": "Cleanup Test Results",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/ocr-interfaces/upload-image",
+      "method": "POST",
+      "path": "/api/ocr-interfaces/upload-image",
+      "summary": "Upload Image",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/ocr-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/ocr-interfaces/{iface_id}",
+      "summary": "Delete Interface",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/ocr-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/ocr-interfaces/{iface_id}",
+      "summary": "Get Interface",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/ocr-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/ocr-interfaces/{iface_id}",
+      "summary": "Update Interface",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/ocr-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/ocr-interfaces/{iface_id}/test",
+      "summary": "Test Interface",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/ocr-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/ocr-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Interface",
+      "tags": [
+        "ocr-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/openchatcut-bridge/v1/audio/speech",
+      "method": "POST",
+      "path": "/api/openchatcut-bridge/v1/audio/speech",
+      "summary": "Audio Speech",
+      "tags": [
+        "openchatcut-bridge",
+        "openchatcut-bridge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/openchatcut-bridge/v1/chat/completions",
+      "method": "POST",
+      "path": "/api/openchatcut-bridge/v1/chat/completions",
+      "summary": "Chat Completions",
+      "tags": [
+        "openchatcut-bridge",
+        "openchatcut-bridge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/openchatcut-bridge/v1/images/edits",
+      "method": "POST",
+      "path": "/api/openchatcut-bridge/v1/images/edits",
+      "summary": "Images Edits",
+      "tags": [
+        "openchatcut-bridge",
+        "openchatcut-bridge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/openchatcut-bridge/v1/images/generations",
+      "method": "POST",
+      "path": "/api/openchatcut-bridge/v1/images/generations",
+      "summary": "Images Generations",
+      "tags": [
+        "openchatcut-bridge",
+        "openchatcut-bridge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/openchatcut-bridge/v1/models",
+      "method": "GET",
+      "path": "/api/openchatcut-bridge/v1/models",
+      "summary": "List Models",
+      "tags": [
+        "openchatcut-bridge",
+        "openchatcut-bridge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/openchatcut/apply-env",
+      "method": "POST",
+      "path": "/api/openchatcut/apply-env",
+      "summary": "Apply Env",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/openchatcut/config",
+      "method": "GET",
+      "path": "/api/openchatcut/config",
+      "summary": "Get Config",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/openchatcut/config",
+      "method": "PUT",
+      "path": "/api/openchatcut/config",
+      "summary": "Update Config",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/openchatcut/editor-url",
+      "method": "GET",
+      "path": "/api/openchatcut/editor-url",
+      "summary": "Editor Url",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/env-preview",
+      "method": "GET",
+      "path": "/api/openchatcut/env-preview",
+      "summary": "Env Preview",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/openchatcut/install",
+      "method": "POST",
+      "path": "/api/openchatcut/install",
+      "summary": "Install",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/openchatcut/install-status",
+      "method": "GET",
+      "path": "/api/openchatcut/install-status",
+      "summary": "Install Status",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/options/image",
+      "method": "GET",
+      "path": "/api/openchatcut/options/image",
+      "summary": "Image Options",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/options/tts",
+      "method": "GET",
+      "path": "/api/openchatcut/options/tts",
+      "summary": "Tts Options",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/project-info",
+      "method": "GET",
+      "path": "/api/openchatcut/project-info",
+      "summary": "Project Info",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/projects",
+      "method": "GET",
+      "path": "/api/openchatcut/projects",
+      "summary": "Projects",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/status",
+      "method": "GET",
+      "path": "/api/openchatcut/status",
+      "summary": "Status",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/openchatcut/tools",
+      "method": "GET",
+      "path": "/api/openchatcut/tools",
+      "summary": "Tools",
+      "tags": [
+        "openchatcut",
+        "openchatcut"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/opencode/models",
+      "method": "GET",
+      "path": "/api/opencode/models",
+      "summary": "List Models",
+      "tags": [
+        "opencode"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/prompts",
+      "method": "GET",
+      "path": "/api/prompts",
+      "summary": "List Prompt Steps",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/prompts/assemble",
+      "method": "POST",
+      "path": "/api/prompts/assemble",
+      "summary": "Assemble Prompt",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/prompts/languages/current",
+      "method": "GET",
+      "path": "/api/prompts/languages/current",
+      "summary": "Get Current Languages",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/prompts/templates",
+      "method": "GET",
+      "path": "/api/prompts/templates",
+      "summary": "List Json Templates",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/prompts/templates",
+      "method": "POST",
+      "path": "/api/prompts/templates",
+      "summary": "Create Json Template",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/prompts/templates/{prompt_id}",
+      "method": "DELETE",
+      "path": "/api/prompts/templates/{prompt_id}",
+      "summary": "Delete Json Template",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/prompts/templates/{prompt_id}",
+      "method": "GET",
+      "path": "/api/prompts/templates/{prompt_id}",
+      "summary": "Get Json Template",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/prompts/templates/{prompt_id}",
+      "method": "PUT",
+      "path": "/api/prompts/templates/{prompt_id}",
+      "summary": "Update Json Template",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/prompts/templates/{prompt_id}/reset",
+      "method": "POST",
+      "path": "/api/prompts/templates/{prompt_id}/reset",
+      "summary": "Reset Json Template",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/prompts/templates/{prompt_id}/validate",
+      "method": "POST",
+      "path": "/api/prompts/templates/{prompt_id}/validate",
+      "summary": "Validate Template Placeholders",
+      "tags": [
+        "prompts",
+        "prompts"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/public-info",
+      "method": "GET",
+      "path": "/api/public-info",
+      "summary": "Get Public Info",
+      "tags": [
+        "public-info"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/public-info/announcements",
+      "method": "GET",
+      "path": "/api/public-info/announcements",
+      "summary": "Get Announcements",
+      "tags": [
+        "public-info"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/public-info/download-url",
+      "method": "GET",
+      "path": "/api/public-info/download-url",
+      "summary": "Get Download Url",
+      "tags": [
+        "public-info"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/public-info/version",
+      "method": "GET",
+      "path": "/api/public-info/version",
+      "summary": "Get Local Version",
+      "tags": [
+        "public-info"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/accounts",
+      "method": "GET",
+      "path": "/api/publish/accounts",
+      "summary": "List Accounts",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/accounts/all",
+      "method": "GET",
+      "path": "/api/publish/accounts/all",
+      "summary": "List All Accounts",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/publish/accounts/batch/tags",
+      "method": "PUT",
+      "path": "/api/publish/accounts/batch/tags",
+      "summary": "Batch Set Account Tags",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/accounts/valid",
+      "method": "GET",
+      "path": "/api/publish/accounts/valid",
+      "summary": "List Valid Accounts",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/accounts/{account_id}/check",
+      "method": "GET",
+      "path": "/api/publish/accounts/{account_id}/check",
+      "summary": "Check Account",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/accounts/{account_id}/delete",
+      "method": "GET",
+      "path": "/api/publish/accounts/{account_id}/delete",
+      "summary": "Delete Account",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/accounts/{account_id}/sync",
+      "method": "POST",
+      "path": "/api/publish/accounts/{account_id}/sync",
+      "summary": "Sync Profile",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/accounts/{account_id}/tags",
+      "method": "GET",
+      "path": "/api/publish/accounts/{account_id}/tags",
+      "summary": "Get Account Tags",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/publish/accounts/{account_id}/tags",
+      "method": "PUT",
+      "path": "/api/publish/accounts/{account_id}/tags",
+      "summary": "Set Account Tags",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/publish/cache/clear",
+      "method": "POST",
+      "path": "/api/publish/cache/clear",
+      "summary": "Clear Cache",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/publish/draft",
+      "method": "POST",
+      "path": "/api/publish/draft",
+      "summary": "Create Draft",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/drafts",
+      "method": "GET",
+      "path": "/api/publish/drafts",
+      "summary": "List Drafts",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/publish/drafts/batch",
+      "method": "DELETE",
+      "path": "/api/publish/drafts/batch",
+      "summary": "Batch Delete Drafts",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/publish/drafts/batch-publish",
+      "method": "POST",
+      "path": "/api/publish/drafts/batch-publish",
+      "summary": "Batch Publish Drafts",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/publish/drafts/{draft_id}",
+      "method": "DELETE",
+      "path": "/api/publish/drafts/{draft_id}",
+      "summary": "Delete Draft",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/drafts/{draft_id}",
+      "method": "GET",
+      "path": "/api/publish/drafts/{draft_id}",
+      "summary": "Get Draft",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/publish/drafts/{draft_id}",
+      "method": "PUT",
+      "path": "/api/publish/drafts/{draft_id}",
+      "summary": "Update Draft",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/health",
+      "method": "GET",
+      "path": "/api/publish/health",
+      "summary": "Health Check",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/history",
+      "method": "GET",
+      "path": "/api/publish/history",
+      "summary": "Get History",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/publish/history/batch",
+      "method": "DELETE",
+      "path": "/api/publish/history/batch",
+      "summary": "Batch Delete History",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/publish/history/{batch_id}",
+      "method": "DELETE",
+      "path": "/api/publish/history/{batch_id}",
+      "summary": "Delete History",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/history/{batch_id}",
+      "method": "GET",
+      "path": "/api/publish/history/{batch_id}",
+      "summary": "Get History Detail",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/materials",
+      "method": "GET",
+      "path": "/api/publish/materials",
+      "summary": "List Materials",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/materials/upload",
+      "method": "POST",
+      "path": "/api/publish/materials/upload",
+      "summary": "Upload Material",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/publish/materials/{material_id}",
+      "method": "DELETE",
+      "path": "/api/publish/materials/{material_id}",
+      "summary": "Delete Material",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/materials/{material_id}",
+      "method": "GET",
+      "path": "/api/publish/materials/{material_id}",
+      "summary": "Get Material",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/materials/{material_id}/probe",
+      "method": "POST",
+      "path": "/api/publish/materials/{material_id}/probe",
+      "summary": "Probe Material",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/platforms",
+      "method": "GET",
+      "path": "/api/publish/platforms",
+      "summary": "List Platforms",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/queue",
+      "method": "GET",
+      "path": "/api/publish/queue",
+      "summary": "Get Queue",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/settings",
+      "method": "GET",
+      "path": "/api/publish/settings",
+      "summary": "Get Settings",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/publish/settings",
+      "method": "PUT",
+      "path": "/api/publish/settings",
+      "summary": "Update Settings",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/stats",
+      "method": "GET",
+      "path": "/api/publish/stats",
+      "summary": "Get Stats",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/system-info",
+      "method": "GET",
+      "path": "/api/publish/system-info",
+      "summary": "System Info",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/tags",
+      "method": "GET",
+      "path": "/api/publish/tags",
+      "summary": "List Tags",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/tags",
+      "method": "POST",
+      "path": "/api/publish/tags",
+      "summary": "Create Tag",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/publish/tags/{tag_id}",
+      "method": "DELETE",
+      "path": "/api/publish/tags/{tag_id}",
+      "summary": "Delete Tag",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/tasks",
+      "method": "GET",
+      "path": "/api/publish/tasks",
+      "summary": "List Tasks",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/publish/tasks/{task_id}",
+      "method": "GET",
+      "path": "/api/publish/tasks/{task_id}",
+      "summary": "Get Task Status",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/tasks/{task_id}/cancel",
+      "method": "POST",
+      "path": "/api/publish/tasks/{task_id}/cancel",
+      "summary": "Cancel Task",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/publish/tasks/{task_id}/retry",
+      "method": "POST",
+      "path": "/api/publish/tasks/{task_id}/retry",
+      "summary": "Retry Task",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/templates",
+      "method": "GET",
+      "path": "/api/publish/templates",
+      "summary": "Get Templates",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/update-project",
+      "method": "POST",
+      "path": "/api/publish/update-project",
+      "summary": "Update Social Project",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/publish/update-status",
+      "method": "GET",
+      "path": "/api/publish/update-status",
+      "summary": "Get Social Project Update Status",
+      "tags": [
+        "publish"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/publish/video",
+      "method": "POST",
+      "path": "/api/publish/video",
+      "summary": "Publish Video",
+      "tags": [
+        "publish"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/separation-interfaces",
+      "method": "GET",
+      "path": "/api/separation-interfaces",
+      "summary": "List Interfaces",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/separation-interfaces",
+      "method": "POST",
+      "path": "/api/separation-interfaces",
+      "summary": "Create Interface",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/separation-interfaces/config-fields",
+      "method": "GET",
+      "path": "/api/separation-interfaces/config-fields",
+      "summary": "Get Sep Config Fields",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/separation-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/separation-interfaces/enabled",
+      "summary": "List Enabled",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/separation-interfaces/models",
+      "method": "GET",
+      "path": "/api/separation-interfaces/models",
+      "summary": "List Model Options",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/separation-interfaces/reload",
+      "method": "POST",
+      "path": "/api/separation-interfaces/reload",
+      "summary": "Reload Interfaces",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/separation-interfaces/test/audio/{filename}",
+      "method": "GET",
+      "path": "/api/separation-interfaces/test/audio/{filename}",
+      "summary": "Get Test Audio",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/separation-interfaces/test/cleanup",
+      "method": "DELETE",
+      "path": "/api/separation-interfaces/test/cleanup",
+      "summary": "Cleanup Test Results",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/separation-interfaces/upload-audio",
+      "method": "POST",
+      "path": "/api/separation-interfaces/upload-audio",
+      "summary": "Upload Audio",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/separation-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/separation-interfaces/{iface_id}",
+      "summary": "Delete Interface",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/separation-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/separation-interfaces/{iface_id}",
+      "summary": "Get Interface",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/separation-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/separation-interfaces/{iface_id}",
+      "summary": "Update Interface",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/separation-interfaces/{iface_id}/models/{model_name}",
+      "method": "DELETE",
+      "path": "/api/separation-interfaces/{iface_id}/models/{model_name}",
+      "summary": "Delete Model Detail",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/separation-interfaces/{iface_id}/models/{model_name}",
+      "method": "POST",
+      "path": "/api/separation-interfaces/{iface_id}/models/{model_name}",
+      "summary": "Set Model Detail",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/separation-interfaces/{iface_id}/models/{model_name}/set-default",
+      "method": "PUT",
+      "path": "/api/separation-interfaces/{iface_id}/models/{model_name}/set-default",
+      "summary": "Set Model As Default",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/separation-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/separation-interfaces/{iface_id}/test",
+      "summary": "Test Interface",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/separation-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/separation-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Interface",
+      "tags": [
+        "separation-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/settings",
+      "method": "GET",
+      "path": "/api/settings",
+      "summary": "Get Settings",
+      "tags": [
+        "settings"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/settings",
+      "method": "PUT",
+      "path": "/api/settings",
+      "summary": "Update Setting",
+      "tags": [
+        "settings"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/settings/{key}",
+      "method": "GET",
+      "path": "/api/settings/{key}",
+      "summary": "Get Setting",
+      "tags": [
+        "settings"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/style-templates",
+      "method": "GET",
+      "path": "/api/style-templates",
+      "summary": "List Templates",
+      "tags": [
+        "style-templates",
+        "style-templates"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/style-templates/assemble",
+      "method": "POST",
+      "path": "/api/style-templates/assemble",
+      "summary": "Assemble",
+      "tags": [
+        "style-templates",
+        "style-templates"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/style-templates/optimize",
+      "method": "POST",
+      "path": "/api/style-templates/optimize",
+      "summary": "Optimize",
+      "tags": [
+        "style-templates",
+        "style-templates"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/style-templates/optimize-templates",
+      "method": "GET",
+      "path": "/api/style-templates/optimize-templates",
+      "summary": "List Optimize Templates",
+      "tags": [
+        "style-templates",
+        "style-templates"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/style-templates/{kind}/{template_id}",
+      "method": "GET",
+      "path": "/api/style-templates/{kind}/{template_id}",
+      "summary": "Get Template",
+      "tags": [
+        "style-templates",
+        "style-templates"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/subtitle-presets",
+      "method": "GET",
+      "path": "/api/subtitle-presets",
+      "summary": "List Presets",
+      "tags": [
+        "subtitle-presets"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/subtitle-presets",
+      "method": "POST",
+      "path": "/api/subtitle-presets",
+      "summary": "Create Preset",
+      "tags": [
+        "subtitle-presets"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/subtitle-presets/fonts",
+      "method": "GET",
+      "path": "/api/subtitle-presets/fonts",
+      "summary": "List Fonts",
+      "tags": [
+        "subtitle-presets"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/subtitle-presets/{name}",
+      "method": "DELETE",
+      "path": "/api/subtitle-presets/{name}",
+      "summary": "Delete Preset",
+      "tags": [
+        "subtitle-presets"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/subtitle-presets/{name}",
+      "method": "GET",
+      "path": "/api/subtitle-presets/{name}",
+      "summary": "Get Preset",
+      "tags": [
+        "subtitle-presets"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/subtitle-presets/{name}",
+      "method": "PUT",
+      "path": "/api/subtitle-presets/{name}",
+      "summary": "Update Preset",
+      "tags": [
+        "subtitle-presets"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/subtitle-preview/generate",
+      "method": "POST",
+      "path": "/api/subtitle-preview/generate",
+      "summary": "Generate Preview",
+      "tags": [
+        "subtitle-preview"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/subtitle-preview/prepare",
+      "method": "GET",
+      "path": "/api/subtitle-preview/prepare",
+      "summary": "Prepare Preview",
+      "tags": [
+        "subtitle-preview"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/subtitle-preview/video/{filename}",
+      "method": "GET",
+      "path": "/api/subtitle-preview/video/{filename}",
+      "summary": "Serve Preview Video",
+      "tags": [
+        "subtitle-preview"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tasks",
+      "method": "GET",
+      "path": "/api/tasks",
+      "summary": "List Tasks",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tasks",
+      "method": "POST",
+      "path": "/api/tasks",
+      "summary": "Create Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tasks/meta/types",
+      "method": "GET",
+      "path": "/api/tasks/meta/types",
+      "summary": "Task Meta Types",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tasks/open-file",
+      "method": "POST",
+      "path": "/api/tasks/open-file",
+      "summary": "Open File",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tasks/recovery/reset-running",
+      "method": "POST",
+      "path": "/api/tasks/recovery/reset-running",
+      "summary": "Reset Running To Pending",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/tasks/{task_id}",
+      "method": "DELETE",
+      "path": "/api/tasks/{task_id}",
+      "summary": "Delete Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tasks/{task_id}",
+      "method": "GET",
+      "path": "/api/tasks/{task_id}",
+      "summary": "Get Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tasks/{task_id}/artifacts",
+      "method": "GET",
+      "path": "/api/tasks/{task_id}/artifacts",
+      "summary": "Get Task Artifacts",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tasks/{task_id}/cancel",
+      "method": "POST",
+      "path": "/api/tasks/{task_id}/cancel",
+      "summary": "Cancel Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tasks/{task_id}/execute",
+      "method": "POST",
+      "path": "/api/tasks/{task_id}/execute",
+      "summary": "Execute Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/tasks/{task_id}/name",
+      "method": "PUT",
+      "path": "/api/tasks/{task_id}/name",
+      "summary": "Update Task Name",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tasks/{task_id}/pause",
+      "method": "POST",
+      "path": "/api/tasks/{task_id}/pause",
+      "summary": "Pause Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tasks/{task_id}/rollback/{step_id}",
+      "method": "POST",
+      "path": "/api/tasks/{task_id}/rollback/{step_id}",
+      "summary": "Rollback Task",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tasks/{task_id}/workflow",
+      "method": "GET",
+      "path": "/api/tasks/{task_id}/workflow",
+      "summary": "Get Task Workflow",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/tasks/{task_id}/workflow",
+      "method": "PUT",
+      "path": "/api/tasks/{task_id}/workflow",
+      "summary": "Update Task Workflow",
+      "tags": [
+        "tasks"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/agents",
+      "method": "GET",
+      "path": "/api/tf/agents",
+      "summary": "List Agents",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tf/art-styles",
+      "method": "GET",
+      "path": "/api/tf/art-styles",
+      "summary": "List Art Styles",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/tf/assets/{asset_id}",
+      "method": "DELETE",
+      "path": "/api/tf/assets/{asset_id}",
+      "summary": "Delete Asset",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/tf/assets/{asset_id}",
+      "method": "PUT",
+      "path": "/api/tf/assets/{asset_id}",
+      "summary": "Update Asset",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/assets/{asset_id}/images/regenerate",
+      "method": "POST",
+      "path": "/api/tf/assets/{asset_id}/images/regenerate",
+      "summary": "Regenerate Asset Image",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/assets/{asset_id}/prompt-polish",
+      "method": "POST",
+      "path": "/api/tf/assets/{asset_id}/prompt-polish",
+      "summary": "Polish Asset",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/canvas/{project_id}",
+      "method": "GET",
+      "path": "/api/tf/canvas/{project_id}",
+      "summary": "Canvas Snapshot",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/tf/novels/{novel_id}",
+      "method": "DELETE",
+      "path": "/api/tf/novels/{novel_id}",
+      "summary": "Delete Novel",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/novels/{novel_id}",
+      "method": "GET",
+      "path": "/api/tf/novels/{novel_id}",
+      "summary": "Get Novel",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/tf/novels/{novel_id}",
+      "method": "PUT",
+      "path": "/api/tf/novels/{novel_id}",
+      "summary": "Update Novel",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/novels/{novel_id}/extract-event",
+      "method": "POST",
+      "path": "/api/tf/novels/{novel_id}/extract-event",
+      "summary": "Extract Novel Event",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/projects",
+      "method": "GET",
+      "path": "/api/tf/projects",
+      "summary": "List Projects",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tf/projects",
+      "method": "POST",
+      "path": "/api/tf/projects",
+      "summary": "Create Project",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/tf/projects/{project_id}",
+      "method": "DELETE",
+      "path": "/api/tf/projects/{project_id}",
+      "summary": "Delete Project",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/projects/{project_id}",
+      "method": "GET",
+      "path": "/api/tf/projects/{project_id}",
+      "summary": "Get Project",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/tf/projects/{project_id}",
+      "method": "PUT",
+      "path": "/api/tf/projects/{project_id}",
+      "summary": "Update Project",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/assets/images",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/assets/images",
+      "summary": "Generate Asset Images",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/assets/prompt-polish",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/assets/prompt-polish",
+      "summary": "Polish Assets Batch",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/dubbing/bind",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/dubbing/bind",
+      "summary": "Bind Dubbing",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/novels",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/novels",
+      "summary": "Add Novels",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/scripts/draft",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/scripts/draft",
+      "summary": "Make Script Draft",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/storyboards/images",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/storyboards/images",
+      "summary": "Gen Storyboard Images",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/storyboards/prompts",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/storyboards/prompts",
+      "summary": "Gen Storyboard Prompts",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/storyboards/table",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/storyboards/table",
+      "summary": "Gen Storyboard Table",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/videos/generate",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/videos/generate",
+      "summary": "Gen Videos",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/projects/{project_id}/videos/prompts",
+      "method": "POST",
+      "path": "/api/tf/projects/{project_id}/videos/prompts",
+      "summary": "Gen Video Prompts",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/prompts",
+      "method": "GET",
+      "path": "/api/tf/prompts",
+      "summary": "List Prompts",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/tf/prompts/{prompt_id}",
+      "method": "PUT",
+      "path": "/api/tf/prompts/{prompt_id}",
+      "summary": "Update Prompt",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/roles/{asset_id}/bind",
+      "method": "POST",
+      "path": "/api/tf/roles/{asset_id}/bind",
+      "summary": "Bind Role",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/roles/{asset_id}/design-voice",
+      "method": "POST",
+      "path": "/api/tf/roles/{asset_id}/design-voice",
+      "summary": "Design Role Voice",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/roles/{asset_id}/unbind",
+      "method": "POST",
+      "path": "/api/tf/roles/{asset_id}/unbind",
+      "summary": "Unbind Role",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/tf/scripts/{script_id}",
+      "method": "DELETE",
+      "path": "/api/tf/scripts/{script_id}",
+      "summary": "Delete Script",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/scripts/{script_id}",
+      "method": "GET",
+      "path": "/api/tf/scripts/{script_id}",
+      "summary": "Get Script",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/tf/scripts/{script_id}",
+      "method": "PUT",
+      "path": "/api/tf/scripts/{script_id}",
+      "summary": "Update Script",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/scripts/{script_id}/assets",
+      "method": "GET",
+      "path": "/api/tf/scripts/{script_id}/assets",
+      "summary": "Script Assets State",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tf/scripts/{script_id}/extract-assets",
+      "method": "POST",
+      "path": "/api/tf/scripts/{script_id}/extract-assets",
+      "summary": "Extract Script Assets",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/skills",
+      "method": "GET",
+      "path": "/api/tf/skills",
+      "summary": "List Skills",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tf/skills/libraries",
+      "method": "GET",
+      "path": "/api/tf/skills/libraries",
+      "summary": "List Skill Libraries",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tf/story-styles",
+      "method": "GET",
+      "path": "/api/tf/story-styles",
+      "summary": "List Story Styles",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/tf/storyboards/{storyboard_id}",
+      "method": "DELETE",
+      "path": "/api/tf/storyboards/{storyboard_id}",
+      "summary": "Delete Storyboard",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/tf/storyboards/{storyboard_id}",
+      "method": "PUT",
+      "path": "/api/tf/storyboards/{storyboard_id}",
+      "summary": "Update Storyboard",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tf/storyboards/{storyboard_id}/image/regenerate",
+      "method": "POST",
+      "path": "/api/tf/storyboards/{storyboard_id}/image/regenerate",
+      "summary": "Regenerate Storyboard Image",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/system",
+      "method": "GET",
+      "path": "/api/tf/system",
+      "summary": "System Info",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tf/tracks/{track_id}/select",
+      "method": "POST",
+      "path": "/api/tf/tracks/{track_id}/select",
+      "summary": "Select Track Video",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/tf/videos/{video_id}",
+      "method": "DELETE",
+      "path": "/api/tf/videos/{video_id}",
+      "summary": "Delete Video",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tf/voice-library",
+      "method": "GET",
+      "path": "/api/tf/voice-library",
+      "summary": "Voice Library",
+      "tags": [
+        "toonflow"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tts-interfaces",
+      "method": "GET",
+      "path": "/api/tts-interfaces",
+      "summary": "List Interfaces",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tts-interfaces",
+      "method": "POST",
+      "path": "/api/tts-interfaces",
+      "summary": "Create Interface",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/by-mode/{mode}",
+      "method": "GET",
+      "path": "/api/tts-interfaces/by-mode/{mode}",
+      "summary": "List By Mode",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/capabilities/{engine_id}",
+      "method": "GET",
+      "path": "/api/tts-interfaces/capabilities/{engine_id}",
+      "summary": "Get Engine Capabilities",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/tts-interfaces/enabled",
+      "summary": "List Enabled",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tts-interfaces/reload",
+      "method": "POST",
+      "path": "/api/tts-interfaces/reload",
+      "summary": "Reload Interfaces",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/test/audio/{filename}",
+      "method": "GET",
+      "path": "/api/tts-interfaces/test/audio/{filename}",
+      "summary": "Get Test Audio",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/tts-interfaces/test/cleanup",
+      "method": "DELETE",
+      "path": "/api/tts-interfaces/test/cleanup",
+      "summary": "Cleanup Test Audio",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tts-interfaces/upload-audio",
+      "method": "POST",
+      "path": "/api/tts-interfaces/upload-audio",
+      "summary": "Upload Audio",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/{engine_id}/voices",
+      "method": "GET",
+      "path": "/api/tts-interfaces/{engine_id}/voices",
+      "summary": "Get Engine Voices",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/tts-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/tts-interfaces/{iface_id}",
+      "summary": "Delete Interface",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/tts-interfaces/{iface_id}",
+      "summary": "Get Interface",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/tts-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/tts-interfaces/{iface_id}",
+      "summary": "Update Interface",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tts-interfaces/{iface_id}/fetch-sdk-voices",
+      "method": "POST",
+      "path": "/api/tts-interfaces/{iface_id}/fetch-sdk-voices",
+      "summary": "Fetch Sdk Voices",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tts-interfaces/{iface_id}/models-for-node",
+      "method": "GET",
+      "path": "/api/tts-interfaces/{iface_id}/models-for-node",
+      "summary": "Get Tts Models For Node",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tts-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/tts-interfaces/{iface_id}/test",
+      "summary": "Test Interface",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tts-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/tts-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Interface",
+      "tags": [
+        "tts-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/tts-voices/{interface_id}",
+      "method": "GET",
+      "path": "/api/tts-voices/{interface_id}",
+      "summary": "Get Voices",
+      "tags": [
+        "tts-voices"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/tts-voices/{interface_id}",
+      "method": "POST",
+      "path": "/api/tts-voices/{interface_id}",
+      "summary": "Add Voice",
+      "tags": [
+        "tts-voices"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tts-voices/{interface_id}/batch",
+      "method": "POST",
+      "path": "/api/tts-voices/{interface_id}/batch",
+      "summary": "Add Voices Batch",
+      "tags": [
+        "tts-voices"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/tts-voices/{interface_id}/fetch",
+      "method": "POST",
+      "path": "/api/tts-voices/{interface_id}/fetch",
+      "summary": "Fetch Voices",
+      "tags": [
+        "tts-voices"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/tts-voices/{interface_id}/{voice_id}",
+      "method": "DELETE",
+      "path": "/api/tts-voices/{interface_id}/{voice_id}",
+      "summary": "Delete Voice",
+      "tags": [
+        "tts-voices"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videodub",
+      "method": "GET",
+      "path": "/api/videodub",
+      "summary": "List Workspaces",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videodub",
+      "method": "POST",
+      "path": "/api/videodub",
+      "summary": "Create Workspace",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/videodub/reference-from-task",
+      "method": "POST",
+      "path": "/api/videodub/reference-from-task",
+      "summary": "Reference Audio From Task",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videodub/vlf-files",
+      "method": "GET",
+      "path": "/api/videodub/vlf-files",
+      "summary": "List Vlf Task Files",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videodub/vlf-import",
+      "method": "POST",
+      "path": "/api/videodub/vlf-import",
+      "summary": "Import Vlf Task",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/videodub/{workspace_id}",
+      "method": "DELETE",
+      "path": "/api/videodub/{workspace_id}",
+      "summary": "Delete Workspace",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videodub/{workspace_id}",
+      "method": "GET",
+      "path": "/api/videodub/{workspace_id}",
+      "summary": "Get Workspace",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videodub/{workspace_id}/audio",
+      "method": "POST",
+      "path": "/api/videodub/{workspace_id}/audio",
+      "summary": "Upload Workspace Audio",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videodub/{workspace_id}/media",
+      "method": "GET",
+      "path": "/api/videodub/{workspace_id}/media",
+      "summary": "Stream Workspace Media",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/videodub/{workspace_id}/state",
+      "method": "PUT",
+      "path": "/api/videodub/{workspace_id}/state",
+      "summary": "Save Workspace State",
+      "tags": [
+        "videodub"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/",
+      "summary": "List Videogen Interfaces",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/",
+      "summary": "Create Videogen Interface",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/enabled",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/enabled",
+      "summary": "List Enabled Videogen Interfaces",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/reload",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/reload",
+      "summary": "Reload Videogen Interfaces",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/schema",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/schema",
+      "summary": "Post Videogen Schema",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/sdk/{sdk_module}/models-for-node",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/sdk/{sdk_module}/models-for-node",
+      "summary": "Get Videogen Models For Node By Sdk",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/sdk/{sdk_module}/schema",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/sdk/{sdk_module}/schema",
+      "summary": "Get Videogen Schema By Sdk",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/seedance/query",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/seedance/query",
+      "summary": "Query Seedance Task",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/test/video",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/test/video",
+      "summary": "Serve Test Video",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/videogen-interfaces/{iface_id}",
+      "method": "DELETE",
+      "path": "/api/videogen-interfaces/{iface_id}",
+      "summary": "Delete Videogen Interface",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/{iface_id}",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/{iface_id}",
+      "summary": "Get Videogen Interface",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/videogen-interfaces/{iface_id}",
+      "method": "PUT",
+      "path": "/api/videogen-interfaces/{iface_id}",
+      "summary": "Update Videogen Interface",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/{iface_id}/fetch-models",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/{iface_id}/fetch-models",
+      "summary": "Fetch Videogen Models",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/{iface_id}/models",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/{iface_id}/models",
+      "summary": "Get Videogen Models",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/{iface_id}/models",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/{iface_id}/models",
+      "summary": "Add Videogen Model",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/{iface_id}/models-for-node",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/{iface_id}/models-for-node",
+      "summary": "Get Videogen Models For Node",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/videogen-interfaces/{iface_id}/models/{model_name}",
+      "method": "DELETE",
+      "path": "/api/videogen-interfaces/{iface_id}/models/{model_name}",
+      "summary": "Remove Videogen Model",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/{iface_id}/param-options",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/{iface_id}/param-options",
+      "summary": "Get Videogen Param Options",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/{iface_id}/params/{model}",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/{iface_id}/params/{model}",
+      "summary": "Get Videogen Model Params",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/{iface_id}/refresh-balance",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/{iface_id}/refresh-balance",
+      "summary": "Refresh Videogen Balance",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/videogen-interfaces/{iface_id}/schema",
+      "method": "GET",
+      "path": "/api/videogen-interfaces/{iface_id}/schema",
+      "summary": "Get Videogen Schema By Id",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/{iface_id}/test",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/{iface_id}/test",
+      "summary": "Test Videogen Interface",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/{iface_id}/toggle",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/{iface_id}/toggle",
+      "summary": "Toggle Videogen Interface",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/videogen-interfaces/{iface_id}/upload",
+      "method": "POST",
+      "path": "/api/videogen-interfaces/{iface_id}/upload",
+      "summary": "Upload Videogen File",
+      "tags": [
+        "videogen-interfaces"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/assets",
+      "method": "DELETE",
+      "path": "/api/voiceforge/assets",
+      "summary": "Delete Assets",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets",
+      "method": "GET",
+      "path": "/api/voiceforge/assets",
+      "summary": "List Assets",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/assets",
+      "method": "POST",
+      "path": "/api/voiceforge/assets",
+      "summary": "Create Asset",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets/categories",
+      "method": "GET",
+      "path": "/api/voiceforge/assets/categories",
+      "summary": "List Asset Categories",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/assets/categories",
+      "method": "POST",
+      "path": "/api/voiceforge/assets/categories",
+      "summary": "Create Asset Category",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/assets/categories/{category_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/assets/categories/{category_id}",
+      "summary": "Delete Asset Category",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/assets/categories/{category_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/assets/categories/{category_id}",
+      "summary": "Update Asset Category",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets/online/chinaz/categories",
+      "method": "GET",
+      "path": "/api/voiceforge/assets/online/chinaz/categories",
+      "summary": "Online Assets Chinaz Categories",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/assets/online/import",
+      "method": "POST",
+      "path": "/api/voiceforge/assets/online/import",
+      "summary": "Online Assets Import",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets/online/proxy",
+      "method": "GET",
+      "path": "/api/voiceforge/assets/online/proxy",
+      "summary": "Online Assets Proxy",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/assets/online/search",
+      "method": "POST",
+      "path": "/api/voiceforge/assets/online/search",
+      "summary": "Online Assets Search",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets/tags",
+      "method": "GET",
+      "path": "/api/voiceforge/assets/tags",
+      "summary": "List Asset Tags",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/assets/tags",
+      "method": "POST",
+      "path": "/api/voiceforge/assets/tags",
+      "summary": "Create Asset Tag",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/assets/tags/{tag_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/assets/tags/{tag_id}",
+      "summary": "Delete Asset Tag",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets/type-counts",
+      "method": "GET",
+      "path": "/api/voiceforge/assets/type-counts",
+      "summary": "Asset Type Counts",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/assets/{asset_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/assets/{asset_id}",
+      "summary": "Delete Asset",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/assets/{asset_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/assets/{asset_id}",
+      "summary": "Update Asset",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/assets/{asset_id}/stream",
+      "method": "GET",
+      "path": "/api/voiceforge/assets/{asset_id}/stream",
+      "summary": "Stream Asset",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/chapters/{chapter_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/chapters/{chapter_id}",
+      "summary": "Delete Chapter",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/chapters/{chapter_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/chapters/{chapter_id}",
+      "summary": "Update Chapter",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/characters/{character_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/characters/{character_id}",
+      "summary": "Delete Character",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/characters/{character_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/characters/{character_id}",
+      "summary": "Update Character",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/dashboard",
+      "method": "GET",
+      "path": "/api/voiceforge/dashboard",
+      "summary": "Dashboard",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/voiceforge/emotion-tags",
+      "method": "GET",
+      "path": "/api/voiceforge/emotion-tags",
+      "summary": "List Emotion Tags",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/emotion-tags",
+      "method": "POST",
+      "path": "/api/voiceforge/emotion-tags",
+      "summary": "Create Emotion Tag",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/emotion-tags/{tag_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/emotion-tags/{tag_id}",
+      "summary": "Delete Emotion Tag",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/emotion-tags/{tag_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/emotion-tags/{tag_id}",
+      "summary": "Update Emotion Tag",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/exports/{export_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/exports/{export_id}",
+      "summary": "Delete Export",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/exports/{export_id}/download",
+      "method": "GET",
+      "path": "/api/voiceforge/exports/{export_id}/download",
+      "summary": "Download Export",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/voiceforge/health",
+      "method": "GET",
+      "path": "/api/voiceforge/health",
+      "summary": "Health",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects",
+      "method": "GET",
+      "path": "/api/voiceforge/projects",
+      "summary": "List Projects",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects",
+      "method": "POST",
+      "path": "/api/voiceforge/projects",
+      "summary": "Create Project",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/projects/{project_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/projects/{project_id}",
+      "summary": "Delete Project",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}",
+      "summary": "Get Project",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/voiceforge/projects/{project_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/projects/{project_id}",
+      "summary": "Update Project",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/analysis-characters",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/analysis-characters",
+      "summary": "Apply Analysis Characters",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/analyze",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/analyze",
+      "summary": "Project Analysis",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/chapters",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/chapters",
+      "summary": "List Chapters",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/chapters",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/chapters",
+      "summary": "Create Chapter",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/chapters/batch",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/chapters/batch",
+      "summary": "Batch Create Chapters",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/characters",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/characters",
+      "summary": "List Characters",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/characters",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/characters",
+      "summary": "Create Character",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/projects/{project_id}/characters/clear",
+      "method": "DELETE",
+      "path": "/api/voiceforge/projects/{project_id}/characters/clear",
+      "summary": "Clear Characters",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/exports",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/exports",
+      "summary": "List Exports",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/exports",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/exports",
+      "summary": "Create Export",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/exports/audio-zip",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/exports/audio-zip",
+      "summary": "Export Audio Zip",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/exports/chapter",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/exports/chapter",
+      "summary": "Export Chapter",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/exports/merged-audio",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/exports/merged-audio",
+      "summary": "Export Merged Audio",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/exports/srt",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/exports/srt",
+      "summary": "Export Srt",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/import-content",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/import-content",
+      "summary": "Import Project Content",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/import-text",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/import-text",
+      "summary": "Import Text",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/projects/{project_id}/sentences",
+      "method": "DELETE",
+      "path": "/api/voiceforge/projects/{project_id}/sentences",
+      "summary": "Delete Sentences",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/sentences",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/sentences",
+      "summary": "List Sentences",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/sentences",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/sentences",
+      "summary": "Create Sentence",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/sentences/bulk-update",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/sentences/bulk-update",
+      "summary": "Bulk Update Sentences",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/projects/{project_id}/sentences/reorder",
+      "method": "PUT",
+      "path": "/api/voiceforge/projects/{project_id}/sentences/reorder",
+      "summary": "Reorder Sentences",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/synthesize",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/synthesize",
+      "summary": "Synthesize Project",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/projects/{project_id}/tasks",
+      "method": "GET",
+      "path": "/api/voiceforge/projects/{project_id}/tasks",
+      "summary": "List Tasks",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/ai-chapters",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/ai-chapters",
+      "summary": "Ai Chapter Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/ai-dialogue",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/ai-dialogue",
+      "summary": "Ai Dialogue Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/ai-emotion-design",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/ai-emotion-design",
+      "summary": "Ai Emotion Design Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/ai-split",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/ai-split",
+      "summary": "Ai Sentence Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/apply",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/apply",
+      "summary": "Apply Text Plan",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/apply-emotion-design",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/apply-emotion-design",
+      "summary": "Apply Emotion Design",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/clean-apply",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/clean-apply",
+      "summary": "Clean Apply",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/clean-preview",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/clean-preview",
+      "summary": "Clean Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/split-apply",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/split-apply",
+      "summary": "Split Apply",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/projects/{project_id}/text/split-preview",
+      "method": "POST",
+      "path": "/api/voiceforge/projects/{project_id}/text/split-preview",
+      "summary": "Split Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/sentences/{sentence_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/sentences/{sentence_id}",
+      "summary": "Update Sentence",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/sentences/{sentence_id}/audio",
+      "method": "GET",
+      "path": "/api/voiceforge/sentences/{sentence_id}/audio",
+      "summary": "Sentence Audio",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/sentences/{sentence_id}/synthesize",
+      "method": "POST",
+      "path": "/api/voiceforge/sentences/{sentence_id}/synthesize",
+      "summary": "Synthesize",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/tasks/{task_id}/cancel",
+      "method": "POST",
+      "path": "/api/voiceforge/tasks/{task_id}/cancel",
+      "summary": "Cancel Task",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/tasks/{task_id}/retry",
+      "method": "POST",
+      "path": "/api/voiceforge/tasks/{task_id}/retry",
+      "summary": "Retry Task",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/tts-capabilities",
+      "method": "GET",
+      "path": "/api/voiceforge/tts-capabilities",
+      "summary": "Tts Capabilities",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/voiceforge/voices",
+      "method": "GET",
+      "path": "/api/voiceforge/voices",
+      "summary": "List Voices",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices",
+      "method": "POST",
+      "path": "/api/voiceforge/voices",
+      "summary": "Create Voice",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/ai-fill-params",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/ai-fill-params",
+      "summary": "Ai Fill Voice Params",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/batch-group",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/batch-group",
+      "summary": "Batch Group Voices",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/preview",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/preview",
+      "summary": "Preview Voice",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/preview-batch",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/preview-batch",
+      "summary": "Preview Voice Batch",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/preview-cleanup",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/preview-cleanup",
+      "summary": "Cleanup Voice Previews",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/voices/preview-file",
+      "method": "GET",
+      "path": "/api/voiceforge/voices/preview-file",
+      "summary": "Stream Voice Preview",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/reference-audio",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/reference-audio",
+      "summary": "Upload Voice Reference",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/voiceforge/voices/{voice_id}",
+      "method": "DELETE",
+      "path": "/api/voiceforge/voices/{voice_id}",
+      "summary": "Delete Voice",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/voiceforge/voices/{voice_id}",
+      "method": "PUT",
+      "path": "/api/voiceforge/voices/{voice_id}",
+      "summary": "Update Voice",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/{voice_id}/duplicate",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/{voice_id}/duplicate",
+      "summary": "Duplicate Voice",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/{voice_id}/emotions/generate",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/{voice_id}/emotions/generate",
+      "summary": "Generate Voice Emotions",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/{voice_id}/emotions/llm-fill",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/{voice_id}/emotions/llm-fill",
+      "summary": "Fill Voice Emotions",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/voiceforge/voices/{voice_id}/emotions/save",
+      "method": "POST",
+      "path": "/api/voiceforge/voices/{voice_id}/emotions/save",
+      "summary": "Save Voice Emotions",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/voiceforge/voices/{voice_id}/emotions/tasks",
+      "method": "GET",
+      "path": "/api/voiceforge/voices/{voice_id}/emotions/tasks",
+      "summary": "List Voice Emotion Tasks",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/voiceforge/voices/{voice_id}/file",
+      "method": "GET",
+      "path": "/api/voiceforge/voices/{voice_id}/file",
+      "summary": "Stream Voice File",
+      "tags": [
+        "voiceforge"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:GET /api/workflows",
+      "method": "GET",
+      "path": "/api/workflows",
+      "summary": "List Workflows",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/workflows",
+      "method": "POST",
+      "path": "/api/workflows",
+      "summary": "Save Workflow",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/workflows/groups",
+      "method": "GET",
+      "path": "/api/workflows/groups",
+      "summary": "List Groups",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/workflows/groups",
+      "method": "POST",
+      "path": "/api/workflows/groups",
+      "summary": "Create Group",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:PUT /api/workflows/groups/membership",
+      "method": "PUT",
+      "path": "/api/workflows/groups/membership",
+      "summary": "Update Membership",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/workflows/groups/{group_id}",
+      "method": "DELETE",
+      "path": "/api/workflows/groups/{group_id}",
+      "summary": "Delete Group",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:DELETE /api/workflows/{wf_id}",
+      "method": "DELETE",
+      "path": "/api/workflows/{wf_id}",
+      "summary": "Delete Workflow",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/workflows/{wf_id}",
+      "method": "GET",
+      "path": "/api/workflows/{wf_id}",
+      "summary": "Get Workflow",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:PUT /api/workflows/{wf_id}",
+      "method": "PUT",
+      "path": "/api/workflows/{wf_id}",
+      "summary": "Update Workflow",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/workflows/{wf_id}/debug-task",
+      "method": "GET",
+      "path": "/api/workflows/{wf_id}/debug-task",
+      "summary": "Get Debug Task",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": true
+    },
+    {
+      "id": "route:POST /api/workflows/{wf_id}/debug-task",
+      "method": "POST",
+      "path": "/api/workflows/{wf_id}/debug-task",
+      "summary": "Create Debug Task",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/workflows/{wf_id}/execute",
+      "method": "POST",
+      "path": "/api/workflows/{wf_id}/execute",
+      "summary": "Execute Workflow",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/workflows/{wf_id}/execute-node",
+      "method": "POST",
+      "path": "/api/workflows/{wf_id}/execute-node",
+      "summary": "Execute Single Node Api",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/workflows/{wf_id}/resume-watermark",
+      "method": "POST",
+      "path": "/api/workflows/{wf_id}/resume-watermark",
+      "summary": "Resume Watermark Api",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/workflows/{wf_id}/save-as-global",
+      "method": "POST",
+      "path": "/api/workflows/{wf_id}/save-as-global",
+      "summary": "Save As Global",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:POST /api/workflows/{wf_id}/spawn-task",
+      "method": "POST",
+      "path": "/api/workflows/{wf_id}/spawn-task",
+      "summary": "Spawn Task",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": false
+    },
+    {
+      "id": "route:GET /api/workflows/{wf_id}/status",
+      "method": "GET",
+      "path": "/api/workflows/{wf_id}/status",
+      "summary": "Workflow Status",
+      "tags": [
+        "workflows"
+      ],
+      "readonly": true
+    }
+  ]
+}

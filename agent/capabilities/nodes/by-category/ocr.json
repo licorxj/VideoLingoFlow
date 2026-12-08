@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0",
+  "category": "ocr",
+  "count": 3,
+  "nodes": [
+    {
+      "id": "pdf_ocr",
+      "name": "PDF识别",
+      "category": "ocr",
+      "description": "直连 Indra OCR 解析 PDF：多页版面/表格/公式/Markdown，支持文本层直读、加密 PDF 与页码范围；输入支持路径/URL/base64",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "pdf",
+          "label": "PDF文档",
+          "type": "any",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "label": "识别结果",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "output_type",
+          "label": "输出类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "识别模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "dpi",
+          "label": "渲染分辨率",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "page_range",
+          "label": "页码范围",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_pages",
+          "label": "最大页数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "text_score",
+          "label": "置信度过滤",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_ocr",
+          "label": "识别文档内嵌图片文字",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "furniture",
+          "label": "保留页眉页脚",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "math",
+          "label": "公式识别（LaTeX）",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "pdf_password",
+          "label": "PDF 密码",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model_dir",
+          "label": "模型目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "threads",
+          "label": "推理线程",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_cuda",
+          "label": "使用 GPU（CUDA）",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "ocr_table",
+      "name": "表格识别",
+      "category": "ocr",
+      "description": "直连 Indra OCR 从 PDF/图片中提取表格：版面模型定位 Table/Form 块并还原行列表格，支持跨列合并与多行单元格，输出 Markdown/JSON/CSV/HTML，可按页码与序号筛选",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "document",
+          "label": "PDF/图片",
+          "type": "any",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "label": "表格结果",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "output_type",
+          "label": "输出类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "table_index",
+          "label": "表格序号",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "识别模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "dpi",
+          "label": "渲染分辨率",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "page_range",
+          "label": "页码范围",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "max_pages",
+          "label": "最多处理页数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "min_rows",
+          "label": "最少行数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "min_cols",
+          "label": "最少列数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "include_form",
+          "label": "包含表单（Form 块）",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "include_toc",
+          "label": "包含目录（Table-Of-Contents 块）",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_ocr",
+          "label": "识别文档内嵌图片文字",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "furniture",
+          "label": "保留页眉页脚",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "math",
+          "label": "公式识别（LaTeX）",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "pdf_password",
+          "label": "PDF 密码",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model_dir",
+          "label": "模型目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "threads",
+          "label": "推理线程",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_cuda",
+          "label": "使用 GPU（CUDA）",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "ocr_image",
+      "name": "OCR图片识别",
+      "category": "ocr",
+      "description": "通过 OCR 封装工厂识别图片中的文字与坐标（不直连）：面板可选接口与模型，输出 JSON/Markdown/纯 TXT 识别结果，并把文字与坐标以红色字体渲染标注到原图上",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "label": "识别结果",
+          "type": "any"
+        },
+        {
+          "id": "image",
+          "label": "标注图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "OCR接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/ocr-interfaces/enabled"
+        },
+        {
+          "key": "ocr_version",
+          "label": "模型版本",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model_type",
+          "label": "模型尺寸",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_model_name",
+          "label": "自定义模型名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_type",
+          "label": "输出类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "text_score",
+          "label": "置信度过滤",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "math",
+          "label": "包含数学公式",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

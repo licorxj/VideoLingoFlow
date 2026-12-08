@@ -1,0 +1,316 @@
+{
+  "schema_version": "1.0",
+  "category": "asset",
+  "count": 9,
+  "nodes": [
+    {
+      "id": "audio_asset_library",
+      "name": "音频素材库",
+      "category": "asset",
+      "description": "从 URL、本地路径或晴沐配音谷素材库（ID）获取音频素材，下载/复制到当前工作文件夹；输出素材路径与素材全信息 JSON。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "来源",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "素材路径",
+          "type": "audio"
+        },
+        {
+          "id": "info",
+          "label": "素材全信息JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "image_asset_library",
+      "name": "图片素材库",
+      "category": "asset",
+      "description": "从公共图片素材库选择素材（记录素材ID），执行时回查详情并复制到当前工作文件夹；输出素材路径与素材全信息 JSON。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "来源",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "素材路径",
+          "type": "image"
+        },
+        {
+          "id": "info",
+          "label": "素材全信息JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "video_asset_library",
+      "name": "视频素材库",
+      "category": "asset",
+      "description": "从公共视频素材库选择素材（记录素材ID），执行时回查详情并复制到当前工作文件夹；输出素材路径与素材全信息 JSON。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "来源",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "素材路径",
+          "type": "video"
+        },
+        {
+          "id": "info",
+          "label": "素材全信息JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "character_asset_library",
+      "name": "角色素材库",
+      "category": "asset",
+      "description": "从公共角色库选择角色（记录角色ID），执行时回查角色详情并把多视角图文件夹复制到工作目录；输出素材路径（图片文件夹）与角色全信息 JSON。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "来源",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "path",
+          "label": "素材路径(图片文件夹)",
+          "type": "filepath"
+        },
+        {
+          "id": "info",
+          "label": "素材全信息JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "voice_asset_library",
+      "name": "音色素材库",
+      "category": "asset",
+      "description": "从晴沐配音谷音色库选择音色（记录音色ID），执行时回查音色详情并把设计样音复制到工作目录；输出素材路径（试听音频）与音色全信息 JSON。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "来源",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "素材路径(试听音频)",
+          "type": "audio"
+        },
+        {
+          "id": "info",
+          "label": "素材全信息JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "material_storage",
+      "name": "素材入库",
+      "category": "asset",
+      "description": "将接入的视频/图片/音频素材归档到项目公共素材库并写入数据库。后端自动识别素材类型，按前端设置的素材属性（名称/分组标签/自定义标签/描述）入库，支持视频、图片、音频三种类型。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "media",
+          "label": "素材",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "material",
+          "label": "素材路径",
+          "type": "any"
+        },
+        {
+          "id": "library_ref",
+          "label": "素材库引用",
+          "type": "text"
+        },
+        {
+          "id": "asset_type",
+          "label": "素材类型",
+          "type": "text"
+        },
+        {
+          "id": "asset_id",
+          "label": "素材ID",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "asset_name",
+          "label": "素材名称",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "group_tags",
+          "label": "分组标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_tags",
+          "label": "自定义标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "description",
+          "label": "素材描述",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "file_transit_in",
+      "name": "文件中转站入库",
+      "category": "asset",
+      "description": "把接入的单个文件或文件列表登记进「文件中转站」（记录文件名称、类型、所属任务名称、文件路径、入库时间）。只登记元信息，文件仍停在原位置，不移动也不复制。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "file",
+          "label": "单文件",
+          "type": "filepath",
+          "required": false
+        },
+        {
+          "id": "files",
+          "label": "文件",
+          "type": "list",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "path",
+          "label": "素材路径",
+          "type": "filepath"
+        },
+        {
+          "id": "paths",
+          "label": "素材路径列表",
+          "type": "list"
+        },
+        {
+          "id": "count",
+          "label": "入库条数",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "file_transit_out",
+      "name": "文件中转站取自",
+      "category": "asset",
+      "description": "从「文件中转站」取一件素材并输出其文件路径。可点「选择文件」在弹窗中手动指定，也可按文件类型 + 排序规则自动取件（最新入库 / 最旧入库 / 排序序号 / 文件名称）。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "触发",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "path",
+          "label": "素材路径",
+          "type": "filepath"
+        },
+        {
+          "id": "info",
+          "label": "素材信息",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "voice_character",
+      "name": "新建音色角色",
+      "category": "asset",
+      "description": "LLM 根据角色描述/面板设计生成朗读提示词与TTS指令，合成角色默认音色片段与多情绪片段，并写入配音谷音色库；输出音色ID、主片段音频与全信息JSON。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "description",
+          "label": "角色描述文本",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "design_json",
+          "label": "角色设计JSON",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "voice_id",
+          "label": "音色ID",
+          "type": "text"
+        },
+        {
+          "id": "audio",
+          "label": "音色主片段音频",
+          "type": "audio"
+        },
+        {
+          "id": "info",
+          "label": "音色全信息JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": []
+    }
+  ]
+}

@@ -1,0 +1,2043 @@
+{
+  "schema_version": "1.0",
+  "category": "ai_gen",
+  "count": 22,
+  "nodes": [
+    {
+      "id": "image_mask",
+      "name": "图片蒙版",
+      "category": "ai_gen",
+      "description": "上游输入图片，在卡片上用画笔/矩形绘制蒙版，后端合成蒙版图并输出蒙版合成图与黑白蒙版",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "蒙版合成图",
+          "type": "image"
+        },
+        {
+          "id": "mask",
+          "label": "蒙版",
+          "type": "image"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "ai_video_gen",
+      "name": "AI生视频",
+      "category": "ai_gen",
+      "description": "根据提示词（文本或txt）、参考图1~4、参考视频1~2、参考音频1~2、音频，调用视频生成接口生成视频；提示词前缀会拼接到连线提示词前。生成类型决定参考素材的用法：首尾帧(flf2video)自动把 参考图1 作为首帧、参考图2 作为尾帧；单图(img2video)只取 参考图1；全模态(autovideo)按 参考图1→4、参考视频1→2、参考音频1→2 的顺序提交。「音频」口用于保留输入音频的原声（接听后声音自动设为 keep_original），参考音频请接 参考音频1/2。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "prompt",
+          "label": "提示词",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "image1",
+          "label": "参考图1",
+          "type": "image",
+          "required": false
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": false
+        },
+        {
+          "id": "image3",
+          "label": "参考图3",
+          "type": "image",
+          "required": false
+        },
+        {
+          "id": "image4",
+          "label": "参考图4",
+          "type": "image",
+          "required": false
+        },
+        {
+          "id": "video1",
+          "label": "参考视频1",
+          "type": "video",
+          "required": false
+        },
+        {
+          "id": "video2",
+          "label": "参考视频2",
+          "type": "video",
+          "required": false
+        },
+        {
+          "id": "audio1",
+          "label": "参考音频1",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio2",
+          "label": "参考音频2",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio",
+          "label": "音频(保留原声)",
+          "type": "audio",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "videos",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "video",
+          "label": "视频(首个)",
+          "type": "video"
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "tts",
+      "name": "语音合成 (TTS)",
+      "category": "ai_gen",
+      "description": "文本转语音，支持多种TTS模式",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "TTS任务单JSON",
+          "type": "json",
+          "required": true
+        },
+        {
+          "id": "pandas",
+          "label": "TTS任务表",
+          "type": "pandas",
+          "required": null
+        },
+        {
+          "id": "source_audio",
+          "label": "原始音频(切割参考)",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "TTS任务单JSON",
+          "type": "json"
+        },
+        {
+          "id": "pandas",
+          "label": "TTS任务表",
+          "type": "pandas"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "tts_mode",
+          "label": "TTS 模式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_engine",
+          "label": "配音引擎",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/by-mode/{tts_mode}"
+        },
+        {
+          "key": "tts_model",
+          "label": "TTS 模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/models-for-node"
+        },
+        {
+          "key": "clone_source",
+          "label": "克隆音频来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_path",
+          "label": "参考音频路径",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cc_colloquial_desc",
+          "label": "口语化描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_1",
+          "label": "角色1参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_2",
+          "label": "角色2参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_3",
+          "label": "角色3参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_4",
+          "label": "角色4参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_role_1",
+          "label": "朗读者1音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_role_2",
+          "label": "朗读者2音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_role_3",
+          "label": "朗读者3音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_role_4",
+          "label": "朗读者4音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_design_role_1_desc",
+          "label": "角色1音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_design_role_2_desc",
+          "label": "角色2音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_design_role_3_desc",
+          "label": "角色3音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_design_role_4_desc",
+          "label": "角色4音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "speed_regenerate",
+          "label": "调速重生成",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "speed_rounds",
+          "label": "调速轮次",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ai_subtitle_reduction",
+          "label": "AI缩减字幕兜底",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ai_rounds",
+          "label": "缩减轮次",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "speed_max",
+          "label": "调速阈值最快值",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "speed_min",
+          "label": "调速阈值最慢值",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "overwrite_generate",
+          "label": "覆盖已有音频",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "long_text_tts",
+      "name": "长文本TTS",
+      "category": "ai_gen",
+      "description": "纯文本配音节点：把一整段长文本（兼容直接文本与文本文件路径）按句自动分句后逐句 TTS，不做时间槽调速、不做参考音频切割等额外处理；每完成一句即把输入文本与该句音频片段路径增量写入任务目录下的 TTS 记录 JSON（cache/tts_record_<节点id>.json），进程中断也不丢记录，方便后续节点读取调用；输出合并后的完整音频路径与记录 JSON 路径。\n【多角色配音】勾选「多角色配音」后，按文本中的说话人标签识别不同角色并分角色配音。说话人标签格式为「SPEAKER_<标识>」后接全角冒号「：」或半角冒号「:」，例如：\n  SPEAKER_01：你好啊\n  SPEAKER_02：我挺好的，你呢？\n  SPEAKER_AAA：这段由另一个角色朗读\n说明：① 标签后的冒号与角色名一起从朗读文本中剥离，不会读出；② 数字后缀按「编号-1」映射角色（SPEAKER_01→角色1、SPEAKER_02→角色2……），非数字后缀按首次出现顺序编号；③ 标签字符串与前端角色槽位解耦，具体写 SPEAKER_01 还是 SPEAKER_AAA 都只决定角色顺序；④ 无前缀的普通文本归为角色0；⑤ 映射出的角色索引若超过前端已配置的角色数，自动降级到角色0（即复用首个角色）。需同时配置对应模式的角色（克隆多角色填角色1~4参考音频 / 预置角色填朗读者1~4音色 / 音色设计填角色1~4描述）才会真正分角色发声。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "长文本",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "音频路径",
+          "type": "audio"
+        },
+        {
+          "id": "record",
+          "label": "记录JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "max_chars",
+          "label": "单句最大字数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_mode",
+          "label": "TTS 模式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "multi_role",
+          "label": "多角色配音",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_engine",
+          "label": "配音引擎",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/by-mode/{tts_mode}"
+        },
+        {
+          "key": "tts_model",
+          "label": "TTS 模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/models-for-node"
+        },
+        {
+          "key": "clone_source",
+          "label": "克隆音频来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_path",
+          "label": "参考音频路径",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cc_colloquial_desc",
+          "label": "口语化描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_1",
+          "label": "角色1参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_2",
+          "label": "角色2参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_3",
+          "label": "角色3参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_4",
+          "label": "角色4参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_role_1",
+          "label": "朗读者1音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_role_2",
+          "label": "朗读者2音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_role_3",
+          "label": "朗读者3音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_role_4",
+          "label": "朗读者4音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_design_role_1_desc",
+          "label": "角色1音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_design_role_2_desc",
+          "label": "角色2音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_design_role_3_desc",
+          "label": "角色3音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_design_role_4_desc",
+          "label": "角色4音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "overwrite_generate",
+          "label": "覆盖已有音频",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "single_tts",
+      "name": "单句配音TTS",
+      "category": "ai_gen",
+      "description": "单句配音节点：把一句话（兼容直接文本与文本文件路径）直接交给 TTS 引擎合成，只调用一次、不切分、不合并，输出配音音频路径、时长与记录 JSON。适合「一句台词/一句旁白/一个标题播报」快速出音；长文分段配音请用「长文本TTS」节点。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "单句文本",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "音频路径",
+          "type": "audio"
+        },
+        {
+          "id": "duration",
+          "label": "时长(秒)",
+          "type": "text"
+        },
+        {
+          "id": "record",
+          "label": "记录JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "max_chars",
+          "label": "建议最大字数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_mode",
+          "label": "TTS 模式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "tts_engine",
+          "label": "配音引擎",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/by-mode/{tts_mode}"
+        },
+        {
+          "key": "tts_model",
+          "label": "TTS 模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/models-for-node"
+        },
+        {
+          "key": "clone_source",
+          "label": "克隆音频来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_path",
+          "label": "参考音频路径",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cc_colloquial_desc",
+          "label": "口语化描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ref_audio_role_1",
+          "label": "角色1参考音频",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_role_1",
+          "label": "朗读者1音色",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{tts_engine}/voices"
+        },
+        {
+          "key": "voice_design_role_1_desc",
+          "label": "角色1音色描述",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "overwrite_generate",
+          "label": "覆盖已有音频",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "cover",
+      "name": "AI封面设计",
+      "category": "ai_gen",
+      "description": "根据内容JSON生成封面文生图提示词，支持AI设计和自定义描述两种模式",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "json",
+          "label": "内容JSON",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "prompt",
+          "label": "封面提示词",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "custom_title_enabled",
+          "label": "自定义标题",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_title",
+          "label": "标题文本",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_subtitle_enabled",
+          "label": "自定义副标题",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_subtitle",
+          "label": "副标题文本",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "design_mode",
+          "label": "封面设计模式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "ai_prompt",
+          "label": "AI设计封面提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "文生图提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "llm_request",
+      "name": "通用LLM请求",
+      "category": "ai_gen",
+      "description": "通用 LLM 请求，支持文本/图片输入，可配置 prompt、模型、温度等",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "文本输入",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image",
+          "label": "图片输入",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "json",
+          "label": "JSON输入",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "label": "结果文件",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "文本结果",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型名称",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "temperature",
+          "label": "温度",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "system_prompt",
+          "label": "System Prompt",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "user_prompt",
+          "label": "User Prompt",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "response_json",
+          "label": "JSON 格式输出",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "log_request",
+          "label": "请求日志打印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "image_gen",
+      "name": "AI生图",
+      "category": "ai_gen",
+      "description": "AI图像生成，支持文生图和图生图模式，集成多种生图接口和模型",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "文本输入",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image",
+          "label": "图片输入",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "resolution",
+          "label": "分辨率",
+          "type": "text",
+          "required": false
+        },
+        {
+          "id": "aspect_ratio",
+          "label": "比例",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "图片列表",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "首张图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "mode",
+          "label": "生图模式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "interface",
+          "label": "接口选择",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/enabled"
+        },
+        {
+          "key": "model",
+          "label": "模型选择",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{interface}/models-for-node?mode={mode}"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{interface}/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{interface}/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_prefix",
+          "label": "输出文件名前缀",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedream_txt2img",
+      "name": "Seedream文生图",
+      "category": "ai_gen",
+      "description": "调用火山引擎方舟 Seedream 文生图（txt2img）：根据提示词生成单张图片。支持流式输出与提示词优化，产物保存到 cache/images。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "输出图片列表",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "第一张图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/models-for-node?mode=txt2img"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "watermark",
+          "label": "添加水印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stream_output",
+          "label": "流式输出",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "optimize_prompt",
+          "label": "提示词优化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedream_img2img",
+      "name": "Seedream图生图",
+      "category": "ai_gen",
+      "description": "调用 Seedream 图生图（img2img）：以参考图为基础按提示词重绘生成图片。提供 image1~image4 共 4 个独立参考图输入口，后端按口序收集（空口跳过、保持顺序）并按实际张数自动决定提交形态：只接 1 张时以单图模式提交，接 2 张及以上时按 参考图1→4 的顺序组装为列表提交（与多图融合等价）。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image1",
+          "label": "参考图1",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "参考图3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "参考图4",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "输出图片列表",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "第一张图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/models-for-node?mode=img2img"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "watermark",
+          "label": "添加水印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stream_output",
+          "label": "流式输出",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "optimize_prompt",
+          "label": "提示词优化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedream_fusion",
+      "name": "Seedream多图融合",
+      "category": "ai_gen",
+      "description": "调用 Seedream 多图融合（fusion）：融合多张参考图生成单张图片。提供 image1~image5 共 5 个独立参考图输入口，后端按口序收集（空口跳过、保持顺序）：只接 1 张时自动以单图模式提交，接 2 张及以上时按 参考图1→5 的顺序组装为列表提交。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image1",
+          "label": "参考图1",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "参考图3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "参考图4",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image5",
+          "label": "参考图5",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "输出图片列表",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "第一张图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/models-for-node?mode=fusion"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "watermark",
+          "label": "添加水印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stream_output",
+          "label": "流式输出",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "optimize_prompt",
+          "label": "提示词优化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedream_grid",
+      "name": "Seedream组图生成",
+      "category": "ai_gen",
+      "description": "调用 Seedream 文生组图（grid / sequential_image_generation）：根据提示词一次生成多张图片。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "输出图片列表",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "第一张图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/models-for-node?mode=grid"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "watermark",
+          "label": "添加水印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stream_output",
+          "label": "流式输出",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "optimize_prompt",
+          "label": "提示词优化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedream_websearch",
+      "name": "Seedream联网搜索生图",
+      "category": "ai_gen",
+      "description": "调用 Seedream 联网搜索生图（websearch / tools=[web_search]）：结合网络搜索结果按提示词生成图片，适合需要真实世界参考的场景。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "输出图片列表",
+          "type": "json"
+        },
+        {
+          "id": "text",
+          "label": "第一张图片",
+          "type": "image"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/models-for-node?mode=websearch"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "watermark",
+          "label": "添加水印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stream_output",
+          "label": "流式输出",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "optimize_prompt",
+          "label": "提示词优化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedream_layer",
+      "name": "Seedream图层拆分",
+      "category": "ai_gen",
+      "description": "调用 Seedream 图层拆分（img2img + layer_decomposition，需 5.0 Pro）：将一张参考图拆为底图与多个图层（含 z_index/名称/bounding_box 坐标），便于二次编辑。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image",
+          "label": "参考图",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "base",
+          "label": "底图",
+          "type": "image"
+        },
+        {
+          "id": "layers",
+          "label": "图层列表",
+          "type": "list"
+        },
+        {
+          "id": "coords",
+          "label": "坐标数据",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/models-for-node?mode=img2img"
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/sdk/backend.imagegen.sdk.seedream_wrapper/schema?model={model}"
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "watermark",
+          "label": "添加水印",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stream_output",
+          "label": "流式输出",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "optimize_prompt",
+          "label": "提示词优化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "自定义提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "seedance_txt2video",
+      "name": "即梦-文生视频",
+      "category": "ai_gen",
+      "description": "调用火山方舟 Seedance 文生视频（txt2video）：根据提示词生成视频。支持异步任务轮询、优先历史记录与查询进度。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "list"
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        },
+        {
+          "id": "task_id",
+          "label": "任务ID",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "seedance_img2video",
+      "name": "即梦-图生视频",
+      "category": "ai_gen",
+      "description": "调用 Seedance 图生视频-首帧（img2video）：以参考图按提示词生成视频。提供 image1~image4 共 4 个独立参考图输入口，后端按口序收集（空口跳过、保持顺序）：参考图1 作为首帧（first_frame），参考图2~4 自动作为参考图（reference_image）一并提交；只接 1 张时即为标准单首帧图生视频。注意：本节点不产生/不支持尾帧，需要精确指定尾帧请使用「即梦-图生视频(首尾帧)」节点。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image1",
+          "label": "参考图1",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "参考图3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "参考图4",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "list"
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        },
+        {
+          "id": "task_id",
+          "label": "任务ID",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "seedance_flf2video",
+      "name": "即梦-图生视频(首尾帧)",
+      "category": "ai_gen",
+      "description": "调用 Seedance 图生视频-首尾帧（flf2video）：以 2 张参考图（首帧/尾帧）生成视频。首尾帧由本节点专用——参考图1 → first_frame、参考图2 → last_frame，角色固定不可互换；多余的图会被忽略。需要额外参考图时请改用「即梦-全模态参考生视频」节点。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image1",
+          "label": "参考图1",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "list"
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        },
+        {
+          "id": "task_id",
+          "label": "任务ID",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "seedance_autovideo",
+      "name": "即梦-全模态参考生视频",
+      "category": "ai_gen",
+      "description": "调用 Seedance 全模态参考生视频（autovideo）：以参考图/视频/音频任意组合生成视频。参考图拆为 参考图1~5、参考视频拆为 参考视频1~2、参考音频拆为 参考音频1~2 共 9 个独立输入口，后端按口序收集（空口跳过、保持顺序）后提交：只接 1 张参考图时以单图模式提交，多张按 参考图1→5 顺序组装为列表。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "image1",
+          "label": "参考图1",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "参考图3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "参考图4",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image5",
+          "label": "参考图5",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "video1",
+          "label": "参考视频1",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "video2",
+          "label": "参考视频2",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "audio1",
+          "label": "参考音频1",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "audio2",
+          "label": "参考音频2",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "list"
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        },
+        {
+          "id": "task_id",
+          "label": "任务ID",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "kie_image_upscale",
+      "name": "图片高清放大-kie",
+      "category": "ai_gen",
+      "description": "调用 KIE AI 对图片做高清放大。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；调用量与扣费明细可点击「用量日志」查看。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "image",
+          "label": "待放大图片",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "放大后图片",
+          "type": "image"
+        },
+        {
+          "id": "images",
+          "label": "图片列表",
+          "type": "json"
+        },
+        {
+          "id": "params",
+          "label": "处理参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_usage_logs",
+          "label": "用量日志",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "放大模型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "upscale_factor",
+          "label": "放大倍数",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "poll_timeout",
+          "label": "轮询超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "kie_video_upscale",
+      "name": "视频高清放大-kie",
+      "category": "ai_gen",
+      "description": "调用 KIE AI 对视频做高清放大。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；调用量与扣费明细可点击「用量日志」查看。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "video",
+          "label": "待放大视频",
+          "type": "video",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "放大后视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "json"
+        },
+        {
+          "id": "params",
+          "label": "处理参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_usage_logs",
+          "label": "用量日志",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "放大模型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "upscale_factor",
+          "label": "放大倍数",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "poll_timeout",
+          "label": "轮询超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "kie_lip_sync",
+      "name": "视频对口型-kie",
+      "category": "ai_gen",
+      "description": "调用 KIE AI 让视频人物口型匹配目标音频（视频 + 音频 → 对口型视频）。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；调用量与扣费明细可点击「用量日志」查看。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "video",
+          "label": "待对口型视频",
+          "type": "video",
+          "required": true
+        },
+        {
+          "id": "audio",
+          "label": "目标音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "对口型视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "json"
+        },
+        {
+          "id": "params",
+          "label": "处理参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_usage_logs",
+          "label": "用量日志",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "对口型模型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "生成模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "separate_vocal",
+          "label": "人声分离",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "open_scenedet",
+          "label": "场景检测",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "align_audio",
+          "label": "音画对齐",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "align_audio_reverse",
+          "label": "反向对齐",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "templ_start_seconds",
+          "label": "模板起始秒",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "poll_timeout",
+          "label": "轮询超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "kie_image_audio_to_video",
+      "name": "图声生视频-kie",
+      "category": "ai_gen",
+      "description": "用图片 + 声音驱动生成视频（数字人 / 对口型 / 角色演绎）。image1 为必填主图，kling-3.0/video 额外支持 image2~image5 共 5 张参考图；audio 输入口接驱动音频；提示词可来自连线文本或节点内填写。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；用量见「用量日志」。",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "image1",
+          "label": "主图片",
+          "type": "image",
+          "required": true
+        },
+        {
+          "id": "image2",
+          "label": "参考图2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "参考图3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "参考图4",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image5",
+          "label": "参考图5",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "audio",
+          "label": "驱动音频",
+          "type": "audio",
+          "required": true
+        },
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "生成视频",
+          "type": "video"
+        },
+        {
+          "id": "videos",
+          "label": "视频列表",
+          "type": "json"
+        },
+        {
+          "id": "params",
+          "label": "生成参数JSON",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "btn_get_key",
+          "label": "获取key",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "btn_usage_logs",
+          "label": "用量日志",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "生成模型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt_enabled",
+          "label": "使用节点内提示词",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_prompt",
+          "label": "自定义提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "画质模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "duration",
+          "label": "时长(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "画面比例",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "sound",
+          "label": "生成音效",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution",
+          "label": "分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "seed",
+          "label": "随机种子",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "poll_timeout",
+          "label": "轮询超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

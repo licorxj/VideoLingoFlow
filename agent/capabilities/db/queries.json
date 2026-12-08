@@ -1,0 +1,145 @@
+{
+  "schema_version": "1.0",
+  "stage": 2,
+  "readonly": true,
+  "default_limit": 20,
+  "max_limit": 50,
+  "note": "仅允许本文件登记的命名查询；表名/列名来自白名单与 PRAGMA，用户只能提供过滤值、limit 与 offset。",
+  "queries": [
+    {
+      "id": "list_creations",
+      "table": "cp_creations",
+      "description": "列出创作项目",
+      "filters": [
+        "id",
+        "name",
+        "status"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_chapters",
+      "table": "cp_creation_chapters",
+      "description": "列出章节",
+      "filters": [
+        "id",
+        "creation_id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_shots",
+      "table": "cp_creation_shots",
+      "description": "列出分镜",
+      "filters": [
+        "id",
+        "chapter_id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_creation_assets",
+      "table": "cp_creation_assets",
+      "description": "列出创作产物",
+      "filters": [
+        "id",
+        "shot_id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_generation_tasks",
+      "table": "cp_generation_tasks",
+      "description": "列出生成台账",
+      "filters": [
+        "id",
+        "creation_id",
+        "status"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_style_presets",
+      "table": "cp_style_presets",
+      "description": "列出画风预设",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_workflow_versions",
+      "table": "cp_workflow_versions",
+      "description": "列出工作流版本",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_projects",
+      "table": "cp_projects",
+      "description": "列出协作项目",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_characters",
+      "table": "cp_characters",
+      "description": "列出角色资产",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_images",
+      "table": "cp_images",
+      "description": "列出图片资产",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_videos",
+      "table": "cp_videos",
+      "description": "列出视频资产",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    },
+    {
+      "id": "list_file_transit",
+      "table": "cp_file_transit",
+      "description": "列出文件流转记录",
+      "filters": [
+        "id"
+      ],
+      "order_by": "created_at"
+    }
+  ],
+  "allowed_tables": [
+    "cp_assets",
+    "cp_chapter_stitch",
+    "cp_characters",
+    "cp_creation_assets",
+    "cp_creation_chapters",
+    "cp_creation_characters",
+    "cp_creation_props",
+    "cp_creation_scenes",
+    "cp_creation_shots",
+    "cp_creations",
+    "cp_file_transit",
+    "cp_generation_tasks",
+    "cp_images",
+    "cp_projects",
+    "cp_style_presets",
+    "cp_videodub_workspaces",
+    "cp_videos",
+    "cp_workflow_versions"
+  ]
+}

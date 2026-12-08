@@ -1,0 +1,755 @@
+{
+  "schema_version": "1.0",
+  "category": "audio",
+  "count": 11,
+  "nodes": [
+    {
+      "id": "extract_audio",
+      "name": "音频分离",
+      "category": "audio",
+      "description": "从视频中分离提取音频",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "format",
+          "label": "保存格式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "vocal_separation",
+      "name": "人声分离",
+      "category": "audio",
+      "description": "将音频中的人声和背景音乐分离",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "人声",
+          "type": "audio"
+        },
+        {
+          "id": "background",
+          "label": "背景音乐",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "method",
+          "label": "分离接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/separation-interfaces/enabled"
+        },
+        {
+          "key": "model",
+          "label": "分离模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/separation-interfaces/config-fields?scope=twostem"
+        },
+        {
+          "key": "format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "track_separation",
+      "name": "音轨分离",
+      "category": "audio",
+      "description": "将音频分离为6轨：人声/贝斯/鼓/吉他/钢琴/其他",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "vocals",
+          "label": "人声",
+          "type": "audio"
+        },
+        {
+          "id": "bass",
+          "label": "贝斯",
+          "type": "audio"
+        },
+        {
+          "id": "drums",
+          "label": "鼓",
+          "type": "audio"
+        },
+        {
+          "id": "guitar",
+          "label": "吉他",
+          "type": "audio"
+        },
+        {
+          "id": "piano",
+          "label": "钢琴",
+          "type": "audio"
+        },
+        {
+          "id": "other",
+          "label": "其他",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "method",
+          "label": "分离接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/separation-interfaces/enabled"
+        },
+        {
+          "key": "model",
+          "label": "分离模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/separation-interfaces/config-fields"
+        },
+        {
+          "key": "format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "audio_enhance",
+      "name": "音频增强",
+      "category": "audio",
+      "description": "通过音频增强接口/模型处理音频（去混响、降噪、音质增强），输出增强后的音频",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "增强音频",
+          "type": "audio"
+        },
+        {
+          "id": "background",
+          "label": "残差/副产物",
+          "type": "audio"
+        },
+        {
+          "id": "extra",
+          "label": "第三路输出",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "method",
+          "label": "增强接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/separation-interfaces/enabled?scope=enhancement"
+        },
+        {
+          "key": "model",
+          "label": "增强模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/separation-interfaces/config-fields?scope=enhancement"
+        },
+        {
+          "key": "format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "audio_transcode",
+      "name": "音频质量转码",
+      "category": "audio",
+      "description": "转换音频格式、采样率、位深、声道和码率",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "转码音频",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "sample_rate",
+          "label": "采样率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bit_depth",
+          "label": "位深",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "channels",
+          "label": "声道",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bitrate",
+          "label": "码率 (kbps)",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "merge_audio",
+      "name": "配音片段合并对齐",
+      "category": "audio",
+      "description": "基于原视频重新配音后，将配音片段按时间戳对齐到原视频的配音音视频对齐",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio_manifest",
+          "label": "配音任务清单",
+          "type": "json",
+          "required": true
+        },
+        {
+          "id": "video",
+          "label": "输入视频",
+          "type": "video",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "合并音频",
+          "type": "audio"
+        },
+        {
+          "id": "dub_srt",
+          "label": "配音字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "dub_bilingual_srt",
+          "label": "双语字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "video_adjusted",
+          "label": "调速视频",
+          "type": "video"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "speed_min",
+          "label": "音频最小变速倍数",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "speed_max",
+          "label": "音频最大变速倍数",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "gap_threshold",
+          "label": "说话间隙占用最大比例",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "video_speed_adjust",
+          "label": "启用视频变速",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fast_limit",
+          "label": "视频变速最大倍率",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_format",
+          "label": "输出音频格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_bitrate",
+          "label": "音频码率(kbps)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "subtitle_filter_punctuation",
+          "label": "是否过滤标点",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "subtitle_punctuation_mode",
+          "label": "标点替换模式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "merge_dub",
+      "name": "配音拼接",
+      "category": "audio",
+      "description": "适用于无时间戳要求的纯文本配音片段的合并，按顺序拼接各段配音音频并生成配音字幕",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频片段路径",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio_manifest",
+          "label": "配音任务单JSON",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "合并配音音频",
+          "type": "audio"
+        },
+        {
+          "id": "dub_srt",
+          "label": "配音字幕",
+          "type": "subtitle"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "audio_format",
+          "label": "输出音频格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_bitrate",
+          "label": "音频码率(kbps)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "silence_interval",
+          "label": "片段间静音间隔(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "track_mix",
+      "name": "音轨混响",
+      "category": "audio",
+      "description": "将最多四路音频（主音轨、背景音乐、音轨3、音轨4）按设置的响度、淡入淡出与循环混合后输出。总时长支持「最长」或「以主音轨为准」两种模式。主音轨固定不循环，其余音轨可循环以填充总时长。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "main_audio",
+          "label": "主音轨",
+          "type": "audio",
+          "required": true
+        },
+        {
+          "id": "bgm",
+          "label": "背景音乐",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "track3",
+          "label": "音轨3",
+          "type": "audio",
+          "required": null
+        },
+        {
+          "id": "track4",
+          "label": "音轨4",
+          "type": "audio",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "混音结果",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "duration_mode",
+          "label": "总时长模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "main_volume",
+          "label": "主音轨·响度",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "main_fade_in",
+          "label": "主音轨·淡入(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "main_fade_out",
+          "label": "主音轨·淡出(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bgm_volume",
+          "label": "背景音乐·响度",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bgm_fade_in",
+          "label": "背景音乐·淡入(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bgm_fade_out",
+          "label": "背景音乐·淡出(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "bgm_loop",
+          "label": "背景音乐·循环",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track3_volume",
+          "label": "音轨3·响度",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track3_fade_in",
+          "label": "音轨3·淡入(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track3_fade_out",
+          "label": "音轨3·淡出(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track3_loop",
+          "label": "音轨3·循环",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track4_volume",
+          "label": "音轨4·响度",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track4_fade_in",
+          "label": "音轨4·淡入(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track4_fade_out",
+          "label": "音轨4·淡出(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "track4_loop",
+          "label": "音轨4·循环",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audio_bitrate",
+          "label": "MP3码率(kbps)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "loudnorm_enabled",
+          "label": "响度标准化",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "target_lufs",
+          "label": "目标响度(LUFS)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "audio_denoise",
+      "name": "声音降噪",
+      "category": "audio",
+      "description": "对音频进行智能降噪处理，去除环境噪声、风噪、电流声等干扰",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "降噪音频",
+          "type": "audio"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "method",
+          "label": "降噪算法",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "sherpa_model",
+          "label": "sherpa 降噪模型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "noise_reduction_level",
+          "label": "降噪强度",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "highpass_freq",
+          "label": "高通滤波（去除低频噪声）",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "lowpass_freq",
+          "label": "低通滤波（去除高频噪声）",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_command",
+          "label": "自定义 ffmpeg 滤镜命令",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "audio_cut_by_subtitle",
+      "name": "按照字幕切割音频",
+      "category": "audio",
+      "description": "按 srt 字幕或句子 json 的时间轴切割音频，输出片段清单 json 与各音频片段",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        },
+        {
+          "id": "srt",
+          "label": "SRT字幕",
+          "type": "subtitle",
+          "required": null
+        },
+        {
+          "id": "json",
+          "label": "句子JSON",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "json",
+          "label": "切割信息",
+          "type": "json"
+        },
+        {
+          "id": "audio_segments",
+          "label": "音频片段清单",
+          "type": "audio_manifest"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "output_format",
+          "label": "输出格式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "expand",
+          "label": "切割点外扩(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "audio_split",
+      "name": "音频切割",
+      "category": "audio",
+      "description": "将音频按数量或时长切割为多段，或按指定时间段截取单段，支持静音点切割",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio",
+          "label": "切割片段",
+          "type": "audio"
+        },
+        {
+          "id": "text",
+          "label": "切割信息",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "split_mode",
+          "label": "切割方式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "segment_count",
+          "label": "片段数量",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "segment_duration",
+          "label": "每段时长(秒)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "time_range",
+          "label": "时间段(秒)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "use_silence",
+          "label": "寻找静音点切割",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_index",
+          "label": "输出片段序号",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

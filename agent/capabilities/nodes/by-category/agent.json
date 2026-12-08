@@ -1,0 +1,203 @@
+{
+  "schema_version": "1.0",
+  "category": "agent",
+  "count": 2,
+  "nodes": [
+    {
+      "id": "pi_agent",
+      "name": "小pi通用智能体",
+      "category": "agent",
+      "description": "将小 Pi 以工作流节点方式嵌入工作流：注入任务背景与输入输出契约，发起一次 Pi 会话并执行任务，产物保存到任务 cache 目录",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "input_1",
+          "label": "输入1",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "input_2",
+          "label": "输入2",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output_1",
+          "label": "输出1",
+          "type": "any"
+        },
+        {
+          "id": "output_2",
+          "label": "输出2",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "inputCount",
+          "label": "输入端口数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "outputCount",
+          "label": "输出端口数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "skills",
+          "label": "可调用 Skill",
+          "type": "multiselect",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mcps",
+          "label": "可调用 MCP",
+          "type": "multiselect",
+          "apiEndpoint": null
+        },
+        {
+          "key": "docs_path",
+          "label": "参考技能文档",
+          "type": "api-select",
+          "apiEndpoint": "/api/pi/settings/docs"
+        },
+        {
+          "key": "external_doc",
+          "label": "外部参考文档",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "persona",
+          "label": "人设设定",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "opencode_agent",
+      "name": "本地CLI智能体",
+      "category": "agent",
+      "description": "以本机已安装的 CLI 智能体（opencode / mimo / Claude Code / Codex / Cline）非交互执行一次会话，解析事件流并按输出契约收拢产物到任务 cache 目录；各 CLI 的命令与事件协议差异已自动适配",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "input_1",
+          "label": "输入1",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "input_2",
+          "label": "输入2",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output_1",
+          "label": "输出1",
+          "type": "any"
+        },
+        {
+          "id": "output_2",
+          "label": "输出2",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "inputCount",
+          "label": "输入端口数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "outputCount",
+          "label": "输出端口数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "opencode_exe",
+          "label": "CLI 路径",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "agent",
+          "label": "主 Agent",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型",
+          "type": "opencode-models",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fallback_models",
+          "label": "兜底模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "dir_name",
+          "label": "工作子目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "timeout",
+          "label": "会话超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "auto_approve",
+          "label": "自动放行工具权限",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "thinking",
+          "label": "输出思考过程",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "pure",
+          "label": "纯净模式(不加载插件)",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "skills",
+          "label": "可调用 Skill",
+          "type": "multiselect",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mcps",
+          "label": "可调用 MCP",
+          "type": "multiselect",
+          "apiEndpoint": null
+        },
+        {
+          "key": "instruction",
+          "label": "任务指令",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

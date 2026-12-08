@@ -1,0 +1,498 @@
+{
+  "schema_version": "1.0",
+  "count": 49,
+  "submit_endpoint": "backend.control_plane.workflow_runtime.submit_workflow",
+  "note": "仅登记模板元数据；执行入口统一走 /api/agent/invoke 的 vlf.workflow.run（需确认）。",
+  "templates": [
+    {
+      "id": "048ead64e0b2",
+      "file": "backend/config/workflows/048ead64e0b2.json",
+      "name": "QMHub测试",
+      "description": "视频去水印和邮箱发送测试",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "051074970765",
+      "file": "backend/config/workflows/051074970765.json",
+      "name": "6fed52fd9ebc",
+      "description": "",
+      "node_count": 29,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "0641c711f1f8",
+      "file": "backend/config/workflows/0641c711f1f8.json",
+      "name": "名画的故事",
+      "description": "倒序故事版",
+      "node_count": 42,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "0ec7355014d6",
+      "file": "backend/config/workflows/0ec7355014d6.json",
+      "name": "未命名工作流",
+      "description": "",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "13298a1a2a98",
+      "file": "backend/config/workflows/13298a1a2a98.json",
+      "name": "OCR测试",
+      "description": "",
+      "node_count": 5,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "13326202c105",
+      "file": "backend/config/workflows/13326202c105.json",
+      "name": "AI视频配音修正",
+      "description": "",
+      "node_count": 13,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "1715b8c78c7c",
+      "file": "backend/config/workflows/1715b8c78c7c.json",
+      "name": "音乐+封面+MV创作",
+      "description": "音乐+封面+MV创作",
+      "node_count": 8,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "1c325247deb8",
+      "file": "backend/config/workflows/1c325247deb8.json",
+      "name": "口播视频剪辑",
+      "description": "",
+      "node_count": 10,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "1fdc9c19587d",
+      "file": "backend/config/workflows/1fdc9c19587d.json",
+      "name": "配音二创-换台词",
+      "description": "原视频中的角色使用不同的台词说话，音色保持一致",
+      "node_count": 17,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "203a7669c3b6",
+      "file": "backend/config/workflows/203a7669c3b6.json",
+      "name": "智能体节点测试",
+      "description": "",
+      "node_count": 2,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "285b6e739253",
+      "file": "backend/config/workflows/285b6e739253.json",
+      "name": "4712b8fc28e44c84bcfae9539255101d",
+      "description": "",
+      "node_count": 2,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "2d8c0932a3f6",
+      "file": "backend/config/workflows/2d8c0932a3f6.json",
+      "name": "see dream生图测试",
+      "description": "see dream生图测试，用法示例，可以用到你的工作流中去",
+      "node_count": 10,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "335a15de09bc",
+      "file": "backend/config/workflows/335a15de09bc.json",
+      "name": "6fed52fd9ebc",
+      "description": "",
+      "node_count": 29,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "35821b657fc6",
+      "file": "backend/config/workflows/35821b657fc6.json",
+      "name": "免费生图生视频接口测试",
+      "description": "agnes免费接口测试",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "37fe4ef06de1",
+      "file": "backend/config/workflows/37fe4ef06de1.json",
+      "name": "科普类翻译-02-配音-封面-发布",
+      "description": "长句子配音在切割示例，适用于口型同步要求不高场景，能提升配音自然度-教程类视频翻译示例，翻译得到双语视频、译文配音视频、封面设计、发布到平台或者发布到草稿。节点按需删减、参数可以根据视频类型调优",
+      "node_count": 32,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "3b69e0133ec2",
+      "file": "backend/config/workflows/3b69e0133ec2.json",
+      "name": "基于字幕的视频翻译配音",
+      "description": "已经有准确字幕，直接翻译和配音",
+      "node_count": 13,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "3c58c0004474",
+      "file": "backend/config/workflows/3c58c0004474.json",
+      "name": "素材搜索",
+      "description": "搜索在线免费的素材-可以加入库节点入库素材库",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "4e180de17b84",
+      "file": "backend/config/workflows/4e180de17b84.json",
+      "name": "科普类翻译-配音-封面-发布",
+      "description": "长句子配音在切割示例，适用于口型同步要求不高场景，能提升配音自然度-教程类视频翻译示例，翻译得到双语视频、译文配音视频、封面设计、发布到平台或者发布到草稿。节点按需删减、参数可以根据视频类型调优",
+      "node_count": 35,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "50816f1dfbb4",
+      "file": "backend/config/workflows/50816f1dfbb4.json",
+      "name": "配背景音",
+      "description": "",
+      "node_count": 4,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "51a138986318",
+      "file": "backend/config/workflows/51a138986318.json",
+      "name": "视频去水印去字幕",
+      "description": "视频去水印去硬字幕专用，用云端模型，如果要本地请下载LCWR",
+      "node_count": 6,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "55c6efda5e76",
+      "file": "backend/config/workflows/55c6efda5e76.json",
+      "name": "教程类-翻译-长配音版本",
+      "description": "教程类的视频翻译，使用长句子配音再拆分以求提高配音质量。可以根据需要更改封面提示词、标题引用等",
+      "node_count": 33,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "5abc4851a8f0",
+      "file": "backend/config/workflows/5abc4851a8f0.json",
+      "name": "生图测试",
+      "description": "",
+      "node_count": 6,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "5d0387309264",
+      "file": "backend/config/workflows/5d0387309264.json",
+      "name": "测试TTS",
+      "description": "",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "5fc0150ea613",
+      "file": "backend/config/workflows/5fc0150ea613.json",
+      "name": "视频下载",
+      "description": "纯下载，可以做批量任务里面做到批量下载，也可以跟随输出节点在后面，做下载文件固定归档",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "634834ca8d1b",
+      "file": "backend/config/workflows/634834ca8d1b.json",
+      "name": "标准示例-视频翻译-配音-封面-发布",
+      "description": "输入视频，翻译得到双语视频、译文配音视频、封面设计、发布到平台或者发布到草稿。节点按需删减、参数可以根据视频类型调优",
+      "node_count": 34,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "680749a93977",
+      "file": "backend/config/workflows/680749a93977.json",
+      "name": "12a781e606d44b2ab7a22383fdbce04b",
+      "description": "",
+      "node_count": 4,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "73ca222c8e05",
+      "file": "backend/config/workflows/73ca222c8e05.json",
+      "name": "视频-翻译-配音-封面发布",
+      "description": "视频文件翻译及配音输出：asr-翻译-对齐-配音-合并-封面-多平台发布",
+      "node_count": 29,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "88ee87c463c4",
+      "file": "backend/config/workflows/88ee87c463c4.json",
+      "name": "3a79f8a7a1aa40e3a8fb7583f580d7c3",
+      "description": "",
+      "node_count": 2,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "8ed5bc8b526f",
+      "file": "backend/config/workflows/8ed5bc8b526f.json",
+      "name": "OCR识别生字幕",
+      "description": "OCR技术快速识别视频画面上的硬字幕，可以自动识别，也可以框选位置，只适应于视频上有硬字幕的视频，可以配合asr后处理模块进一步生成单字时间戳。",
+      "node_count": 9,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "9a5c50909318",
+      "file": "backend/config/workflows/9a5c50909318.json",
+      "name": "热梗二创",
+      "description": "对热梗视频进行配音和视频编辑二创",
+      "node_count": 24,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "agi_chain_template",
+      "file": "backend/config/workflows/agi_chain_template.json",
+      "name": "AI漫剧·全流程模板（含推荐连线）",
+      "description": "AI 漫剧完整生产链路模板：立项→深化→资产(人物/音色/场景/道具并行)→章节→分镜→组装提示词→首尾帧→视频→配音→分镜导出→章节导出。所有节点已按推荐数据流连线，直接从「项目立项」节点开始运行即可；各节点配置项（接口/模型/数量）需自行选择。",
+      "node_count": 14,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "b4d4dcd63826",
+      "file": "backend/config/workflows/b4d4dcd63826.json",
+      "name": "视频下载+翻译文件名",
+      "description": "下载+把视频名称翻译+归档到指定文件夹下，可以做批量任务里面做到批量下载，也可以跟随输出节点在后面，做下载文件固定归档",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "b8260da50145",
+      "file": "backend/config/workflows/b8260da50145.json",
+      "name": "语音识别生字幕",
+      "description": "采用语音识别（asr）技术识别并生成字幕，不同识别引擎有不同效果，需要调参数以达到最佳效果",
+      "node_count": 7,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "ba1479a1f81f",
+      "file": "backend/config/workflows/ba1479a1f81f.json",
+      "name": "微电影翻译英-中",
+      "description": "微电影翻译+配音",
+      "node_count": 30,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "c86ee83c5580",
+      "file": "backend/config/workflows/c86ee83c5580.json",
+      "name": "hyperframe视频设计",
+      "description": "使用hyperframe，输入创意生成矢量视频，常作为片头片尾或者素材，或者科普类视频制作",
+      "node_count": 9,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "c95b4816f3b7",
+      "file": "backend/config/workflows/c95b4816f3b7.json",
+      "name": "测试ASR",
+      "description": "",
+      "node_count": 9,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "c9ce84f49e0a",
+      "file": "backend/config/workflows/c9ce84f49e0a.json",
+      "name": "6fed52fd9ebc",
+      "description": "",
+      "node_count": 29,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "cb4721cdaba5",
+      "file": "backend/config/workflows/cb4721cdaba5.json",
+      "name": "批量下载视频专辑",
+      "description": "批量下载固定专辑，并调用智能体翻译文件名-归档到指定位置",
+      "node_count": 3,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "cc1ab8358fed",
+      "file": "backend/config/workflows/cc1ab8358fed.json",
+      "name": "批量生图任务",
+      "description": "",
+      "node_count": 5,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "d25d1a911625",
+      "file": "backend/config/workflows/d25d1a911625.json",
+      "name": "视频发布",
+      "description": "写标题-做封面-发布多平台",
+      "node_count": 16,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "d2a34ec6786f",
+      "file": "backend/config/workflows/d2a34ec6786f.json",
+      "name": "AI漫剧生产测试",
+      "description": "AI漫剧生成全流程测试",
+      "node_count": 16,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "d51d4d1491bc",
+      "file": "backend/config/workflows/d51d4d1491bc.json",
+      "name": "素材库调取示例",
+      "description": "",
+      "node_count": 9,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "e1e9b2754c8b",
+      "file": "backend/config/workflows/e1e9b2754c8b.json",
+      "name": "教程类-视频翻译-配音-封面-发布",
+      "description": "教程类视频翻译示例，翻译得到双语视频、译文配音视频、封面设计、发布到平台或者发布到草稿。节点按需删减、参数可以根据视频类型调优",
+      "node_count": 35,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "e6c4c94ddaeb",
+      "file": "backend/config/workflows/e6c4c94ddaeb.json",
+      "name": "6fed52fd9ebc",
+      "description": "",
+      "node_count": 29,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "f15ebb37b71b",
+      "file": "backend/config/workflows/f15ebb37b71b.json",
+      "name": "配音后期-AI音效",
+      "description": "调用智能体匹配音效以及背景音乐",
+      "node_count": 8,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "f216873a47b7",
+      "file": "backend/config/workflows/f216873a47b7.json",
+      "name": "精确获取视频字幕",
+      "description": "",
+      "node_count": 8,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "f6fc87c4645b",
+      "file": "backend/config/workflows/f6fc87c4645b.json",
+      "name": "6fed52fd9ebc",
+      "description": "",
+      "node_count": 29,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "f90eb203904b",
+      "file": "backend/config/workflows/f90eb203904b.json",
+      "name": "音轨分离测试",
+      "description": "",
+      "node_count": 12,
+      "node_types": [
+        "workflow"
+      ]
+    },
+    {
+      "id": "manju_simple",
+      "file": "backend/config/workflows/manju_simple.json",
+      "name": "漫剧一键生成（想法→成片）",
+      "description": "输入一个想法或简单剧本，AI 自动完成从剧本创作、人物场景设计、分镜绘制到配音合成的完整漫剧生产流程。",
+      "node_count": 14,
+      "node_types": [
+        "workflow"
+      ]
+    }
+  ]
+}

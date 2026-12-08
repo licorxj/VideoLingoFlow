@@ -1,0 +1,532 @@
+{
+  "schema_version": "1.0",
+  "category": "hyperframes",
+  "count": 4,
+  "nodes": [
+    {
+      "id": "hyperframes_creative",
+      "name": "HyperFrames 创意",
+      "category": "hyperframes",
+      "description": "两步走第一步：把 URL / 主题 / PR / 素材收敛成一份 BRIEF.md 创意简报；支持加载已有 BRIEF.md 稳定复用既有工作流，不重复做意图访谈",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "素材/主题",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "assets",
+          "label": "附加素材",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "brief",
+          "label": "已有 BRIEF.md",
+          "type": "filepath",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "brief",
+          "label": "BRIEF.md",
+          "type": "filepath"
+        },
+        {
+          "id": "project_dir",
+          "label": "项目目录",
+          "type": "filepath"
+        },
+        {
+          "id": "summary",
+          "label": "创意摘要",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "mode",
+          "label": "运行模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "brief_path",
+          "label": "BRIEF.md 路径",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "subject",
+          "label": "创作主题",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "workflow",
+          "label": "工作流路由",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "run_mode",
+          "label": "协作模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect",
+          "label": "画幅",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "style_preset",
+          "label": "风格预设",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "language",
+          "label": "旁白/字幕语言",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "project_dir",
+          "label": "项目目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "update_skills",
+          "label": "执行前刷新技能",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "skills_timeout",
+          "label": "技能刷新超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "settle_timeout",
+          "label": "智能体会话超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_command",
+          "label": "CLI 执行程序",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_package",
+          "label": "CLI 包",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "extra_instruction",
+          "label": "补充要求",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "hyperframes_render",
+      "name": "HyperFrames 渲染",
+      "category": "hyperframes",
+      "description": "两步走第二步：读取 BRIEF.md，按其中的工作流路由构建 HTML 合成并渲染成片；支持只构建 / 只渲染 / 只校验，可勾选渲染后 publish 出分享链接",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "brief",
+          "label": "BRIEF.md",
+          "type": "filepath",
+          "required": false
+        },
+        {
+          "id": "project_dir",
+          "label": "项目目录",
+          "type": "filepath",
+          "required": false
+        },
+        {
+          "id": "assets",
+          "label": "附加素材",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "成片",
+          "type": "video"
+        },
+        {
+          "id": "project_dir",
+          "label": "项目目录",
+          "type": "filepath"
+        },
+        {
+          "id": "brief",
+          "label": "BRIEF.md",
+          "type": "filepath"
+        },
+        {
+          "id": "url",
+          "label": "发布链接",
+          "type": "url"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "stage",
+          "label": "执行阶段",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "workflow",
+          "label": "工作流路由",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "brief_path",
+          "label": "BRIEF.md 路径",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_name",
+          "label": "成片文件名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_path",
+          "label": "成片查找路径",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "publish",
+          "label": "渲染后发布分享链接",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "project_dir",
+          "label": "项目目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "update_skills",
+          "label": "执行前刷新技能",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "skills_timeout",
+          "label": "技能刷新超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "settle_timeout",
+          "label": "智能体会话超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_command",
+          "label": "CLI 执行程序",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_package",
+          "label": "CLI 包",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "extra_instruction",
+          "label": "补充要求",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "hyperframes_cli",
+      "name": "HyperFrames 工具",
+      "category": "hyperframes",
+      "description": "附属工具调用节点：直接在工作目录执行一条 HyperFrames CLI 命令，覆盖技能安装/体检、工程初始化、网站抓取、Registry 组件、关键帧诊断、校验、升级、预览、渲染与发布",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "project_dir",
+          "label": "项目目录",
+          "type": "filepath",
+          "required": false
+        },
+        {
+          "id": "input",
+          "label": "附加输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "执行日志",
+          "type": "filepath"
+        },
+        {
+          "id": "stdout",
+          "label": "输出文本",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "command",
+          "label": "子命令",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "skill_names",
+          "label": "技能名称",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "block",
+          "label": "Registry 组件名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "url",
+          "label": "目标网址",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_args",
+          "label": "完整参数",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "args",
+          "label": "附加参数",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "project_dir",
+          "label": "工作目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "timeout",
+          "label": "超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_command",
+          "label": "CLI 执行程序",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_package",
+          "label": "CLI 包",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "hyperframes_agent",
+      "name": "HyperFrames 智能体",
+      "category": "hyperframes",
+      "description": "复合节点：直接驱动本项目的小 Pi（piagent）框架，一个节点跑完「创意 → 渲染」整条链路；检测到已有 BRIEF.md 时自动按加载模式复用既有工作流",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "source",
+          "label": "素材/主题",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "assets",
+          "label": "附加素材",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "brief",
+          "label": "已有 BRIEF.md",
+          "type": "filepath",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "成片",
+          "type": "video"
+        },
+        {
+          "id": "brief",
+          "label": "BRIEF.md",
+          "type": "filepath"
+        },
+        {
+          "id": "project_dir",
+          "label": "项目目录",
+          "type": "filepath"
+        },
+        {
+          "id": "text",
+          "label": "执行摘要",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "span",
+          "label": "执行跨度",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "subject",
+          "label": "创作主题",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "brief_path",
+          "label": "已有 BRIEF.md 路径",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "workflow",
+          "label": "工作流路由",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "run_mode",
+          "label": "协作模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect",
+          "label": "画幅",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "style_preset",
+          "label": "风格预设",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "language",
+          "label": "旁白/字幕语言",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "stage",
+          "label": "渲染阶段",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_name",
+          "label": "成片文件名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "output_path",
+          "label": "成片查找路径",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "publish",
+          "label": "渲染后发布分享链接",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "project_dir",
+          "label": "项目目录",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "update_skills",
+          "label": "执行前刷新技能",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "skills_timeout",
+          "label": "技能刷新超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "settle_timeout",
+          "label": "智能体会话超时(秒)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_command",
+          "label": "CLI 执行程序",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cli_package",
+          "label": "CLI 包",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "extra_instruction",
+          "label": "补充要求",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

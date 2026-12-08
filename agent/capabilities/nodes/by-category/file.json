@@ -1,0 +1,133 @@
+{
+  "schema_version": "1.0",
+  "category": "file",
+  "count": 3,
+  "nodes": [
+    {
+      "id": "path_to_title",
+      "name": "路径转标题",
+      "category": "file",
+      "description": "从文件路径提取组件并拼装标题",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "标题",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "read_from_input",
+          "label": "读取输入文件路径",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "template",
+          "label": "标题模板",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "update_task_name",
+          "label": "同时命名任务名",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "resolve_path",
+      "name": "取文件路径",
+      "category": "file",
+      "description": "以相对路径拼接出项目文件夹内的特定文件路径",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "输入",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "路径",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "relative_path",
+          "label": "相对路径",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "file_rename",
+      "name": "文件改名",
+      "category": "file",
+      "description": "给输入文件改名，支持自定义文件名、前缀、后缀，或从输入端口动态获取文件名；重名时自动追加序号",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": true
+        },
+        {
+          "id": "name",
+          "label": "文件名(来自输入)",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "any",
+          "label": "输出",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "rename_mode",
+          "label": "改名方式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "custom_name",
+          "label": "自定义文件名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "prefix",
+          "label": "前缀",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "suffix",
+          "label": "后缀",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

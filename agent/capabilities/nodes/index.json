@@ -1,0 +1,1131 @@
+{
+  "schema_version": "1.0",
+  "count": 187,
+  "nodes": [
+    {
+      "id": "input",
+      "name": "输入",
+      "category": "io",
+      "description": "导入文件或URL"
+    },
+    {
+      "id": "text_input",
+      "name": "文本输入框",
+      "category": "io",
+      "description": "提供一个大文本输入框，将其内容作为文本输出给下游（不落盘）"
+    },
+    {
+      "id": "file_load",
+      "name": "文件加载",
+      "category": "io",
+      "description": "在卡片上选择或输入文件路径，输出该文件的绝对路径（不落盘）"
+    },
+    {
+      "id": "video_loader",
+      "name": "视频加载器",
+      "category": "io",
+      "description": "在卡片上选择或输入视频文件路径，卡片内直接预览（带播放/暂停控制），输出视频绝对路径给下游节点。按扩展名校验，不拷贝、不转码、不落盘。"
+    },
+    {
+      "id": "image_loader",
+      "name": "图片加载器",
+      "category": "io",
+      "description": "在卡片上选择或输入图片文件路径，卡片内直接预览（右上角全屏按钮），输出图片绝对路径给下游节点。按扩展名校验，不拷贝、不转码、不落盘。"
+    },
+    {
+      "id": "audio_loader",
+      "name": "音频加载器",
+      "category": "io",
+      "description": "在卡片上选择或输入音频文件路径，卡片内直接预览（带播放/暂停控制，右上角全屏按钮），输出音频绝对路径给下游节点。按扩展名校验，不拷贝、不转码、不落盘。"
+    },
+    {
+      "id": "specified_node_package",
+      "name": "指定调用节点包",
+      "category": "io",
+      "description": "在卡片上指定要调用的节点（分组 + 节点，可加减任意数量），后端按选择顺序把它们组装成一份「节点调用参考提示词」，从「提示词」端口输出给下游智能体使用（不落盘）。"
+    },
+    {
+      "id": "specified_workflow",
+      "name": "指定调用工作流",
+      "category": "io",
+      "description": "在卡片上指定要调用的工作流（分组 + 工作流，可加减任意数量），后端按选择顺序把它们组装成一份「工作流调用参考提示词」，从「提示词」端口输出给下游智能体使用（不落盘）。"
+    },
+    {
+      "id": "image_mask",
+      "name": "图片蒙版",
+      "category": "ai_gen",
+      "description": "上游输入图片，在卡片上用画笔/矩形绘制蒙版，后端合成蒙版图并输出蒙版合成图与黑白蒙版"
+    },
+    {
+      "id": "ai_video_gen",
+      "name": "AI生视频",
+      "category": "ai_gen",
+      "description": "根据提示词（文本或txt）、参考图1~4、参考视频1~2、参考音频1~2、音频，调用视频生成接口生成视频；提示词前缀会拼接到连线提示词前。生成类型决定参考素材的用法：首尾帧(flf2video)自动把 参考图1 作为首帧、参考图2 作为尾帧；单图(img2video)只取 参考图1；全模态(autovideo)按 参考图1→4、参考视频1→2、参考音频1→2 的顺序提交。「音频」口用于保留输入音频的原声（接听后声音自动设为 keep_original），参考音频请接 参考音频1/2。"
+    },
+    {
+      "id": "path_to_title",
+      "name": "路径转标题",
+      "category": "file",
+      "description": "从文件路径提取组件并拼装标题"
+    },
+    {
+      "id": "archive_artifacts",
+      "name": "产物文件归档",
+      "category": "io",
+      "description": "将上游多个产物文件归档到指定目录，支持复制/剪切、新建子文件夹、重命名与自动序号"
+    },
+    {
+      "id": "ai_punctuate",
+      "name": "AI标点补全",
+      "category": "translation",
+      "description": "读取 ASR 结果 JSON，对识别全文进行 LLM 标点修复，支持按字数上限分批与上下文重叠处理"
+    },
+    {
+      "id": "ai_subtitle_correct",
+      "name": "AI字幕纠错",
+      "category": "translation",
+      "description": "读取 ASR JSON，按字数上限切分后请求 LLM（vlf-02）修复识别错误、去除空格并修正标点；专有名词可辅助识别。prompt 可在 Prompt 工程中修改。"
+    },
+    {
+      "id": "homophone_fix",
+      "name": "同音字修复",
+      "category": "translation",
+      "description": "对字幕（SRT）或 ASR JSON 做中文同音字修复：按术语表的拼音匹配，把 ASR 常见同音错字替换为正确写法（如「比例比例」→「哔哩哔哩」）。等长替换、不改变时间戳；术语来源为项目根 自定义术语表.json、指定术语文件或节点内自填。"
+    },
+    {
+      "id": "platform_download",
+      "name": "平台视频下载",
+      "category": "network_request",
+      "description": "使用 yt-dlp 下载平台视频"
+    },
+    {
+      "id": "batch_download",
+      "name": "批量视频下载",
+      "category": "network_request",
+      "description": "使用 yt-dlp 的专辑/播放列表批量下载能力，一次下载整张专辑；产物统一保存到新建的专辑目录，并输出下载产物清单 JSON"
+    },
+    {
+      "id": "extract_audio",
+      "name": "音频分离",
+      "category": "audio",
+      "description": "从视频中分离提取音频"
+    },
+    {
+      "id": "vocal_separation",
+      "name": "人声分离",
+      "category": "audio",
+      "description": "将音频中的人声和背景音乐分离"
+    },
+    {
+      "id": "track_separation",
+      "name": "音轨分离",
+      "category": "audio",
+      "description": "将音频分离为6轨：人声/贝斯/鼓/吉他/钢琴/其他"
+    },
+    {
+      "id": "audio_enhance",
+      "name": "音频增强",
+      "category": "audio",
+      "description": "通过音频增强接口/模型处理音频（去混响、降噪、音质增强），输出增强后的音频"
+    },
+    {
+      "id": "audio_transcode",
+      "name": "音频质量转码",
+      "category": "audio",
+      "description": "转换音频格式、采样率、位深、声道和码率"
+    },
+    {
+      "id": "asr",
+      "name": "语音识别 (ASR)",
+      "category": "translation",
+      "description": "从音频/视频中提取文字，支持 WhisperX / Qwen3-ASR 等引擎"
+    },
+    {
+      "id": "asr_recognize",
+      "name": "ASR识别",
+      "category": "translation",
+      "description": "仅执行语音识别（不执行后处理），输出原始识别结果供下游 ASR后处理 节点继续处理"
+    },
+    {
+      "id": "audio_asset_library",
+      "name": "音频素材库",
+      "category": "asset",
+      "description": "从 URL、本地路径或晴沐配音谷素材库（ID）获取音频素材，下载/复制到当前工作文件夹；输出素材路径与素材全信息 JSON。"
+    },
+    {
+      "id": "image_asset_library",
+      "name": "图片素材库",
+      "category": "asset",
+      "description": "从公共图片素材库选择素材（记录素材ID），执行时回查详情并复制到当前工作文件夹；输出素材路径与素材全信息 JSON。"
+    },
+    {
+      "id": "video_asset_library",
+      "name": "视频素材库",
+      "category": "asset",
+      "description": "从公共视频素材库选择素材（记录素材ID），执行时回查详情并复制到当前工作文件夹；输出素材路径与素材全信息 JSON。"
+    },
+    {
+      "id": "character_asset_library",
+      "name": "角色素材库",
+      "category": "asset",
+      "description": "从公共角色库选择角色（记录角色ID），执行时回查角色详情并把多视角图文件夹复制到工作目录；输出素材路径（图片文件夹）与角色全信息 JSON。"
+    },
+    {
+      "id": "voice_asset_library",
+      "name": "音色素材库",
+      "category": "asset",
+      "description": "从晴沐配音谷音色库选择音色（记录音色ID），执行时回查音色详情并把设计样音复制到工作目录；输出素材路径（试听音频）与音色全信息 JSON。"
+    },
+    {
+      "id": "material_storage",
+      "name": "素材入库",
+      "category": "asset",
+      "description": "将接入的视频/图片/音频素材归档到项目公共素材库并写入数据库。后端自动识别素材类型，按前端设置的素材属性（名称/分组标签/自定义标签/描述）入库，支持视频、图片、音频三种类型。"
+    },
+    {
+      "id": "file_transit_in",
+      "name": "文件中转站入库",
+      "category": "asset",
+      "description": "把接入的单个文件或文件列表登记进「文件中转站」（记录文件名称、类型、所属任务名称、文件路径、入库时间）。只登记元信息，文件仍停在原位置，不移动也不复制。"
+    },
+    {
+      "id": "file_transit_out",
+      "name": "文件中转站取自",
+      "category": "asset",
+      "description": "从「文件中转站」取一件素材并输出其文件路径。可点「选择文件」在弹窗中手动指定，也可按文件类型 + 排序规则自动取件（最新入库 / 最旧入库 / 排序序号 / 文件名称）。"
+    },
+    {
+      "id": "voice_character",
+      "name": "新建音色角色",
+      "category": "asset",
+      "description": "LLM 根据角色描述/面板设计生成朗读提示词与TTS指令，合成角色默认音色片段与多情绪片段，并写入配音谷音色库；输出音色ID、主片段音频与全信息JSON。"
+    },
+    {
+      "id": "asr_postprocess",
+      "name": "ASR后处理",
+      "category": "translation",
+      "description": "对上游 ASR 结果执行 VAD断句 / 时间戳对齐 / 说话人识别 / 标点恢复，可逐阶段勾选并单独选择模型"
+    },
+    {
+      "id": "sentence_split",
+      "name": "句子分割",
+      "category": "translation",
+      "description": "将ASR结果按标点和长度分割为独立句子，保留单词级时间戳"
+    },
+    {
+      "id": "sentence_preprocess",
+      "name": "断句预处理",
+      "category": "translation",
+      "description": "基于全文文本（ASR JSON 或长文本 TXT）按 ASR分段/标点符号/AI 三种方法重新断句，生成更可靠的初始 segments，可选重建句子级时间戳"
+    },
+    {
+      "id": "asr_result_validate",
+      "name": "ASR结果校验",
+      "category": "translation",
+      "description": "校验 ASR JSON 中 text / segments / words 的一致性：先校验 text 与压平 segments（去标点空格后顺序匹配），再校验压平 segments 与压平 words。校验通过则原样透传输出，不通过则抛出错误并指明错误点。"
+    },
+    {
+      "id": "summarize",
+      "name": "内容总结",
+      "category": "translation",
+      "description": "总结上下文、提取术语表"
+    },
+    {
+      "id": "translate",
+      "name": "逐句翻译",
+      "category": "translation",
+      "description": "AI驱动的高质量翻译"
+    },
+    {
+      "id": "subtitle_gen",
+      "name": "字幕生成",
+      "category": "translation",
+      "description": "兼容句子分割、逐句翻译、双语对齐结果并生成字幕文件"
+    },
+    {
+      "id": "dub_task",
+      "name": "生成配音任务",
+      "category": "translation",
+      "description": "将带时间戳的句子 JSON 包装为可编辑的 TTS 任务单"
+    },
+    {
+      "id": "dub_visual_check",
+      "name": "配音审听及微调",
+      "category": "translation",
+      "description": "读取上游配音任务 JSON，打开审听页面逐句试听与微调：可修改朗读文本/指令、更换参考音频、按语速重生单条或批量重生；本节点把上游输入 JSON 透传到输出（json），可选等待审听完成后再继续下游。"
+    },
+    {
+      "id": "tts",
+      "name": "语音合成 (TTS)",
+      "category": "ai_gen",
+      "description": "文本转语音，支持多种TTS模式"
+    },
+    {
+      "id": "long_text_tts",
+      "name": "长文本TTS",
+      "category": "ai_gen",
+      "description": "纯文本配音节点：把一整段长文本（兼容直接文本与文本文件路径）按句自动分句后逐句 TTS，不做时间槽调速、不做参考音频切割等额外处理；每完成一句即把输入文本与该句音频片段路径增量写入任务目录下的 TTS 记录 JSON（cache/tts_record_<节点id>.json），进程中断也不丢记录，方便后续节点读取调用；输出合并后的完整音频路径与记录 JSON 路径。\n【多角色配音】勾选「多角色配音」后，按文本中的说话人标签识别不同角色并分角色配音。说话人标签格式为「SPEAKER_<标识>」后接全角冒号「：」或半角冒号「:」，例如：\n  SPEAKER_01：你好啊\n  SPEAKER_02：我挺好的，你呢？\n  SPEAKER_AAA：这段由另一个角色朗读\n说明：① 标签后的冒号与角色名一起从朗读文本中剥离，不会读出；② 数字后缀按「编号-1」映射角色（SPEAKER_01→角色1、SPEAKER_02→角色2……），非数字后缀按首次出现顺序编号；③ 标签字符串与前端角色槽位解耦，具体写 SPEAKER_01 还是 SPEAKER_AAA 都只决定角色顺序；④ 无前缀的普通文本归为角色0；⑤ 映射出的角色索引若超过前端已配置的角色数，自动降级到角色0（即复用首个角色）。需同时配置对应模式的角色（克隆多角色填角色1~4参考音频 / 预置角色填朗读者1~4音色 / 音色设计填角色1~4描述）才会真正分角色发声。"
+    },
+    {
+      "id": "single_tts",
+      "name": "单句配音TTS",
+      "category": "ai_gen",
+      "description": "单句配音节点：把一句话（兼容直接文本与文本文件路径）直接交给 TTS 引擎合成，只调用一次、不切分、不合并，输出配音音频路径、时长与记录 JSON。适合「一句台词/一句旁白/一个标题播报」快速出音；长文分段配音请用「长文本TTS」节点。"
+    },
+    {
+      "id": "merge_sub_video",
+      "name": "字幕烧录",
+      "category": "video",
+      "description": "将字幕烧录到视频"
+    },
+    {
+      "id": "merge_audio",
+      "name": "配音片段合并对齐",
+      "category": "audio",
+      "description": "基于原视频重新配音后，将配音片段按时间戳对齐到原视频的配音音视频对齐"
+    },
+    {
+      "id": "merge_dub",
+      "name": "配音拼接",
+      "category": "audio",
+      "description": "适用于无时间戳要求的纯文本配音片段的合并，按顺序拼接各段配音音频并生成配音字幕"
+    },
+    {
+      "id": "track_mix",
+      "name": "音轨混响",
+      "category": "audio",
+      "description": "将最多四路音频（主音轨、背景音乐、音轨3、音轨4）按设置的响度、淡入淡出与循环混合后输出。总时长支持「最长」或「以主音轨为准」两种模式。主音轨固定不循环，其余音轨可循环以填充总时长。"
+    },
+    {
+      "id": "merge_dub_video",
+      "name": "音视频合成",
+      "category": "video",
+      "description": "将输入音频合成到视频，可设置原视频是否静音、输入音频的响度与淡入淡出。"
+    },
+    {
+      "id": "video_concat",
+      "name": "视频拼接",
+      "category": "video",
+      "description": "将主视频/片段1~3/封面图按设定顺序与缩放方式一次性拼装为单个视频；所有片段统一缩放到「主视频」的分辨率与帧率（与片段排序无关），封面图可选插入开头或结尾。"
+    },
+    {
+      "id": "cover",
+      "name": "AI封面设计",
+      "category": "ai_gen",
+      "description": "根据内容JSON生成封面文生图提示词，支持AI设计和自定义描述两种模式"
+    },
+    {
+      "id": "watermark",
+      "name": "水印添加",
+      "category": "video",
+      "description": "为视频添加水印"
+    },
+    {
+      "id": "output",
+      "name": "输出",
+      "category": "io",
+      "description": "导出文件"
+    },
+    {
+      "id": "subtitle_align",
+      "name": "译文断句和双语对齐",
+      "category": "translation",
+      "description": "对超长译文进行断句并与原文对齐，调整时间戳"
+    },
+    {
+      "id": "video_preview",
+      "name": "视频预览器",
+      "category": "preview",
+      "description": "预览视频和字幕，支持标题设置、快捷调整字体大小和位置；输入端口会原样透传到同名输出端口，下游可直接引用预览的素材"
+    },
+    {
+      "id": "image_preview",
+      "name": "图片预览器",
+      "category": "preview",
+      "description": "预览图片结果；输入端口会原样透传到同名输出端口，下游可直接引用预览的素材"
+    },
+    {
+      "id": "image_compare",
+      "name": "图片对比",
+      "category": "preview",
+      "description": "叠加对比两张图片：图片2在上、图片1在下，鼠标横向拖动分割线去除上层蒙版，快速对比图形差异；默认上层蒙版只显示右半部，分割线居中。两张图片会原样透传到同名输出端口，下游可直接引用"
+    },
+    {
+      "id": "audio_multitrack_preview",
+      "name": "音频多轨预览",
+      "category": "preview",
+      "description": "最多接入 6 路音频，卡片按实际接入情况分轨展示：每轨可独立播放/拖动进度/静音；顶部「同步播放」开启时六轨对齐到同一时间轴播放（静音轨仍同步走位，取消静音即与其他轨对齐），用于对比检查多轨音频。各路音频会原样透传到同名输出端口，下游可直接引用"
+    },
+    {
+      "id": "llm_request",
+      "name": "通用LLM请求",
+      "category": "ai_gen",
+      "description": "通用 LLM 请求，支持文本/图片输入，可配置 prompt、模型、温度等"
+    },
+    {
+      "id": "http_request",
+      "name": "网络请求",
+      "category": "network_request",
+      "description": "执行可配置的 HTTP 网络请求，支持请求体占位符、重试和响应保存"
+    },
+    {
+      "id": "file_downloader",
+      "name": "文件下载器",
+      "category": "network_request",
+      "description": "按「下载地址」下载文件到任务目录的 download/ 文件夹；「文件名称」留空时自动命名（Content-Disposition → URL 末段 → 时间戳），缺扩展名按响应类型补全。输出下载后的文件路径"
+    },
+    {
+      "id": "image_gen",
+      "name": "AI生图",
+      "category": "ai_gen",
+      "description": "AI图像生成，支持文生图和图生图模式，集成多种生图接口和模型"
+    },
+    {
+      "id": "video_frame_extract",
+      "name": "视频抽帧",
+      "category": "video",
+      "description": "从视频指定时间点提取帧图片，支持避开字幕"
+    },
+    {
+      "id": "subtitle_position_search",
+      "name": "OCR字幕查找",
+      "category": "video",
+      "description": "定位视频字幕区域：OCR 自动查找（快速二分检测，仅检测文本框即可定位字幕行与区段），输出标注帧与相对坐标 JSON；也可手动框选字幕位置并设置片头片尾跳过时间"
+    },
+    {
+      "id": "subtitle_recognition",
+      "name": "OCR字幕识别",
+      "category": "video",
+      "description": "按字幕区域坐标用 OCR 识别字幕内容与时间轴，输出 ASR 格式结果 JSON"
+    },
+    {
+      "id": "video_publish",
+      "name": "视频发布",
+      "category": "utility",
+      "description": "将视频发布到指定社交平台，支持多平台分发、定时发布、草稿模式"
+    },
+    {
+      "id": "pdf_ocr",
+      "name": "PDF识别",
+      "category": "ocr",
+      "description": "直连 Indra OCR 解析 PDF：多页版面/表格/公式/Markdown，支持文本层直读、加密 PDF 与页码范围；输入支持路径/URL/base64"
+    },
+    {
+      "id": "ocr_table",
+      "name": "表格识别",
+      "category": "ocr",
+      "description": "直连 Indra OCR 从 PDF/图片中提取表格：版面模型定位 Table/Form 块并还原行列表格，支持跨列合并与多行单元格，输出 Markdown/JSON/CSV/HTML，可按页码与序号筛选"
+    },
+    {
+      "id": "ocr_image",
+      "name": "OCR图片识别",
+      "category": "ocr",
+      "description": "通过 OCR 封装工厂识别图片中的文字与坐标（不直连）：面板可选接口与模型，输出 JSON/Markdown/纯 TXT 识别结果，并把文字与坐标以红色字体渲染标注到原图上"
+    },
+    {
+      "id": "resolve_path",
+      "name": "取文件路径",
+      "category": "file",
+      "description": "以相对路径拼接出项目文件夹内的特定文件路径"
+    },
+    {
+      "id": "json_to_text",
+      "name": "JSON转文本",
+      "category": "utility",
+      "description": "将JSON转换为文本文件，支持全量转文本或按key表达式取值"
+    },
+    {
+      "id": "json_editor",
+      "name": "JSON编辑",
+      "category": "utility",
+      "description": "按key表达式修改JSON中指定字段的值，覆盖保存原文件"
+    },
+    {
+      "id": "json_get",
+      "name": "JSON取值",
+      "category": "utility",
+      "description": "按key表达式从输入JSON中取值，输出端口数量可在卡片上用+号任意增加（1~8），每个端口下对应一个取值表达式；结果以any类型输出，数据不落盘（内存流转给下游，并写入任务数据库）"
+    },
+    {
+      "id": "srt_to_json",
+      "name": "SRT字幕转json",
+      "category": "utility",
+      "description": "将 SRT 字幕转换为 ASR 结果格式 JSON（包含 text 与 segments，不生成词级时间戳 words），可直接接入 ASR 结果校验、预处理等下游节点。输入为「字幕」类型，可连线「字幕生成」等字幕节点的输出（默认输出 .srt）。"
+    },
+    {
+      "id": "srt_to_text",
+      "name": "SRT转文本",
+      "category": "utility",
+      "description": "将 SRT 字幕直接转换为纯文本：去掉序号与时间轴，提取每条字幕的文本内容，按原顺序拼接为 .txt 文本文件输出。输入为「字幕」类型，可连线「字幕生成」等字幕节点的输出（默认输出 .srt）。"
+    },
+    {
+      "id": "image_format_convert",
+      "name": "图片格式转换",
+      "category": "utility",
+      "description": "将输入的图片转换为指定格式并保存为新文件。输入端口为 any：自动识别上游传入的是图片文件路径还是 base64 图片数据（兼容 data:image/...;base64, 前缀），无法识别时报错。输出转换后的图片路径，可接入预览、剪辑、生图参考等图片类下游节点。"
+    },
+    {
+      "id": "json_visual_editor",
+      "name": "JSON可视化编辑",
+      "category": "utility",
+      "description": "可视化编辑 JSON，默认透传，可另存副本"
+    },
+    {
+      "id": "text_editor",
+      "name": "文本编辑",
+      "category": "utility",
+      "description": "可视化编辑文本，支持查找删除/替换/正则，默认透传，可另存副本"
+    },
+    {
+      "id": "text_concat",
+      "name": "文本拼接",
+      "category": "utility",
+      "description": "把「输入1 / 输入2 / 输入框文本」三个对象按卡片指定顺序拼接，连接符可选换行符/空格/自定义"
+    },
+    {
+      "id": "subtitle_editor",
+      "name": "字幕编辑",
+      "category": "utility",
+      "description": "逐条编辑字幕（文本/时间/合并/拆分），带视频预览，默认透传，可另存副本"
+    },
+    {
+      "id": "video_split",
+      "name": "视频切割",
+      "category": "video",
+      "description": "将视频按数量、固定时长或指定时间段切割，支持静音点切割；按时间段为精准切割（重新编码，帧精确），切点严格落在指定起止时间上"
+    },
+    {
+      "id": "video_clip_intro_outro",
+      "name": "切割片头片尾",
+      "category": "video",
+      "description": "从主视频中裁剪片头与片尾，输出裁剪后的主视频、片头片段、片尾片段（ffmpeg 流拷贝，不重新编码）"
+    },
+    {
+      "id": "video_dedupe",
+      "name": "视频去重",
+      "category": "video",
+      "description": "反平台查重变换：对视频做水平镜像、放大裁切、调速、调色/滤镜、加边框等画面变换以规避重复检测；不删内容，只改画面（ffmpeg 重编码）"
+    },
+    {
+      "id": "video_region_crop",
+      "name": "视频截取区域",
+      "category": "video",
+      "description": "从大分辨率视频中截取指定区域与时段，输出局部视频与坐标 JSON，供「视频区域贴片」节点贴回原视频做局部处理。"
+    },
+    {
+      "id": "video_region_composite",
+      "name": "视频区域贴片",
+      "category": "video",
+      "description": "将「视频截取区域」产出的局部视频按坐标贴回主视频。贴片大于区域时自动缩放，主/贴片编码不一致时统一重编码后贴合。"
+    },
+    {
+      "id": "file_rename",
+      "name": "文件改名",
+      "category": "file",
+      "description": "给输入文件改名，支持自定义文件名、前缀、后缀，或从输入端口动态获取文件名；重名时自动追加序号"
+    },
+    {
+      "id": "timed_delay",
+      "name": "定时执行",
+      "category": "flow_control",
+      "description": "等待指定时间后继续执行，支持时间点和倒计时两种模式"
+    },
+    {
+      "id": "run_wait",
+      "name": "运行等待",
+      "category": "flow_control",
+      "description": "开启后等待指定时长，超时可选择抛出错误或标记完成继续；关闭则跳过并透传输入。进入等待时会发送系统通知提醒用户。"
+    },
+    {
+      "id": "translate_task_name",
+      "name": "翻译项目名称",
+      "category": "translation",
+      "description": "将项目名称翻译为目标语言，可选择是否用译文替换任务名称"
+    },
+    {
+      "id": "get_task_info",
+      "name": "获取任务信息",
+      "category": "flow_control",
+      "description": "从 task.json 与输入节点配置读取任务元信息并作为文本输出：任务名称、输入语音、输出语言、变量1、变量2、任务目录（当前任务文件夹的绝对路径），供下游节点使用"
+    },
+    {
+      "id": "set_task_info",
+      "name": "写入任务信息",
+      "category": "flow_control",
+      "description": "「获取任务信息」的逆向：用上游输入值写回任务元信息（任务名称、输入语言、输出语言、变量1、变量2），供下游节点与「获取任务信息」读取；节点本身不产出文件"
+    },
+    {
+      "id": "aigc_comfyui",
+      "name": "ComfyUI 生图",
+      "category": "aigc",
+      "description": "调用本地/局域网 ComfyUI 实例运行工作流，支持文生图/图生图，参数来自「其他能力接口」设置"
+    },
+    {
+      "id": "aigc_runninghub",
+      "name": "RunningHub 生成",
+      "category": "aigc",
+      "description": "调用 RunningHub OpenAPI 运行工作流或 AI 应用，生成图片/视频，参数来自「其他能力接口」设置"
+    },
+    {
+      "id": "aigc_jimeng",
+      "name": "即梦 CLI 生成",
+      "category": "aigc",
+      "description": "通过本地即梦(dreamina) CLI 生成图片或视频，支持文生图/图生图/文生视频/图生视频/首尾帧视频"
+    },
+    {
+      "id": "agi_project",
+      "name": "项目立项·剧本创作",
+      "category": "agi_story",
+      "description": "AI 漫剧·第1步·剧本链【链路入口】：创建创作项目并用 LLM 打好故事骨架（世界观/大纲/总剧本），产出 creation_id 贯穿下游全部节点。上游：无（创意可从「输入」节点接 text 端口或在本节点填写）。下游：creation_id 端口 → 接「剧本深化」（推荐下一步）；资产链与章节剧本各节点也都从它接 creation_id"
+    },
+    {
+      "id": "agi_deepen",
+      "name": "剧本深化",
+      "category": "agi_story",
+      "description": "AI 漫剧·第2步·剧本链【推荐主路径】：把项目骨架深化为严格格式化的设定书并入库——剧本简介、各章节内容规划(建章)、人物设计提炼(同名提炼/新增)、画风元素锁定(写入骨架供下游生图取用)。上游：「项目立项」creation_id 端口。下游：creation_id 端口 → 「人物资产创作/人物音色生产/场景资产创作/道具资产创作」（并行）与「章节剧本」；用本节点建好章节后，「章节剧本」节点可省略"
+    },
+    {
+      "id": "agi_character",
+      "name": "人物资产创作",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【与场景/道具并行，无先后】：用 LLM 生成人物设定并写入创作项目，可发布到公共角色库并生成多视角图。上游：「项目立项」或「剧本深化」creation_id 端口。下游：人物多视角图由「分镜首尾帧」自动取用作为角色参考图（无需连线，按项目读库）；creation_id → 后续任意节点"
+    },
+    {
+      "id": "agi_voice",
+      "name": "人物音色生产",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【依赖人物已入库，须在「剧本深化/人物资产创作」之后】：按「生成对象」为目标人物一次性设计 15~25 字台词，分别调用设计与克隆 TTS 接口合成音色样本，登记到配音谷音色库（vf:voices 引用）并绑定人物 voice_ref。上游：「剧本深化」或「人物资产创作」creation_id 端口（人物必须已存在）。下游：voice_ref 写到人物上，「分镜配音」按对话角色自动取用（无需连线）"
+    },
+    {
+      "id": "agi_scene",
+      "name": "场景资产创作",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【与人物/道具并行，无先后】：生成关键场景(地点/时间段/光影)并生成固定视角概念图，登记 scene_image 资产。上游：「项目立项」或「剧本深化」creation_id 端口。下游：场景图由「组装分镜提示词」自动收集为【image1】参考图（按项目读库，无需连线）；creation_id → 后续任意节点"
+    },
+    {
+      "id": "agi_prop",
+      "name": "道具资产创作",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【与人物/场景并行，无先后】：从剧本提取/生成推动剧情的关键道具，生成白底单品图，登记 prop_image 资产。上游：「项目立项」或「剧本深化」creation_id 端口。下游：道具图由「组装分镜提示词」自动合并为【image2】参考图（按项目读库，无需连线）；creation_id → 后续任意节点"
+    },
+    {
+      "id": "agi_extract",
+      "name": "资产自动提取",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【可选捷径：替代「人物/场景/道具」三个节点】：从格式化剧本一次性提取人物/场景/道具，按名去重入库（同名复用更新，新增写入一级资产表）。上游：「剧本深化」creation_id 端口（章节剧本已格式化后提取效果最佳）。下游：与人物/场景/道具节点相同——产物由「分镜首尾帧」「组装分镜提示词」按项目读库自动取用"
+    },
+    {
+      "id": "agi_prompt",
+      "name": "生成提示词",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【可选：提示词精修，不接也能跑】：把资产描述结合整体画风生成 final_prompt 写入库（可调试/可人工改）；资产类型选「分镜」时生成 image_prompt 供「分镜首尾帧」优先取用。上游：资产创作完成后接 creation_id（可选 ids 指定部分资产；分镜用 chapter_id/chapter_ids）。下游：提示词写回资产/分镜记录，生图节点按库自动取用（无需连线）"
+    },
+    {
+      "id": "agi_chapter",
+      "name": "章节剧本",
+      "category": "agi_story",
+      "description": "AI 漫剧·第3步·剧本链【「剧本深化」已建章时可省略】：为创作项目生成若干章节（标题/原文/简述）并写入。上游：「项目立项/剧本深化」creation_id 端口。下游：chapter_id 端口 → 「分镜剧本」chapter_id 端口（推荐下一步）"
+    },
+    {
+      "id": "agi_shot",
+      "name": "分镜剧本",
+      "category": "agi_story",
+      "description": "AI 漫剧·第4步·剧本链【分镜链的起点】：为章节生成分镜（出场人物/场景/对话/音效设计）并写入。上游：「章节剧本」（或剧本深化建好的章节）chapter_id 端口。下游：chapter_id 端口 → 「组装分镜提示词/分镜首尾帧/分镜视频制作/分镜配音/分镜导出」的章节ID(批处理)端口；shot_ids → 单分镜处理时接各节点「分镜ID(单个)」"
+    },
+    {
+      "id": "agi_shot_prompt",
+      "name": "组装分镜提示词",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第5步·分镜链【img2img 一致性链路的关键，文生图可跳过】：把分镜用到的角色图/场景图/道具图按【image1】/【image2】顺序组装，细化为 8 个故事走向关键帧的生图提示词(JSON)。上游：「分镜剧本」chapter_id(整章批处理) 或 shot_id(单个)；场景/道具/角色图按项目读库自动收集。下游：提示词与有序参考图写入分镜记录，「分镜首尾帧」img2img 模式自动取用（无需连线，但先跑本节点）"
+    },
+    {
+      "id": "agi_shot_frames",
+      "name": "分镜首尾帧",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第6步·分镜链【生图，耗时主要在此】：为分镜生成首/尾帧概念图（可整章批处理），注入角色多视角图/场景图作为参考图保证一致性；img2img 模式优先用「组装分镜提示词」的有序参考图。上游：「分镜剧本/组装分镜提示词」shot_id(单个) 或 chapter_id(整章批处理)。下游：first_frame/last_frame 端口 → 「分镜视频制作」同名端口（不连线时节点也会按库自动取最新首尾帧）"
+    },
+    {
+      "id": "agi_shot_video",
+      "name": "分镜视频制作",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第7步·分镜链【生视频，耗时最长/最贵】：以首/尾帧 + 画面描述(场景+运镜)做图生视频（可整章批处理），登记 shot_video 资产。上游：「分镜首尾帧」first_frame/last_frame 端口（缺省时自动按库取该分镜最新首尾帧）；shot_id/chapter_id 定位分镜。下游：video 端口 → 「分镜配音」video 端口与「分镜导出」video 端口"
+    },
+    {
+      "id": "agi_shot_dub",
+      "name": "分镜配音",
+      "category": "agi_shot",
+      "description": "AI 漫剧·第8步·分镜链【依赖人物音色已生产】：按分镜对话逐句 TTS（依人物 voice_ref 音色克隆，可整章批处理），拼接配音并同步产出 SRT 字幕。上游：「分镜剧本」shot_id/chapter_id 定位分镜；可选接「分镜视频制作」video 端口（用于试听对齐，不影响登记）。下游：audio 端口 → 「分镜导出」audio 端口；subtitles → 「分镜导出」subtitle 端口（烧录字幕用）"
+    },
+    {
+      "id": "agi_shot_export",
+      "name": "分镜导出",
+      "category": "agi_render",
+      "description": "AI 漫剧·第9步·成片链：分镜视频+配音+BGM/音效混流成片，可烧录 SRT 字幕（可整章批处理），登记 shot_render 资产。上游：「分镜视频制作」video 端口 +「分镜配音」audio/subtitle 端口（不连线时也按库自动取该分镜最新视频/配音）。下游：render/renders 端口 → 「章节导出」renders 端口"
+    },
+    {
+      "id": "agi_chapter_export",
+      "name": "章节导出",
+      "category": "agi_render",
+      "description": "AI 漫剧·第10步·成片链【链路终点】：拼接本章全部分镜成片为一个章节视频，登记 chapter_render 资产。上游：「分镜导出」renders 端口（缺省时按库按 order_no 自动收集本章 shot_render）+「分镜剧本」chapter_id 端口。下游：无——render 即最终章节成片"
+    },
+    {
+      "id": "desk_project",
+      "name": "新建剪辑工程",
+      "category": "ai_desk",
+      "description": "AI剪辑链·第1步【新建工程】：在剪辑台里新建一个工程（occ project new），输出新项目 ID 供下游节点串联；不依赖已有项目。上游：可选连入 name（工程名）；连入「主轨视频」时自动把该视频导入媒体池并放到主视频轨 V1。下游：project 端口 →「剪辑素材导入」等所有剪辑台节点"
+    },
+    {
+      "id": "desk_material_video",
+      "name": "视频素材导入",
+      "category": "ai_desk",
+      "description": "AI剪辑链·第2步【素材进场】：把视频素材导入剪辑台媒体池并放到目标视频轨。三种来源任选：单个文件、整个目录、JSON 素材包（自动识别迭代对象，每项取 id/path/type/说明）。上游：project + 单个文件/目录/JSON素材包 端口。下游：asset_ids / clip_ids / project 端口 →「剪辑编排」"
+    },
+    {
+      "id": "desk_material_audio",
+      "name": "音频素材导入",
+      "category": "ai_desk",
+      "description": "AI剪辑链·第2步【素材进场】：把音频素材（配乐/人声/音效）导入剪辑台媒体池并放到目标音频轨。三种来源任选：单个文件、整个目录、JSON 素材包（自动识别迭代对象，每项取 id/path/type/说明）。上游：project + 单个文件/目录/JSON素材包 端口。下游：asset_ids / clip_ids / project 端口 →「剪辑编排」"
+    },
+    {
+      "id": "desk_material_image",
+      "name": "图片素材导入",
+      "category": "ai_desk",
+      "description": "AI剪辑链·第2步【素材进场】：把图片素材导入剪辑台媒体池并放到目标视频轨，可设置每张图片的时长与缩放比例。三种来源任选：单个文件、整个目录、JSON 素材包（自动识别迭代对象，每项取 id/path/type/说明）。上游：project + 单个文件/目录/JSON素材包 端口。下游：asset_ids / clip_ids / project 端口 →「剪辑编排」"
+    },
+    {
+      "id": "desk_edit",
+      "name": "剪辑编排",
+      "category": "ai_desk",
+      "description": "AI剪辑链·第3步【编排】：按序批量调用剪辑台工具（读时间线/找片段/改时序/分镜/加特效/字幕/水印/模板/标记/画布比例等），用可视化编辑器逐条选择工具并填参数，精确控制每一步。语义化「一句话剪辑」请用旁边的「AI剪辑」节点。上游：project + 上游 asset_ids/clip_ids。下游：project →「剪辑台渲染导出」或「AI剪辑」"
+    },
+    {
+      "id": "desk_ai_cut",
+      "name": "AI剪辑",
+      "category": "ai_desk",
+      "description": "AI剪辑链·AI 语义剪辑：读取时间线 timeline.md → LLM 按自然语言指令编辑 → 预校验 → 原子提交。与「剪辑编排」互补：编排节点精确控制每一步工具调用，本节点面向「一句话说清要什么改动」的语义剪辑。上游：project（新建工程/素材导入/编排）。下游：project →「剪辑台渲染导出」或继续「剪辑编排」"
+    },
+    {
+      "id": "desk_export",
+      "name": "剪辑台渲染导出",
+      "category": "ai_desk",
+      "description": "AI剪辑链·第4步【出片】：把剪辑台工程渲染为成片（occ render，无头出 MP4/WebM/MOV），或导出剪映/CapCut 草稿交给剪映精修。上游：project（串接前面各步）。下游：video 端口 → 归档/发布类节点；draft 端口 → 剪映草稿目录"
+    },
+    {
+      "id": "pi_agent",
+      "name": "小pi通用智能体",
+      "category": "agent",
+      "description": "将小 Pi 以工作流节点方式嵌入工作流：注入任务背景与输入输出契约，发起一次 Pi 会话并执行任务，产物保存到任务 cache 目录"
+    },
+    {
+      "id": "opencode_agent",
+      "name": "本地CLI智能体",
+      "category": "agent",
+      "description": "以本机已安装的 CLI 智能体（opencode / mimo / Claude Code / Codex / Cline）非交互执行一次会话，解析事件流并按输出契约收拢产物到任务 cache 目录；各 CLI 的命令与事件协议差异已自动适配"
+    },
+    {
+      "id": "lcwr_watermark_removal",
+      "name": "LCWR 去水印",
+      "category": "video",
+      "description": "调用 LCWR 本地 API 去除视频/图片中的水印与字幕。需先安装并启动 LCWR 软件（下载地址：https://qinmuzhifang.feishu.cn/wiki/IkBVwfe72iEVLTkhVQ0cW0mvnBc），右键「启动LCWR-API.bat」以管理员身份运行本地 API（默认 http://localhost:1120）"
+    },
+    {
+      "id": "audio_denoise",
+      "name": "声音降噪",
+      "category": "audio",
+      "description": "对音频进行智能降噪处理，去除环境噪声、风噪、电流声等干扰"
+    },
+    {
+      "id": "media_to_url",
+      "name": "媒体转链接",
+      "category": "network_request",
+      "description": "上传本地视频/图片到腾讯云 VOD，返回 URL 及完整媒体详情（尺寸/时长/码率等）保存为 JSON"
+    },
+    {
+      "id": "online_watermark_removal",
+      "name": "在线去水印去字幕",
+      "category": "video",
+      "description": "VLF官方节点，登录即可使用，消耗积分1.3积分每秒。请使用【媒体转链接节点】前置获取上传云端信息"
+    },
+    {
+      "id": "qm_virtual_mailbox",
+      "name": "QM虚拟邮箱",
+      "category": "network_request",
+      "description": "通过晴沐智坊虚拟邮箱，向已验证的转发目标发送验证码邮件。费用2分钱/条（云端处理）。使用前请确保已在网页端设置并验证转发目标。详情访问：https://www.licorxj.online/mail-forwarding"
+    },
+    {
+      "id": "video_transcode",
+      "name": "视频转码",
+      "category": "video",
+      "description": "使用 ffmpeg 对视频进行转码，支持容器格式、视频/音频编码、码率、分辨率、帧率、编码速度档与像素格式等参数配置"
+    },
+    {
+      "id": "audio_cut_by_subtitle",
+      "name": "按照字幕切割音频",
+      "category": "audio",
+      "description": "按 srt 字幕或句子 json 的时间轴切割音频，输出片段清单 json 与各音频片段"
+    },
+    {
+      "id": "video_cut_by_subtitle",
+      "name": "按字幕切割视频",
+      "category": "video",
+      "description": "按 srt 字幕或句子 json 的时间轴切割视频，输出片段清单 json 与各视频片段"
+    },
+    {
+      "id": "video_shot_split",
+      "name": "按镜头切割视频",
+      "category": "video",
+      "description": "按画面镜头切换点自动切割视频：用 PySceneDetect 逐帧比对画面变化找出切点（支持内容差异/自适应/淡入淡出/直方图/感知哈希五种算法），输出每个镜头一个视频片段 + 镜头清单 JSON。不需要字幕，适合素材拆分、按镜头重剪"
+    },
+    {
+      "id": "output_merge_list",
+      "name": "输出合并为列表",
+      "category": "utility",
+      "description": "将多个上游节点的输出（文本或路径）合并为列表格式 JSON，内存传递、不落盘；输入端口数量可在卡片上动态加减"
+    },
+    {
+      "id": "loop",
+      "name": "循环",
+      "category": "flow_control",
+      "description": "接收一个列表作为迭代对象，逐条取出驱动循环体内的子流程执行；每次迭代的产物按序号记录在 manifest 清单中（选中若干已连线节点后创建循环体）"
+    },
+    {
+      "id": "workflow_runner",
+      "name": "工作流执行器",
+      "category": "flow_control",
+      "description": "容器化执行一个已存在的工作流：把子工作流的输入映射为本节点输入，把拓扑终点节点的输出作为本节点输出。默认在当前任务目录下新建独立子目录执行，避免与父流程文件互相污染"
+    },
+    {
+      "id": "agi_query",
+      "name": "项目数据查询",
+      "category": "agi_data",
+      "description": "AI 漫剧·项目数据查询(只读)：按目标读取项目/章节/分镜/人物/场景/道具/素材，输出 JSON 与文本。用于把项目内的提示词、台词、设定取出来交给外部节点(LLM/生图/生视频/配音)加工，不修改任何数据"
+    },
+    {
+      "id": "agi_write",
+      "name": "项目数据写入",
+      "category": "agi_data",
+      "description": "AI 漫剧·项目数据写入(只写)：把外部处理结果回写到项目指定数据点。同一份补丁可批量应用到多个记录ID，也可用带 id 的数组逐条写回；字段需在该类记录的白名单内"
+    },
+    {
+      "id": "agi_asset_register",
+      "name": "素材登记入库",
+      "category": "agi_data",
+      "description": "AI 漫剧·素材登记入库(写素材)：把外部生图/生视频/配音等产物登记为项目资产，并按分镜/章节归属入库，供分镜导出与章节导出节点按分镜消费"
+    },
+    {
+      "id": "seedream_txt2img",
+      "name": "Seedream文生图",
+      "category": "ai_gen",
+      "description": "调用火山引擎方舟 Seedream 文生图（txt2img）：根据提示词生成单张图片。支持流式输出与提示词优化，产物保存到 cache/images。"
+    },
+    {
+      "id": "seedream_img2img",
+      "name": "Seedream图生图",
+      "category": "ai_gen",
+      "description": "调用 Seedream 图生图（img2img）：以参考图为基础按提示词重绘生成图片。提供 image1~image4 共 4 个独立参考图输入口，后端按口序收集（空口跳过、保持顺序）并按实际张数自动决定提交形态：只接 1 张时以单图模式提交，接 2 张及以上时按 参考图1→4 的顺序组装为列表提交（与多图融合等价）。"
+    },
+    {
+      "id": "seedream_fusion",
+      "name": "Seedream多图融合",
+      "category": "ai_gen",
+      "description": "调用 Seedream 多图融合（fusion）：融合多张参考图生成单张图片。提供 image1~image5 共 5 个独立参考图输入口，后端按口序收集（空口跳过、保持顺序）：只接 1 张时自动以单图模式提交，接 2 张及以上时按 参考图1→5 的顺序组装为列表提交。"
+    },
+    {
+      "id": "seedream_grid",
+      "name": "Seedream组图生成",
+      "category": "ai_gen",
+      "description": "调用 Seedream 文生组图（grid / sequential_image_generation）：根据提示词一次生成多张图片。"
+    },
+    {
+      "id": "seedream_websearch",
+      "name": "Seedream联网搜索生图",
+      "category": "ai_gen",
+      "description": "调用 Seedream 联网搜索生图（websearch / tools=[web_search]）：结合网络搜索结果按提示词生成图片，适合需要真实世界参考的场景。"
+    },
+    {
+      "id": "seedream_layer",
+      "name": "Seedream图层拆分",
+      "category": "ai_gen",
+      "description": "调用 Seedream 图层拆分（img2img + layer_decomposition，需 5.0 Pro）：将一张参考图拆为底图与多个图层（含 z_index/名称/bounding_box 坐标），便于二次编辑。"
+    },
+    {
+      "id": "seedance_txt2video",
+      "name": "即梦-文生视频",
+      "category": "ai_gen",
+      "description": "调用火山方舟 Seedance 文生视频（txt2video）：根据提示词生成视频。支持异步任务轮询、优先历史记录与查询进度。"
+    },
+    {
+      "id": "seedance_img2video",
+      "name": "即梦-图生视频",
+      "category": "ai_gen",
+      "description": "调用 Seedance 图生视频-首帧（img2video）：以参考图按提示词生成视频。提供 image1~image4 共 4 个独立参考图输入口，后端按口序收集（空口跳过、保持顺序）：参考图1 作为首帧（first_frame），参考图2~4 自动作为参考图（reference_image）一并提交；只接 1 张时即为标准单首帧图生视频。注意：本节点不产生/不支持尾帧，需要精确指定尾帧请使用「即梦-图生视频(首尾帧)」节点。"
+    },
+    {
+      "id": "seedance_flf2video",
+      "name": "即梦-图生视频(首尾帧)",
+      "category": "ai_gen",
+      "description": "调用 Seedance 图生视频-首尾帧（flf2video）：以 2 张参考图（首帧/尾帧）生成视频。首尾帧由本节点专用——参考图1 → first_frame、参考图2 → last_frame，角色固定不可互换；多余的图会被忽略。需要额外参考图时请改用「即梦-全模态参考生视频」节点。"
+    },
+    {
+      "id": "seedance_autovideo",
+      "name": "即梦-全模态参考生视频",
+      "category": "ai_gen",
+      "description": "调用 Seedance 全模态参考生视频（autovideo）：以参考图/视频/音频任意组合生成视频。参考图拆为 参考图1~5、参考视频拆为 参考视频1~2、参考音频拆为 参考音频1~2 共 9 个独立输入口，后端按口序收集（空口跳过、保持顺序）后提交：只接 1 张参考图时以单图模式提交，多张按 参考图1→5 顺序组装为列表。"
+    },
+    {
+      "id": "music_txt2music",
+      "name": "AI音乐-文生音乐",
+      "category": "music_gen",
+      "description": "根据提示词 / 歌词生成完整歌曲（含人声）。提示词可来自连线文本输入或节点内自定义；产物为音频。"
+    },
+    {
+      "id": "music_instrumental",
+      "name": "AI音乐-纯音乐",
+      "category": "music_gen",
+      "description": "根据风格描述生成无人声的纯音乐 / 伴奏。提示词可来自连线文本输入或节点内自定义。"
+    },
+    {
+      "id": "music_lyrics",
+      "name": "AI音乐-歌词生成",
+      "category": "music_gen",
+      "description": "根据主题描述生成歌词文本（不产出音频）。主题可来自连线文本输入或节点内自定义；输出歌词文本供「文生音乐」等节点使用。"
+    },
+    {
+      "id": "music_extend",
+      "name": "AI音乐-音乐扩展",
+      "category": "music_gen",
+      "description": "对已有曲目做续写扩展：连接上游音乐节点的「Task ID」或「生成参数JSON」获取 audio_id（也可直接填 audio_id），可指定续写起点与续写提示词。"
+    },
+    {
+      "id": "music_cover",
+      "name": "AI音乐-翻唱/风格迁移",
+      "category": "music_gen",
+      "description": "上传参考音频并按提示词 / 风格做翻唱或风格迁移。参考音频从连线 audio 输入（本地文件自动上传）；也可连接上游音乐节点的「Task ID」按任务音轨翻唱。"
+    },
+    {
+      "id": "music_add_instrumental",
+      "name": "AI音乐-添加伴奏",
+      "category": "music_gen",
+      "description": "为人声 / 干声轨道添加伴奏：上传音频后生成带伴奏的完整曲目。"
+    },
+    {
+      "id": "music_add_vocals",
+      "name": "AI音乐-添加人声",
+      "category": "music_gen",
+      "description": "为伴奏 /  instrumental 轨道添加人声：上传音频并提供歌词或演唱提示词。"
+    },
+    {
+      "id": "music_separate",
+      "name": "AI音乐-人声分离",
+      "category": "music_gen",
+      "description": "对已有曲目做分轨分离。可接上游音乐节点的「Task ID」/ 参数 JSON，也可直接连音频文件上传分离。"
+    },
+    {
+      "id": "music_to_wav",
+      "name": "AI音乐-转WAV",
+      "category": "music_gen",
+      "description": "把已有曲目转换为 WAV 无损格式：连接上游音乐节点的「Task ID」或「生成参数JSON」获取 task_id / audio_id。"
+    },
+    {
+      "id": "music_upload_extend",
+      "name": "AI音乐-上传并扩展",
+      "category": "music_gen",
+      "description": "上传本地音频并续写扩展：参考音频从连线 audio 输入，可指定续写起点与提示词。"
+    },
+    {
+      "id": "music_persona",
+      "name": "AI音乐-Persona生成",
+      "category": "music_gen",
+      "description": "为已生成的曲目创建 Persona（歌手人格）：连接上游音乐节点的「Task ID」/ 参数 JSON，同步返回 persona_id，可填入「文生音乐 / 音乐扩展」的高级参数 persona_id 定制音色风格。"
+    },
+    {
+      "id": "music_replace_section",
+      "name": "AI音乐-片段替换",
+      "category": "music_gen",
+      "description": "替换歌曲中的片段（10 秒～全曲 50%）：连接上游音乐节点的「Task ID」/ 参数 JSON，或直接连音频文件；需提供完整歌词与替换起止时间。"
+    },
+    {
+      "id": "music_video",
+      "name": "AI音乐-音乐视频MV",
+      "category": "music_gen",
+      "description": "为已生成的曲目生成音乐可视化 MP4：连接上游音乐节点的「Task ID」/ 参数 JSON。"
+    },
+    {
+      "id": "music_timestamped",
+      "name": "AI音乐-时间戳歌词",
+      "category": "music_gen",
+      "description": "获取曲目的逐词时间戳歌词（卡拉OK同步）：连接上游音乐节点的「Task ID」/ 参数 JSON，输出对齐 JSON 供字幕工具消费。"
+    },
+    {
+      "id": "music_sounds",
+      "name": "AI音乐-音效生成",
+      "category": "music_gen",
+      "description": "生成音效 / 循环环境音（推荐 V6_WILD 模型）。提示词可来自连线文本输入或节点内自定义。"
+    },
+    {
+      "id": "music_mashup",
+      "name": "AI音乐-混音",
+      "category": "music_gen",
+      "description": "把两段音频混音成一首（官方 Mashup）：连接 audio1 + audio2 两个音频输入口（本地文件自动上传）。"
+    },
+    {
+      "id": "music_boost_style",
+      "name": "AI音乐-风格增强",
+      "category": "music_gen",
+      "description": "改写 / 增强风格描述：输入风格描述（连线文本或节点内自定义），输出增强后的风格文本，可串回「文生音乐」的风格参数。"
+    },
+    {
+      "id": "music_cover_art",
+      "name": "AI音乐-封面生成",
+      "category": "music_gen",
+      "description": "为已生成的曲目生成 2 张封面图：连接上游音乐节点的「Task ID」/ 参数 JSON。"
+    },
+    {
+      "id": "music_voice_clone",
+      "name": "AI音乐-Suno音色克隆",
+      "category": "music_gen",
+      "description": "Suno Voice 三步链（免费）：上传人声样本 → 生成验证短语 → 创建音色 → 校验可用性，输出 voice_id（可填入生成/扩展节点的 Persona Model 高级参数）。"
+    },
+    {
+      "id": "music_midi",
+      "name": "AI音乐-音频转MIDI",
+      "category": "music_gen",
+      "description": "从「人声分离」任务的 stems 生成 MIDI 音符数据（免费）：连接分离节点的「Task ID」输出，输出音符 JSON（pitch/start/end/velocity）。"
+    },
+    {
+      "id": "music_recovery",
+      "name": "AI音乐-音频恢复",
+      "category": "music_gen",
+      "description": "恢复历史任务的音频链接（链接过期时使用）：连接原音乐节点的「Task ID」输出。"
+    },
+    {
+      "id": "step_music_txt2music",
+      "name": "免费AI音乐-文生音乐",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 标签模式：按提示词描述生成完整歌曲（可选提供歌词，未提供时由 LM 创作）。官方标价 $0 免费；提示词与歌词分开接入，节点自定义输入优先于连线输入。"
+    },
+    {
+      "id": "step_music_natural",
+      "name": "免费AI音乐-自然语言创作",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 自然语言模式：输入一句话描述（如「生成一首关于夏天和旅行的欢快流行歌」），LM 自动创作描述与歌词并生成完整歌曲。官方标价 $0 免费。"
+    },
+    {
+      "id": "step_music_lyrics2music",
+      "name": "免费AI音乐-歌词生音乐",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 纯歌词模式：以歌词为主输入生成歌曲（可附加风格提示词），支持 [Verse] / [Chorus] 结构标记。官方标价 $0 免费；歌词必填。"
+    },
+    {
+      "id": "step_music_instrumental",
+      "name": "免费AI音乐-纯音乐",
+      "category": "music_step",
+      "description": "ACE-Step 1.5 纯音乐模式：按提示词生成无人声的纯音乐 / BGM（instrumental）。官方标价 $0 免费；适合视频配乐。"
+    },
+    {
+      "id": "music_prompt_optimizer",
+      "name": "音乐提示词优化",
+      "category": "prompt_opt",
+      "description": "把对音乐的简单描述按目标平台（ACE-Step / Suno）提示词规范，用 LLM 扩写成中文提示词、英文提示词、歌词与全信息 JSON；纯音乐模式下不生成歌词。结果可直接接入「免费AI音乐step music」或「AI音乐」节点使用。"
+    },
+    {
+      "id": "kie_image_upscale",
+      "name": "图片高清放大-kie",
+      "category": "ai_gen",
+      "description": "调用 KIE AI 对图片做高清放大。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；调用量与扣费明细可点击「用量日志」查看。"
+    },
+    {
+      "id": "kie_video_upscale",
+      "name": "视频高清放大-kie",
+      "category": "ai_gen",
+      "description": "调用 KIE AI 对视频做高清放大。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；调用量与扣费明细可点击「用量日志」查看。"
+    },
+    {
+      "id": "kie_lip_sync",
+      "name": "视频对口型-kie",
+      "category": "ai_gen",
+      "description": "调用 KIE AI 让视频人物口型匹配目标音频（视频 + 音频 → 对口型视频）。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；调用量与扣费明细可点击「用量日志」查看。"
+    },
+    {
+      "id": "kie_image_audio_to_video",
+      "name": "图声生视频-kie",
+      "category": "ai_gen",
+      "description": "用图片 + 声音驱动生成视频（数字人 / 对口型 / 角色演绎）。image1 为必填主图，kling-3.0/video 额外支持 image2~image5 共 5 张参考图；audio 输入口接驱动音频；提示词可来自连线文本或节点内填写。使用前请先注册 KIE 账号并获取 API Key：点击卡片上方「获取key」前往官网注册，拿到 Key 后填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）；用量见「用量日志」。"
+    },
+    {
+      "id": "kie_media_host",
+      "name": "图床网存-kie",
+      "category": "network_request",
+      "description": "把本地图片 / 视频 / 音频上传到 KIE 免费媒体暂存，返回可直接访问的外链 URL，供其它接口（生图、生视频、对口型、图声生视频等）引用。支持 image / video / audio / file 四个输入口，可同时上传多个文件（已连接的口都会上传）。注意：本节点仅做文件暂存，不消耗生成额度；使用前请先注册 KIE 账号并获取 API Key，填入【全局设置 → 密钥管理器】，密钥名称必须为 KIEAI_API_KEY（也可在系统环境变量中设置同名变量）。"
+    },
+    {
+      "id": "hyperframes_creative",
+      "name": "HyperFrames 创意",
+      "category": "hyperframes",
+      "description": "两步走第一步：把 URL / 主题 / PR / 素材收敛成一份 BRIEF.md 创意简报；支持加载已有 BRIEF.md 稳定复用既有工作流，不重复做意图访谈"
+    },
+    {
+      "id": "hyperframes_render",
+      "name": "HyperFrames 渲染",
+      "category": "hyperframes",
+      "description": "两步走第二步：读取 BRIEF.md，按其中的工作流路由构建 HTML 合成并渲染成片；支持只构建 / 只渲染 / 只校验，可勾选渲染后 publish 出分享链接"
+    },
+    {
+      "id": "hyperframes_cli",
+      "name": "HyperFrames 工具",
+      "category": "hyperframes",
+      "description": "附属工具调用节点：直接在工作目录执行一条 HyperFrames CLI 命令，覆盖技能安装/体检、工程初始化、网站抓取、Registry 组件、关键帧诊断、校验、升级、预览、渲染与发布"
+    },
+    {
+      "id": "hyperframes_agent",
+      "name": "HyperFrames 智能体",
+      "category": "hyperframes",
+      "description": "复合节点：直接驱动本项目的小 Pi（piagent）框架，一个节点跑完「创意 → 渲染」整条链路；检测到已有 BRIEF.md 时自动按加载模式复用既有工作流"
+    },
+    {
+      "id": "image_grid_split",
+      "name": "图片宫格切割",
+      "category": "aigc",
+      "description": "把宫格组合图按 N×N 切成单张图片：支持 4/9/16/25 宫格，可设置外框收缩与内部切缝收缩像素，输出切割后的图片路径列表"
+    },
+    {
+      "id": "video_scale",
+      "name": "视频缩放",
+      "category": "video",
+      "description": "使用 ffmpeg 将视频缩放到预置分辨率（按目标高度等比缩放）或自定义宽高，支持输出容器格式与编码质量（CRF）设置"
+    },
+    {
+      "id": "prompt_opt_image",
+      "name": "生图提示词优化",
+      "category": "prompt_opt",
+      "description": "通用·生图提示词优化：原始提示词取「输入端口 text」优先、其次节点「自定义原始提示词」；用所选优化模板（backend/config/drama_prompts/image_prompt_optimize.md）调 LLM 补全主体/构图/光线/风格等静态画面维度，优化结果落盘为 .txt 并输出到 text 端口。可先点「提示词组装」选画风模板，风格段会作为约束一起发给 LLM"
+    },
+    {
+      "id": "prompt_opt_video",
+      "name": "生视频提示词优化",
+      "category": "prompt_opt",
+      "description": "通用·生视频提示词优化：原始提示词取「输入端口 text」优先、其次节点「自定义原始提示词」；用所选优化模板（backend/config/drama_prompts/video_prompt_optimize.md）调 LLM 补全运动、运镜、景别与镜头状态，优化结果落盘为 .txt 并输出到 text 端口。可先点「提示词组装」选视频风格模板（景别/运镜/光线/色调/节奏）"
+    },
+    {
+      "id": "audio_split",
+      "name": "音频切割",
+      "category": "audio",
+      "description": "将音频按数量或时长切割为多段，或按指定时间段截取单段，支持静音点切割"
+    },
+    {
+      "id": "get_video_last_frame",
+      "name": "获取视频尾帧",
+      "category": "video",
+      "description": "获取视频的尾帧图片（默认取最末帧，可设置从尾部偏移秒数跳过片尾）"
+    },
+    {
+      "id": "video_quick_edit",
+      "name": "视频快剪",
+      "category": "video",
+      "description": "本地 ffmpeg 视频小工具集：压缩、剪切、合并、提取音频、转格式、转 GIF、截图、改分辨率、调速、去声音、配背景音乐、加文字水印、烧录字幕、旋转翻转、查看信息。先在下拉框选择功能，选中后自动展开对应参数；结果另存到任务目录下的「处理后」文件夹，绝不覆盖原视频。"
+    }
+  ],
+  "sources": [
+    "backend/config/builtin_node_types.py::get_builtin_node_types()"
+  ]
+}

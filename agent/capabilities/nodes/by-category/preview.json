@@ -1,0 +1,234 @@
+{
+  "schema_version": "1.0",
+  "category": "preview",
+  "count": 4,
+  "nodes": [
+    {
+      "id": "video_preview",
+      "name": "视频预览器",
+      "category": "preview",
+      "description": "预览视频和字幕，支持标题设置、快捷调整字体大小和位置；输入端口会原样透传到同名输出端口，下游可直接引用预览的素材",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "subtitle",
+          "label": "译文字幕",
+          "type": "subtitle",
+          "required": null
+        },
+        {
+          "id": "original",
+          "label": "原文字幕",
+          "type": "subtitle",
+          "required": null
+        },
+        {
+          "id": "bilingual",
+          "label": "双语字幕",
+          "type": "subtitle",
+          "required": null
+        },
+        {
+          "id": "list",
+          "label": "列表输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "subtitle",
+          "label": "译文字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "original",
+          "label": "原文字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "bilingual",
+          "label": "双语字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "list",
+          "label": "列表",
+          "type": "any"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "image_preview",
+      "name": "图片预览器",
+      "category": "preview",
+      "description": "预览图片结果；输入端口会原样透传到同名输出端口，下游可直接引用预览的素材",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "list",
+          "label": "列表输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image"
+        },
+        {
+          "id": "list",
+          "label": "列表",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "fit",
+          "label": "适应方式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "image_compare",
+      "name": "图片对比",
+      "category": "preview",
+      "description": "叠加对比两张图片：图片2在上、图片1在下，鼠标横向拖动分割线去除上层蒙版，快速对比图形差异；默认上层蒙版只显示右半部，分割线居中。两张图片会原样透传到同名输出端口，下游可直接引用",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "image1",
+          "label": "图片1（下层）",
+          "type": "any",
+          "required": false
+        },
+        {
+          "id": "image2",
+          "label": "图片2（上层）",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "image1",
+          "label": "图片1（下层）",
+          "type": "any"
+        },
+        {
+          "id": "image2",
+          "label": "图片2（上层）",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "fit",
+          "label": "适应方式",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "audio_multitrack_preview",
+      "name": "音频多轨预览",
+      "category": "preview",
+      "description": "最多接入 6 路音频，卡片按实际接入情况分轨展示：每轨可独立播放/拖动进度/静音；顶部「同步播放」开启时六轨对齐到同一时间轴播放（静音轨仍同步走位，取消静音即与其他轨对齐），用于对比检查多轨音频。各路音频会原样透传到同名输出端口，下游可直接引用",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "audio1",
+          "label": "音轨1",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio2",
+          "label": "音轨2",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio3",
+          "label": "音轨3",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio4",
+          "label": "音轨4",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio5",
+          "label": "音轨5",
+          "type": "audio",
+          "required": false
+        },
+        {
+          "id": "audio6",
+          "label": "音轨6",
+          "type": "audio",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "audio1",
+          "label": "音轨1",
+          "type": "audio"
+        },
+        {
+          "id": "audio2",
+          "label": "音轨2",
+          "type": "audio"
+        },
+        {
+          "id": "audio3",
+          "label": "音轨3",
+          "type": "audio"
+        },
+        {
+          "id": "audio4",
+          "label": "音轨4",
+          "type": "audio"
+        },
+        {
+          "id": "audio5",
+          "label": "音轨5",
+          "type": "audio"
+        },
+        {
+          "id": "audio6",
+          "label": "音轨6",
+          "type": "audio"
+        }
+      ],
+      "config_fields": []
+    }
+  ]
+}

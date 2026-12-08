@@ -1,0 +1,1480 @@
+{
+  "schema_version": "1.0",
+  "count": 18,
+  "excluded_tables": [
+    "cp_audit_events",
+    "cp_checkpoints",
+    "cp_credentials",
+    "cp_join_applications",
+    "cp_project_members",
+    "cp_quotas",
+    "cp_roles",
+    "cp_sessions",
+    "cp_task_events",
+    "cp_task_nodes",
+    "cp_tasks",
+    "cp_user_roles",
+    "cp_users"
+  ],
+  "tables": {
+    "cp_assets": {
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "task_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "object_key",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "content_sha256",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "size_bytes",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "content_type",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "metadata",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "expires_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": false
+    },
+    "cp_chapter_stitch": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "VARCHAR(36)",
+          "primary_key": true
+        },
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "chapter_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "transition",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "transition_duration",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "resolution",
+          "type": "VARCHAR(16)",
+          "primary_key": false
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "VARCHAR(16)",
+          "primary_key": false
+        },
+        {
+          "name": "make_cover",
+          "type": "BOOLEAN",
+          "primary_key": false
+        },
+        {
+          "name": "cover_duration",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "cover_image",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "sources",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "output",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_characters": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "gender",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "personality",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "occupation",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "aliases",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "voice_design",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "voice_ref",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "images_dir",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "origin_creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creation_assets": {
+      "columns": [
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "asset_kind",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "chapter_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "shot_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "ref_id",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "paths",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "sequence",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "metadata",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "review_status",
+          "type": "VARCHAR(16)",
+          "primary_key": false
+        },
+        {
+          "name": "review_note",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "is_primary",
+          "type": "BOOLEAN",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creation_chapters": {
+      "columns": [
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "order_no",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "title",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "original_text",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "summary",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "cover",
+          "type": "VARCHAR(512)",
+          "primary_key": false
+        },
+        {
+          "name": "gen_config",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creation_characters": {
+      "columns": [
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "character_lib_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "gender",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "age",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "personality",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "occupation",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "aliases",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "relationship_note",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "voice_design",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "voice_ref",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "final_prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "seed_value",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "reference_images",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creation_props": {
+      "columns": [
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "order_no",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "type",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "final_prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "image_url",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "reference_images",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creation_scenes": {
+      "columns": [
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "order_no",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "time",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "lighting",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "final_prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "image_url",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creation_shots": {
+      "columns": [
+        {
+          "name": "chapter_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "order_no",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "scene_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "shot_type",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "angle",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "movement",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "atmosphere",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "location",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "time",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "image_prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "video_prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "image_prompt_refs",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "reference_images",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "characters",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "scene_descriptions",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "dialogues",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "bgm_design",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "sfx_design",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_creations": {
+      "columns": [
+        {
+          "name": "owner_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "project_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "genre_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "art_style_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "audience_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "video_aspect_ratio",
+          "type": "VARCHAR(16)",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "script_text",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_file_transit": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "VARCHAR(512)",
+          "primary_key": false
+        },
+        {
+          "name": "file_type",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "task_name",
+          "type": "VARCHAR(512)",
+          "primary_key": false
+        },
+        {
+          "name": "path",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "task_id",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "seq",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_generation_tasks": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "VARCHAR(36)",
+          "primary_key": true
+        },
+        {
+          "name": "creation_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "chapter_id",
+          "type": "VARCHAR(36)",
+          "primary_key": false
+        },
+        {
+          "name": "kind",
+          "type": "VARCHAR(16)",
+          "primary_key": false
+        },
+        {
+          "name": "target_type",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "target_id",
+          "type": "VARCHAR(36)",
+          "primary_key": false
+        },
+        {
+          "name": "step_id",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "interface",
+          "type": "VARCHAR(64)",
+          "primary_key": false
+        },
+        {
+          "name": "model",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "mode",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "prompt",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "upstream_task_id",
+          "type": "VARCHAR(36)",
+          "primary_key": false
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(16)",
+          "primary_key": false
+        },
+        {
+          "name": "result",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "error",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "duration_ms",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_images": {
+      "columns": [
+        {
+          "name": "path",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "width",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "height",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "aspect_ratio",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "group_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "custom_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_projects": {
+      "columns": [
+        {
+          "name": "owner_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "legacy_key",
+          "type": "VARCHAR(512)",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": false
+    },
+    "cp_style_presets": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "VARCHAR(128)",
+          "primary_key": false
+        },
+        {
+          "name": "art_style",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "genre_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "audience_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "is_builtin",
+          "type": "BOOLEAN",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_videodub_workspaces": {
+      "columns": [
+        {
+          "name": "name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "video_name",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "video_storage_key",
+          "type": "VARCHAR(512)",
+          "primary_key": false
+        },
+        {
+          "name": "duration",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "state",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": false
+    },
+    "cp_videos": {
+      "columns": [
+        {
+          "name": "path",
+          "type": "VARCHAR(1024)",
+          "primary_key": false
+        },
+        {
+          "name": "width",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "height",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "duration_seconds",
+          "type": "FLOAT",
+          "primary_key": false
+        },
+        {
+          "name": "group_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "custom_tags",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "primary_key": false
+        },
+        {
+          "name": "deleted_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": true
+    },
+    "cp_workflow_versions": {
+      "columns": [
+        {
+          "name": "project_id",
+          "type": "VARCHAR(32)",
+          "primary_key": false
+        },
+        {
+          "name": "workflow_key",
+          "type": "VARCHAR(256)",
+          "primary_key": false
+        },
+        {
+          "name": "revision",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "definition",
+          "type": "JSON",
+          "primary_key": false
+        },
+        {
+          "name": "id",
+          "type": "VARCHAR(32)",
+          "primary_key": true
+        },
+        {
+          "name": "version",
+          "type": "INTEGER",
+          "primary_key": false
+        },
+        {
+          "name": "created_at",
+          "type": "DATETIME",
+          "primary_key": false
+        },
+        {
+          "name": "updated_at",
+          "type": "DATETIME",
+          "primary_key": false
+        }
+      ],
+      "primary_key": [
+        "id"
+      ],
+      "soft_delete": false
+    }
+  },
+  "allowed_tables": [
+    "cp_assets",
+    "cp_chapter_stitch",
+    "cp_characters",
+    "cp_creation_assets",
+    "cp_creation_chapters",
+    "cp_creation_characters",
+    "cp_creation_props",
+    "cp_creation_scenes",
+    "cp_creation_shots",
+    "cp_creations",
+    "cp_file_transit",
+    "cp_generation_tasks",
+    "cp_images",
+    "cp_projects",
+    "cp_style_presets",
+    "cp_videodub_workspaces",
+    "cp_videos",
+    "cp_workflow_versions"
+  ]
+}

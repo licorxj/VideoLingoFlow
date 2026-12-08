@@ -1,0 +1,457 @@
+{
+  "schema_version": "1.0",
+  "category": "aigc",
+  "count": 4,
+  "nodes": [
+    {
+      "id": "aigc_comfyui",
+      "name": "ComfyUI 生图",
+      "category": "aigc",
+      "description": "调用本地/局域网 ComfyUI 实例运行工作流，支持文生图/图生图，参数来自「其他能力接口」设置",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "reference_video",
+          "label": "参考视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "first_frame",
+          "label": "首帧",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "图片2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "图片3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "图片4",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "产物列表",
+          "type": "any"
+        },
+        {
+          "id": "first",
+          "label": "第一个产物",
+          "type": "any"
+        },
+        {
+          "id": "files",
+          "label": "全部产物",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "workflow_json",
+          "label": "工作流文件",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "模式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "prompt_override",
+          "label": "覆盖提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_mode",
+          "label": "图片分辨率",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_preset",
+          "label": "预设分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "width",
+          "label": "宽度(px)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "height",
+          "label": "高度(px)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_custom",
+          "label": "自定义分辨率",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "node_params",
+          "label": "节点参数(JSON)",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "aigc_runninghub",
+      "name": "RunningHub 生成",
+      "category": "aigc",
+      "description": "调用 RunningHub OpenAPI 运行工作流或 AI 应用，生成图片/视频，参数来自「其他能力接口」设置",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "reference_video",
+          "label": "参考视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "first_frame",
+          "label": "首帧",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "图片2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "图片3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "图片4",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "产物列表",
+          "type": "any"
+        },
+        {
+          "id": "first",
+          "label": "第一个产物",
+          "type": "any"
+        },
+        {
+          "id": "files",
+          "label": "全部产物",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "kind",
+          "label": "任务类型",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "entry_id",
+          "label": "工作流/应用 ID",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "prompt_override",
+          "label": "覆盖提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_mode",
+          "label": "图片分辨率",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_preset",
+          "label": "预设分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "width",
+          "label": "宽度(px)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "height",
+          "label": "高度(px)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_custom",
+          "label": "自定义分辨率",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "node_info_list",
+          "label": "节点参数(JSON)",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "aigc_jimeng",
+      "name": "即梦 CLI 生成",
+      "category": "aigc",
+      "description": "通过本地即梦(dreamina) CLI 生成图片或视频，支持文生图/图生图/文生视频/图生视频/首尾帧视频",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "提示词",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "reference_video",
+          "label": "参考视频",
+          "type": "video",
+          "required": null
+        },
+        {
+          "id": "first_frame",
+          "label": "首帧",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image2",
+          "label": "图片2",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image3",
+          "label": "图片3",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "image4",
+          "label": "图片4",
+          "type": "image",
+          "required": null
+        },
+        {
+          "id": "last_frame",
+          "label": "尾帧",
+          "type": "image",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "产物列表",
+          "type": "any"
+        },
+        {
+          "id": "first",
+          "label": "第一个产物",
+          "type": "any"
+        },
+        {
+          "id": "files",
+          "label": "全部产物",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "mode",
+          "label": "生成类型",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "model",
+          "label": "模型名称",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "prompt_override",
+          "label": "覆盖提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_mode",
+          "label": "图片分辨率",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_preset",
+          "label": "预设分辨率",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "width",
+          "label": "宽度(px)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "height",
+          "label": "高度(px)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "resolution_custom",
+          "label": "自定义分辨率",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "aspect_ratio",
+          "label": "图片比例",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_images",
+          "label": "生成数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "async_query",
+          "label": "提交后异步轮询结果",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "image_grid_split",
+      "name": "图片宫格切割",
+      "category": "aigc",
+      "description": "把宫格组合图按 N×N 切成单张图片：支持 4/9/16/25 宫格，可设置外框收缩与内部切缝收缩像素，输出切割后的图片路径列表",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "image",
+          "label": "图片",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "id": "images",
+          "label": "图片列表",
+          "type": "list"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "grid",
+          "label": "宫格选择",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "outer_shrink",
+          "label": "外框收缩像素",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "inner_shrink",
+          "label": "内部切割收缩像素",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

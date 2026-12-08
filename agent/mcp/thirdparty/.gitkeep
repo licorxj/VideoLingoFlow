@@ -1,0 +1,2 @@
+第三方 MCP server 配置放在本目录（由用户自行添加，不随仓库分发）。
+本项目自带的 vlf-capabilities server 位于 ../vlf-capabilities/。

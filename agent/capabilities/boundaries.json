@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "stage": 3,
+  "mode": "read_only",
+  "summary": "能力目录本身只读；阶段 3 另开一条受控 invoke 通道，只执行 tools/index.json 白名单工具，写操作需一次性确认令牌与演练。",
+  "principles": [
+    "优先调用本项目能力（节点 / 工作流 / 命名查询 / 项目 API），项目未覆盖时才使用通用工具",
+    "不读取、不推导、不回显任何鉴权、订阅、付费或凭据数据",
+    "渐进披露：先读 catalog.json 摘要，再按需加载分片，不一次性载入全量目录",
+    "严禁任意 SQL、严禁绕过工具白名单、严禁由客户端指定模块或路由；写操作必须演练 + 确认 + 审计"
+  ],
+  "database": {
+    "connection": "sqlite read-only URI (mode=ro)",
+    "named_queries_only": true,
+    "allow_raw_sql": false,
+    "default_limit": 20,
+    "max_limit": 50,
+    "denied_tables": [
+      "cp_users", "cp_roles", "cp_user_roles", "cp_sessions", "cp_project_members",
+      "cp_join_applications", "cp_quotas", "cp_audit_events", "cp_credentials",
+      "cp_task_events", "cp_task_nodes", "cp_tasks", "cp_checkpoints"
+    ],
+    "denied_columns": [
+      "password_hash", "token_hash", "value", "payload", "idempotency_key",
+      "api_key", "apikey", "api_secret", "router_api_key", "access_key",
+      "secret_key", "access_token", "refresh_token", "token", "password",
+      "secret", "credential", "correlation_id", "actor_id"
+    ],
+    "soft_delete_filter": "表含 deleted_at 列时自动附加 deleted_at IS NULL"
+  },
+  "api": {
+    "excluded_prefixes": [
+      "/api/subscription", "/api/credentials", "/api/backup", "/api/control",
+      "/api/github-update", "/api/llm-router-update", "/api/restart",
+      "/api/qm-mail", "/llm-router", "/openchatcut", "/api/pi"
+    ],
+    "exposed_write_methods": [],
+    "invoke_enabled": true,
+    "note": "不直接暴露任意写路由；写能力只经 /api/agent/invoke 的 tools 白名单。"
+  },
+  "invoke": {
+    "registry": "tools/index.json",
+    "allowed_tools_only": true,
+    "allow_arbitrary_target": false,
+    "dry_run_default_for_high_risk": true,
+    "confirm_token": {
+      "ttl_seconds": 120,
+      "one_time_use": true,
+      "binds_to": ["tool", "args_hash", "actor"],
+      "note": "令牌存于进程内存，重启即失效；不接受客户端自造令牌。"
+    },
+    "optional_shared_secret_env": "VLF_AGENT_INVOKE_TOKEN",
+    "optional_shared_secret_header": "X-Agent-Token",
+    "max_args_bytes": 8192,
+    "audit_log": "agent/data/audit/capability-invokes.jsonl",
+    "audit_fields": ["ts", "actor", "tool", "args_hash", "risk", "dry_run", "confirmed", "status", "duration_ms"],
+    "note": "审计只写元数据，不写参数值与返回结果。"
+  },
+  "filesystem": {
+    "allowed_roots": [
+      "agent/", "data/", "control_plane_workspaces/", "backend/config/workflows/"
+    ],
+    "denied_paths": [
+      "backend/auth", "agent/config/auth.json", "agent/config/.qmhub_api_key.json",
+      "~/.lcsoftware", ".env", "*.env",
+      "thirdparty/QM-LocalRouter/backend/data/.encryption_key"
+    ]
+  },
+  "models": {
+    "excluded_keys": [
+      "api_key", "apikey", "api_secret", "sdk_api_key", "wallet_api_key",
+      "router_api_key", "access_key", "secret_key", "access_token",
+      "refresh_token", "hf_token", "token", "password", "credential", "value"
+    ],
+    "mask_reference": "所有密钥字段与密钥引用均不解析、不回显。"
+  },
+  "audit": {
+    "enabled": true,
+    "path": "agent/data/audit/capability-queries.jsonl",
+    "invoke_path": "agent/data/audit/capability-invokes.jsonl",
+    "note": "阶段 2 唯一允许的写入是查询审计日志；阶段 3 增加 invoke 审计日志，均不改动任何业务数据。"
+  },
+  "escalation": {
+    "high_risk_requires_confirmation": true,
+    "confirm_required_for": ["write", "high_risk"],
+    "permission_map": {
+      "vlf.capabilities.refresh": "workflow:write",
+      "vlf.workflow.run": "task:execute",
+      "vlf.task.cancel": "task:cancel"
+    },
+    "invoke_gate": "阶段 3 已开启统一 invoke 网关；任何新增工具必须先登记到 tools/index.json 并声明 risk/permission。"
+  }
+}

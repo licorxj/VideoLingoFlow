@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VideoLingo AgentProvider Descriptor",
+  "description": "GET /api/agents/providers 返回的单个智能体描述契约；前端 AgentProviderInfo 与之对齐。",
+  "type": "object",
+  "required": ["id", "label", "event_protocol", "capabilities", "healthy"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+    "label": { "type": "string" },
+    "description": { "type": "string" },
+    "version": { "type": "string" },
+    "event_protocol": { "type": "string", "const": "ag-ui" },
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "file_upload": { "type": "boolean" },
+        "image_input": { "type": "boolean" },
+        "skills": { "type": "boolean" },
+        "mcp": { "type": "boolean" },
+        "tool_calls": { "type": "boolean" },
+        "reasoning": { "type": "boolean" },
+        "streaming": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "capability_modes": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "enum": ["native", "prompt_mention", "none"] }
+    },
+    "required_contract": { "type": "array", "items": { "type": "string" } },
+    "healthy": { "type": "boolean" },
+    "status": { "type": "string" },
+    "probe": {
+      "type": "object",
+      "properties": {
+        "deep": { "type": "boolean" },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "status", "message"],
+            "properties": {
+              "name": { "type": "string" },
+              "status": { "type": "string", "enum": ["pass", "fail", "skip"] },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "runtime": { "type": "object" },
+    "error": { "type": ["string", "null"] }
+  }
+}

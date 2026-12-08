@@ -1,0 +1,414 @@
+{
+  "schema_version": "1.0",
+  "category": "flow_control",
+  "count": 6,
+  "nodes": [
+    {
+      "id": "timed_delay",
+      "name": "定时执行",
+      "category": "flow_control",
+      "description": "等待指定时间后继续执行，支持时间点和倒计时两种模式",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "any",
+          "label": "输出",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "delay_mode",
+          "label": "等待模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "target_date",
+          "label": "目标日期",
+          "type": "date",
+          "apiEndpoint": null
+        },
+        {
+          "key": "target_time",
+          "label": "目标时间",
+          "type": "time",
+          "apiEndpoint": null
+        },
+        {
+          "key": "countdown_hours",
+          "label": "小时",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "countdown_minutes",
+          "label": "分钟",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "countdown_seconds",
+          "label": "秒钟",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "random_tail_enabled",
+          "label": "随机追加尾数",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "random_min",
+          "label": "最小秒数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "random_max",
+          "label": "最大秒数",
+          "type": "number",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "run_wait",
+      "name": "运行等待",
+      "category": "flow_control",
+      "description": "开启后等待指定时长，超时可选择抛出错误或标记完成继续；关闭则跳过并透传输入。进入等待时会发送系统通知提醒用户。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "input",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "输出",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "enabled",
+          "label": "启用等待",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "wait_seconds",
+          "label": "等待时长（秒）",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "timeout_action",
+          "label": "超时操作",
+          "type": "select",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "get_task_info",
+      "name": "获取任务信息",
+      "category": "flow_control",
+      "description": "从 task.json 与输入节点配置读取任务元信息并作为文本输出：任务名称、输入语音、输出语言、变量1、变量2、任务目录（当前任务文件夹的绝对路径），供下游节点使用",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "task_name",
+          "label": "任务名称",
+          "type": "text"
+        },
+        {
+          "id": "input_language",
+          "label": "输入语言",
+          "type": "text"
+        },
+        {
+          "id": "output_language",
+          "label": "输出语言",
+          "type": "text"
+        },
+        {
+          "id": "var1",
+          "label": "变量1",
+          "type": "text"
+        },
+        {
+          "id": "var2",
+          "label": "变量2",
+          "type": "text"
+        },
+        {
+          "id": "task_dir",
+          "label": "任务目录",
+          "type": "filepath"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "set_task_info",
+      "name": "写入任务信息",
+      "category": "flow_control",
+      "description": "「获取任务信息」的逆向：用上游输入值写回任务元信息（任务名称、输入语言、输出语言、变量1、变量2），供下游节点与「获取任务信息」读取；节点本身不产出文件",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "task_name",
+          "label": "任务名称",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "input_language",
+          "label": "输入语言",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "output_language",
+          "label": "输出语言",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "var1",
+          "label": "变量1",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "var2",
+          "label": "变量2",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "result",
+          "label": "执行完成情况",
+          "type": "any"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "loop",
+      "name": "循环",
+      "category": "flow_control",
+      "description": "接收一个列表作为迭代对象，逐条取出驱动循环体内的子流程执行；每次迭代的产物按序号记录在 manifest 清单中（选中若干已连线节点后创建循环体）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "items",
+          "label": "迭代对象",
+          "type": "json",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "results",
+          "label": "产物清单",
+          "type": "json"
+        },
+        {
+          "id": "count",
+          "label": "迭代总数",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "itemsSource",
+          "label": "迭代对象来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "inlineItems",
+          "label": "内联 JSON 数组",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "globPattern",
+          "label": "目录通配符",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "maxIterations",
+          "label": "最大迭代数",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "iterationConcurrency",
+          "label": "并发数",
+          "type": "slider",
+          "apiEndpoint": null
+        },
+        {
+          "key": "onItemError",
+          "label": "单项失败策略",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "itemAlias",
+          "label": "条目变量名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "indexAlias",
+          "label": "序号变量名",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "workflow_runner",
+      "name": "工作流执行器",
+      "category": "flow_control",
+      "description": "容器化执行一个已存在的工作流：把子工作流的输入映射为本节点输入，把拓扑终点节点的输出作为本节点输出。默认在当前任务目录下新建独立子目录执行，避免与父流程文件互相污染",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "in_1",
+          "label": "输入1",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "in_2",
+          "label": "输入2",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "in_3",
+          "label": "输入3",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "in_4",
+          "label": "输入4",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "out_1",
+          "label": "输出1",
+          "type": "any"
+        },
+        {
+          "id": "out_2",
+          "label": "输出2",
+          "type": "any"
+        },
+        {
+          "id": "out_3",
+          "label": "输出3",
+          "type": "any"
+        },
+        {
+          "id": "out_4",
+          "label": "输出4",
+          "type": "any"
+        },
+        {
+          "id": "result",
+          "label": "输出汇总",
+          "type": "json"
+        },
+        {
+          "id": "artifacts",
+          "label": "产物列表",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "targetWorkflowId",
+          "label": "目标工作流",
+          "type": "api-select",
+          "apiEndpoint": "/api/workflows"
+        },
+        {
+          "key": "refMode",
+          "label": "引用方式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "outputStrategy",
+          "label": "输出取值",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "explicitEndNodeId",
+          "label": "终结节点",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "inputMappings",
+          "label": "输入输出映射",
+          "type": "wf-io-mapping",
+          "apiEndpoint": null
+        },
+        {
+          "key": "workspaceMode",
+          "label": "执行目录",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "promoteOutputs",
+          "label": "提升产物到父目录",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "cleanupAfter",
+          "label": "执行后删除子目录",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

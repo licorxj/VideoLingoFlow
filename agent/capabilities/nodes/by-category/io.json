@@ -1,0 +1,419 @@
+{
+  "schema_version": "1.0",
+  "category": "io",
+  "count": 10,
+  "nodes": [
+    {
+      "id": "input",
+      "name": "输入",
+      "category": "io",
+      "description": "导入文件或URL",
+      "execution_domain": "thread",
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "video",
+          "label": "视频",
+          "type": "video"
+        },
+        {
+          "id": "audio",
+          "label": "音频",
+          "type": "audio"
+        },
+        {
+          "id": "subtitle",
+          "label": "字幕",
+          "type": "subtitle"
+        },
+        {
+          "id": "url",
+          "label": "URL",
+          "type": "url"
+        },
+        {
+          "id": "filepath",
+          "label": "文件路径",
+          "type": "any"
+        },
+        {
+          "id": "text",
+          "label": "文本",
+          "type": "text"
+        },
+        {
+          "id": "no_input",
+          "label": "不需要输入",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "selectedTypes",
+          "label": "输入方式",
+          "type": "chips",
+          "apiEndpoint": null
+        },
+        {
+          "key": "videoPath",
+          "label": "视频文件",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audioPath",
+          "label": "音频文件",
+          "type": "audio-selector",
+          "apiEndpoint": null
+        },
+        {
+          "key": "subtitlePath",
+          "label": "字幕文件",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "url",
+          "label": "URL",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "filePath",
+          "label": "文件路径",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "text",
+          "label": "文本内容",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "source_language",
+          "label": "输入语言",
+          "type": "language-select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "target_language",
+          "label": "输出语言",
+          "type": "language-select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "copyInputs",
+          "label": "复制输入文件到任务缓存",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "var1",
+          "label": "变量1",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "var1Required",
+          "label": "必填",
+          "type": "checkbox",
+          "apiEndpoint": null
+        },
+        {
+          "key": "var2",
+          "label": "变量2",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "var2Required",
+          "label": "必填",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "text_input",
+      "name": "文本输入框",
+      "category": "io",
+      "description": "提供一个大文本输入框，将其内容作为文本输出给下游（不落盘）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "text",
+          "label": "文本",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "file_load",
+      "name": "文件加载",
+      "category": "io",
+      "description": "在卡片上选择或输入文件路径，输出该文件的绝对路径（不落盘）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "filepath",
+          "label": "文件路径",
+          "type": "any"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "video_loader",
+      "name": "视频加载器",
+      "category": "io",
+      "description": "在卡片上选择或输入视频文件路径，卡片内直接预览（带播放/暂停控制），输出视频绝对路径给下游节点。按扩展名校验，不拷贝、不转码、不落盘。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "filepath",
+          "label": "文件路径",
+          "type": "any"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "image_loader",
+      "name": "图片加载器",
+      "category": "io",
+      "description": "在卡片上选择或输入图片文件路径，卡片内直接预览（右上角全屏按钮），输出图片绝对路径给下游节点。按扩展名校验，不拷贝、不转码、不落盘。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "filepath",
+          "label": "文件路径",
+          "type": "any"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "audio_loader",
+      "name": "音频加载器",
+      "category": "io",
+      "description": "在卡片上选择或输入音频文件路径，卡片内直接预览（带播放/暂停控制，右上角全屏按钮），输出音频绝对路径给下游节点。按扩展名校验，不拷贝、不转码、不落盘。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "filepath",
+          "label": "文件路径",
+          "type": "any"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "specified_node_package",
+      "name": "指定调用节点包",
+      "category": "io",
+      "description": "在卡片上指定要调用的节点（分组 + 节点，可加减任意数量），后端按选择顺序把它们组装成一份「节点调用参考提示词」，从「提示词」端口输出给下游智能体使用（不落盘）。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "prompt",
+          "label": "提示词",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "specified_workflow",
+      "name": "指定调用工作流",
+      "category": "io",
+      "description": "在卡片上指定要调用的工作流（分组 + 工作流，可加减任意数量），后端按选择顺序把它们组装成一份「工作流调用参考提示词」，从「提示词」端口输出给下游智能体使用（不落盘）。",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "prompt",
+          "label": "提示词",
+          "type": "text"
+        }
+      ],
+      "config_fields": []
+    },
+    {
+      "id": "archive_artifacts",
+      "name": "产物文件归档",
+      "category": "io",
+      "description": "将上游多个产物文件归档到指定目录，支持复制/剪切、新建子文件夹、重命名与自动序号",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "产物输入",
+          "type": "any",
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "output",
+          "label": "归档路径",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "operation",
+          "label": "归档操作",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "targetType",
+          "label": "目标文件夹",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "customPath",
+          "label": "自定义目标路径",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "useSubfolder",
+          "label": "新建文件夹存放",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "subfolderNaming",
+          "label": "子文件夹命名",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "renameEnabled",
+          "label": "文件重命名",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "renameMode",
+          "label": "重命名方式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "prefix",
+          "label": "前缀",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "suffix",
+          "label": "后缀",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "name": "输出",
+      "category": "io",
+      "description": "导出文件",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "any",
+          "label": "输入",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [],
+      "config_fields": [
+        {
+          "key": "outputDir",
+          "label": "输出目录",
+          "type": "file",
+          "apiEndpoint": null
+        },
+        {
+          "key": "fileName",
+          "label": "自定义文件名",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "suffix",
+          "label": "文件名后缀",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "autoIncrement",
+          "label": "同名文件自动加序号",
+          "type": "checkbox",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

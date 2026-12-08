@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VideoLingo Agent Capability Catalog",
+  "description": "GET /api/agent/capabilities 返回的目录契约；渐进披露的摘要层。",
+  "type": "object",
+  "required": ["schema_version", "stage", "mode", "summary", "sections"],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "stage": { "type": "integer" },
+    "mode": { "type": "string", "const": "read_only" },
+    "generated_at": { "type": "string" },
+    "event_protocol": { "type": "string", "const": "ag-ui" },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "nodes": { "type": "integer" },
+        "node_categories": { "type": "integer" },
+        "api_routes": { "type": "integer" },
+        "db_tables": { "type": "integer" },
+        "named_queries": { "type": "integer" },
+        "workflow_templates": { "type": "integer" },
+        "interface_families": { "type": "integer" }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "prefer_project_capabilities": { "type": "boolean" },
+        "fallback_to_general_tools": { "type": "boolean" },
+        "progressive_disclosure": { "type": "boolean" }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["index"],
+        "properties": {
+          "index": { "type": "string" },
+          "count": { "type": "integer" },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "boundaries": { "type": "string" },
+    "instructions": { "type": "string" },
+    "capability_id_formats": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

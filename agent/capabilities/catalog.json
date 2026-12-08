@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "stage": 3,
+  "mode": "read_only",
+  "generated_at": "2026-11-22T04:23:01",
+  "event_protocol": "ag-ui",
+  "summary": {
+    "nodes": 187,
+    "node_categories": 24,
+    "api_routes": 569,
+    "db_tables": 18,
+    "named_queries": 12,
+    "workflow_templates": 49,
+    "interface_families": 7
+  },
+  "policy": {
+    "prefer_project_capabilities": true,
+    "fallback_to_general_tools": true,
+    "progressive_disclosure": true
+  },
+  "sections": {
+    "nodes": {
+      "index": "nodes/index.json",
+      "count": 187,
+      "note": "分组详情见 nodes/categories.json 与 nodes/by-category/"
+    },
+    "api": {
+      "index": "api/routes.json",
+      "count": 569,
+      "note": "敏感前缀已排除；仅 method/path/summary/tags"
+    },
+    "db": {
+      "index": "db/schema.json",
+      "count": 18,
+      "note": "只读命名查询白名单见 db/queries.json"
+    },
+    "workflows": {
+      "index": "workflows/templates.json",
+      "count": 49,
+      "note": "执行入口统一走 /api/agent/invoke 的 vlf.workflow.run（需确认）"
+    },
+    "models": {
+      "index": "models/routes.json",
+      "count": 13,
+      "note": "模型路由与接口族，密钥字段已排除"
+    },
+    "tools": {
+      "index": "tools/index.json",
+      "count": 10,
+      "note": "vlf.* 原生工具注册表；受控 invoke 网关唯一真源"
+    }
+  },
+  "boundaries": "boundaries.json",
+  "schema": "schema.json",
+  "instructions": "../instructions/capability-index.md",
+  "capability_id_formats": [
+    "node:<id>",
+    "route:<METHOD> <path>",
+    "table:<name>",
+    "query:<id>",
+    "template:<id>",
+    "family:<name>",
+    "tool:<name>"
+  ]
+}

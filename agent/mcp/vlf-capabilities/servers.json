@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "stage": 3,
+  "server": {
+    "name": "vlf-capabilities",
+    "transport": "stdio",
+    "command": "python",
+    "args": ["agent/mcp/vlf-capabilities/server.py"],
+    "cwd": "<PROJECT_ROOT>",
+    "protocol_version": "2024-11-05",
+    "tools_source": "agent/capabilities/tools/index.json",
+    "gateway": "POST /api/agent/invoke"
+  },
+  "env": {
+    "VLF_AGENT_API_BASE": "http://127.0.0.1:11001",
+    "VLF_AGENT_INVOKE_TOKEN": "可选：与后端同名环境变量保持一致，留空则不启用共享密钥"
+  },
+  "client_example": {
+    "mcpServers": {
+      "vlf-capabilities": {
+        "command": "python",
+        "args": ["agent/mcp/vlf-capabilities/server.py"],
+        "cwd": "<PROJECT_ROOT>"
+      }
+    }
+  },
+  "note": "写/高危工具会返回 confirmation_required 与 confirm_token；再次 tools/call 时在 arguments 里带 _confirm_token 即可执行，或带 _dry_run=true 先演练。"
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": "1.0",
+  "stage": 4,
+  "root": "agent",
+  "event_protocol": "ag-ui",
+  "contract_schema": "providers/schema.json",
+  "runtime": {
+    "default_provider": "pi",
+    "pinned_runtime": "agent/runtime/pi",
+    "version": "0.84.1",
+    "assembler": "scripts/migrate_stage4.py",
+    "fallback": "thirdparty/pi",
+    "rollback_env": "VLF_AGENT_RUNTIME=legacy",
+    "note": "阶段 4 已完成切换：agent/runtime/pi 是装配产物（不入库），由脚本从 thirdparty/pi 复制 dist 并把 workspace 依赖重绑到新目录。未装配的克隆自动回退 thirdparty/pi；删除旧目录留到阶段 5。早期文档里的 v1.5.2 是未实施的升级目标，当前 vendored 版本为 0.84.1。"
+  },
+  "providers": [
+    {
+      "id": "pi",
+      "label": "小π Agent（Pi CLI）",
+      "description": "项目默认智能体 · Node CLI 子进程 · SSE 直出 AG-UI",
+      "module": "agent.providers.pi_provider",
+      "class": "PiAgentProvider",
+      "frontend_impl": "pi",
+      "enabled": true
+    }
+  ],
+  "asset_roots": {
+    "runtime": "runtime",
+    "providers": "providers",
+    "personas": "personas",
+    "skills": "skills",
+    "mcp": "mcp",
+    "tools": "tools",
+    "models": "models",
+    "capabilities": "capabilities",
+    "instructions": "instructions",
+    "config": "config",
+    "data": "data",
+    "scripts": "scripts"
+  },
+  "asset_subpaths": {
+    "runtime": ["pi"],
+    "mcp": ["vlf-capabilities", "thirdparty"],
+    "capabilities": ["nodes", "api", "db", "workflows", "models", "tools"],
+    "data": ["sessions", "attachments", "staging", "memory", "audit"]
+  },
+  "capabilities": {
+    "stage": 3,
+    "mode": "read_only",
+    "invoke_enabled": true,
+    "catalog": "capabilities/catalog.json",
+    "schema": "capabilities/schema.json",
+    "boundaries": "capabilities/boundaries.json",
+    "tools": "capabilities/tools/index.json",
+    "instructions": "instructions/capability-index.md",
+    "builder": "scripts/build_capability_catalog.py",
+    "verify": "scripts/verify_stage3.py",
+    "api_prefix": "/api/agent",
+    "note": "阶段 3 已开启受控 invoke 网关；能力目录本身只读，写操作只经工具白名单 + 一次性确认令牌 + 审计。"
+  },
+  "mcp": {
+    "stage": 3,
+    "server": "mcp/vlf-capabilities/server.py",
+    "servers_config": "mcp/vlf-capabilities/servers.json",
+    "pi_extension": "mcp/vlf-capabilities/extension.mjs",
+    "gateway": "/api/agent/invoke",
+    "note": "server.py 是零依赖 stdio MCP server；extension.mjs 给 Pi 会话注册 vlf_tools / vlf_invoke 原生工具。"
+  },
+  "migration": {
+    "stage": 4,
+    "rollback_env": "VLF_AGENT_ASSETS=legacy",
+    "completed": [
+      "backend/config/agent/{docs,skills} -> agent/{instructions,skills,personas}",
+      "data/workspace/pi-agent-config -> agent/config",
+      "data/workspace/pi-{sessions,attachments,install-staging} -> agent/data",
+      "pi_sessions.db 绝对路径批量改写，旧目录保留为 fallback",
+      "阶段 3：只读能力目录 + 受控 invoke 网关 + vlf.* 工具 + MCP server / Pi 扩展",
+      "阶段 4：Pi runtime 装配到 agent/runtime/pi，manager 默认路径改由 runtime_root() 派生"
+    ],
+    "pending": [
+      "data/workspace/{.agents,.claude} 工作区技能目录：阶段 4 已评估，CLI 以 --no-skills/--no-context-files 启动，两者均不参与加载；保持原样，若阶段 5 放开 skills 再决定",
+      "若要删除 thirdparty/pi，先执行 migrate_stage4.py --deps copy 生成完全独立依赖副本",
+      "删除旧目录（阶段 5，需用户批准）"
+    ]
+  }
+}

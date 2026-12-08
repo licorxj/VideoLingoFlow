@@ -1,0 +1,641 @@
+{
+  "schema_version": "1.0",
+  "category": "agi_asset",
+  "count": 6,
+  "nodes": [
+    {
+      "id": "agi_character",
+      "name": "人物资产创作",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【与场景/道具并行，无先后】：用 LLM 生成人物设定并写入创作项目，可发布到公共角色库并生成多视角图。上游：「项目立项」或「剧本深化」creation_id 端口。下游：人物多视角图由「分镜首尾帧」自动取用作为角色参考图（无需连线，按项目读库）；creation_id → 后续任意节点",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "创意简介",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "characters",
+          "label": "人物设定",
+          "type": "json"
+        },
+        {
+          "id": "images",
+          "label": "角色立绘",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "资产来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "char_count_mode",
+          "label": "人物数量",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_characters",
+          "label": "指定数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "genre_tags",
+          "label": "发布标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_prompt",
+          "label": "画风补充提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "generate_images",
+          "label": "生成角色立绘",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "seed",
+          "label": "生图种子(留空自动)",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "publish_to_library",
+          "label": "发布到公共角色库",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_views",
+          "label": "多视角数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "view_prompts",
+          "label": "视角标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_interface",
+          "label": "生图接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/enabled"
+        },
+        {
+          "key": "image_model",
+          "label": "生图模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/models-for-node?mode=txt2img"
+        },
+        {
+          "key": "image_resolution",
+          "label": "出图分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/param-options?model={image_model}"
+        },
+        {
+          "key": "negative_prompt",
+          "label": "反向提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_voice",
+      "name": "人物音色生产",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【依赖人物已入库，须在「剧本深化/人物资产创作」之后】：按「生成对象」为目标人物一次性设计 15~25 字台词，分别调用设计与克隆 TTS 接口合成音色样本，登记到配音谷音色库（vf:voices 引用）并绑定人物 voice_ref。上游：「剧本深化」或「人物资产创作」creation_id 端口（人物必须已存在）。下游：voice_ref 写到人物上，「分镜配音」按对话角色自动取用（无需连线）",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "voices",
+          "label": "音色清单",
+          "type": "json"
+        },
+        {
+          "id": "audio",
+          "label": "样本音频",
+          "type": "audio"
+        },
+        {
+          "id": "failed",
+          "label": "失败清单",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "target_mode",
+          "label": "生成对象",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "voice_targets",
+          "label": "角色音色清单",
+          "type": "voice-target-list",
+          "apiEndpoint": "/api/creation/{creation_id}/characters"
+        },
+        {
+          "key": "default_mode",
+          "label": "新增角色默认模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "design_interface",
+          "label": "音色设计接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/enabled?mode=voice_design"
+        },
+        {
+          "key": "design_model",
+          "label": "设计模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{design_interface}/models-for-node"
+        },
+        {
+          "key": "clone_interface",
+          "label": "音色克隆接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/enabled?mode=clone,controllable_clone"
+        },
+        {
+          "key": "clone_model",
+          "label": "克隆模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/tts-interfaces/{clone_interface}/models-for-node"
+        },
+        {
+          "key": "tts_speed",
+          "label": "语速",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "overwrite",
+          "label": "覆盖已有音色",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_scene",
+      "name": "场景资产创作",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【与人物/道具并行，无先后】：生成关键场景(地点/时间段/光影)并生成固定视角概念图，登记 scene_image 资产。上游：「项目立项」或「剧本深化」creation_id 端口。下游：场景图由「组装分镜提示词」自动收集为【image1】参考图（按项目读库，无需连线）；creation_id → 后续任意节点",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "补充描述",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "scene_ids",
+          "label": "场景ID列表",
+          "type": "json"
+        },
+        {
+          "id": "scenes",
+          "label": "场景清单",
+          "type": "json"
+        },
+        {
+          "id": "images",
+          "label": "场景图",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "资产来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_scenes",
+          "label": "场景数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "generate_images",
+          "label": "生成场景图",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_prompt",
+          "label": "画风补充提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_interface",
+          "label": "生图接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/enabled"
+        },
+        {
+          "key": "image_model",
+          "label": "生图模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/models-for-node?mode=txt2img"
+        },
+        {
+          "key": "image_resolution",
+          "label": "出图分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/param-options?model={image_model}"
+        },
+        {
+          "key": "negative_prompt",
+          "label": "反向提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_prop",
+      "name": "道具资产创作",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【与人物/场景并行，无先后】：从剧本提取/生成推动剧情的关键道具，生成白底单品图，登记 prop_image 资产。上游：「项目立项」或「剧本深化」creation_id 端口。下游：道具图由「组装分镜提示词」自动合并为【image2】参考图（按项目读库，无需连线）；creation_id → 后续任意节点",
+      "execution_domain": "process",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "补充描述",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "prop_ids",
+          "label": "道具ID列表",
+          "type": "json"
+        },
+        {
+          "id": "props",
+          "label": "道具清单",
+          "type": "json"
+        },
+        {
+          "id": "images",
+          "label": "道具图",
+          "type": "any"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "mode",
+          "label": "资产来源",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_props",
+          "label": "道具数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "generate_images",
+          "label": "生成道具图",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "open_prompt_assemble",
+          "label": "提示词组装",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_prompt",
+          "label": "画风补充提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "image_interface",
+          "label": "生图接口",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/enabled"
+        },
+        {
+          "key": "image_model",
+          "label": "生图模型",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/models-for-node?mode=txt2img"
+        },
+        {
+          "key": "image_resolution",
+          "label": "出图分辨率",
+          "type": "api-select",
+          "apiEndpoint": "/api/imagegen-interfaces/{image_interface}/param-options?model={image_model}"
+        },
+        {
+          "key": "negative_prompt",
+          "label": "反向提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_extract",
+      "name": "资产自动提取",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【可选捷径：替代「人物/场景/道具」三个节点】：从格式化剧本一次性提取人物/场景/道具，按名去重入库（同名复用更新，新增写入一级资产表）。上游：「剧本深化」creation_id 端口（章节剧本已格式化后提取效果最佳）。下游：与人物/场景/道具节点相同——产物由「分镜首尾帧」「组装分镜提示词」按项目读库自动取用",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "补充剧本",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "character_ids",
+          "label": "人物ID列表",
+          "type": "json"
+        },
+        {
+          "id": "scene_ids",
+          "label": "场景ID列表",
+          "type": "json"
+        },
+        {
+          "id": "prop_ids",
+          "label": "道具ID列表",
+          "type": "json"
+        },
+        {
+          "id": "characters",
+          "label": "人物清单",
+          "type": "json"
+        },
+        {
+          "id": "scenes",
+          "label": "场景清单",
+          "type": "json"
+        },
+        {
+          "id": "props",
+          "label": "道具清单",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "mode",
+          "label": "提取模式",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_prompt",
+      "name": "生成提示词",
+      "category": "agi_asset",
+      "description": "AI 漫剧·资产链【可选：提示词精修，不接也能跑】：把资产描述结合整体画风生成 final_prompt 写入库（可调试/可人工改）；资产类型选「分镜」时生成 image_prompt 供「分镜首尾帧」优先取用。上游：资产创作完成后接 creation_id（可选 ids 指定部分资产；分镜用 chapter_id/chapter_ids）。下游：提示词写回资产/分镜记录，生图节点按库自动取用（无需连线）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "ids",
+          "label": "资产ID列表(可选)",
+          "type": "json",
+          "required": null
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID(分镜用)",
+          "type": "text",
+          "required": null
+        },
+        {
+          "id": "chapter_ids",
+          "label": "多章节ID列表(分镜用)",
+          "type": "json",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "asset_type",
+          "label": "资产类型",
+          "type": "text"
+        },
+        {
+          "id": "ids",
+          "label": "资产ID列表",
+          "type": "json"
+        },
+        {
+          "id": "final_prompts",
+          "label": "提示词结果",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "asset_type",
+          "label": "资产类型",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_prompt",
+          "label": "画风补充提示词",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "chapter_ids",
+          "label": "章节ID列表（资产类型=分镜时生效，留空=全项目）",
+          "type": "text",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}

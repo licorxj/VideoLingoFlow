@@ -1,0 +1,334 @@
+{
+  "schema_version": "1.0",
+  "category": "agi_story",
+  "count": 4,
+  "nodes": [
+    {
+      "id": "agi_project",
+      "name": "项目立项·剧本创作",
+      "category": "agi_story",
+      "description": "AI 漫剧·第1步·剧本链【链路入口】：创建创作项目并用 LLM 打好故事骨架（世界观/大纲/总剧本），产出 creation_id 贯穿下游全部节点。上游：无（创意可从「输入」节点接 text 端口或在本节点填写）。下游：creation_id 端口 → 接「剧本深化」（推荐下一步）；资产链与章节剧本各节点也都从它接 creation_id",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "text",
+          "label": "创意/要求",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "project",
+          "label": "项目骨架",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "browse_project",
+          "label": "浏览项目",
+          "type": "button",
+          "apiEndpoint": null
+        },
+        {
+          "key": "project_name",
+          "label": "项目名称",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "style_preset",
+          "label": "风格预设",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/style-presets"
+        },
+        {
+          "key": "art_style_custom",
+          "label": "自定义画风",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "genre_tags",
+          "label": "类型标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_tags",
+          "label": "画风标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "audience_tags",
+          "label": "受众标签",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "video_aspect_ratio",
+          "label": "视频比例(尺寸)",
+          "type": "select",
+          "apiEndpoint": null
+        },
+        {
+          "key": "outline_prompt",
+          "label": "创意与要求",
+          "type": "textarea",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_deepen",
+      "name": "剧本深化",
+      "category": "agi_story",
+      "description": "AI 漫剧·第2步·剧本链【推荐主路径】：把项目骨架深化为严格格式化的设定书并入库——剧本简介、各章节内容规划(建章)、人物设计提炼(同名提炼/新增)、画风元素锁定(写入骨架供下游生图取用)。上游：「项目立项」creation_id 端口。下游：creation_id 端口 → 「人物资产创作/人物音色生产/场景资产创作/道具资产创作」（并行）与「章节剧本」；用本节点建好章节后，「章节剧本」节点可省略",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "额外要求",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "bible",
+          "label": "剧本设定书",
+          "type": "json"
+        },
+        {
+          "id": "synopsis",
+          "label": "剧本简介",
+          "type": "text"
+        },
+        {
+          "id": "style_bible",
+          "label": "画风锁定",
+          "type": "text"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_chapters",
+          "label": "章节数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_characters",
+          "label": "人物数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "art_style_input",
+          "label": "画风人工指定",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "extra_requirements",
+          "label": "额外要求",
+          "type": "textarea",
+          "apiEndpoint": null
+        },
+        {
+          "key": "require_screenplay",
+          "label": "强制格式化剧本",
+          "type": "toggle",
+          "apiEndpoint": null
+        },
+        {
+          "key": "replace_chapters",
+          "label": "重置章节规划",
+          "type": "toggle",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_chapter",
+      "name": "章节剧本",
+      "category": "agi_story",
+      "description": "AI 漫剧·第3步·剧本链【「剧本深化」已建章时可省略】：为创作项目生成若干章节（标题/原文/简述）并写入。上游：「项目立项/剧本深化」creation_id 端口。下游：chapter_id 端口 → 「分镜剧本」chapter_id 端口（推荐下一步）",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "章节指引",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "creation_id",
+          "label": "创作项目ID",
+          "type": "text"
+        },
+        {
+          "id": "chapter_id",
+          "label": "章节ID",
+          "type": "text"
+        },
+        {
+          "id": "chapter_ids",
+          "label": "章节ID列表",
+          "type": "json"
+        },
+        {
+          "id": "chapters",
+          "label": "章节内容",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_chapters",
+          "label": "章节数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "chapter_title",
+          "label": "首章标题(可选)",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force",
+          "label": "强制重生成",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    },
+    {
+      "id": "agi_shot",
+      "name": "分镜剧本",
+      "category": "agi_story",
+      "description": "AI 漫剧·第4步·剧本链【分镜链的起点】：为章节生成分镜（出场人物/场景/对话/音效设计）并写入。上游：「章节剧本」（或剧本深化建好的章节）chapter_id 端口。下游：chapter_id 端口 → 「组装分镜提示词/分镜首尾帧/分镜视频制作/分镜配音/分镜导出」的章节ID(批处理)端口；shot_ids → 单分镜处理时接各节点「分镜ID(单个)」",
+      "execution_domain": "thread",
+      "inputs": [
+        {
+          "id": "chapter_id",
+          "label": "章节ID",
+          "type": "any",
+          "required": null
+        },
+        {
+          "id": "text",
+          "label": "分镜指引",
+          "type": "text",
+          "required": null
+        }
+      ],
+      "outputs": [
+        {
+          "id": "chapter_id",
+          "label": "章节ID",
+          "type": "text"
+        },
+        {
+          "id": "shot_ids",
+          "label": "分镜ID列表",
+          "type": "json"
+        },
+        {
+          "id": "shots",
+          "label": "分镜内容",
+          "type": "json"
+        }
+      ],
+      "config_fields": [
+        {
+          "key": "creation_id",
+          "label": "创作项目",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/list"
+        },
+        {
+          "key": "chapter_id",
+          "label": "章节",
+          "type": "api-select",
+          "apiEndpoint": "/api/creation/{creation_id}/chapters"
+        },
+        {
+          "key": "llm_model",
+          "label": "LLM 模型",
+          "type": "text",
+          "apiEndpoint": null
+        },
+        {
+          "key": "num_shots",
+          "label": "分镜数量",
+          "type": "number",
+          "apiEndpoint": null
+        },
+        {
+          "key": "force",
+          "label": "强制重生成",
+          "type": "switch",
+          "apiEndpoint": null
+        }
+      ]
+    }
+  ]
+}
