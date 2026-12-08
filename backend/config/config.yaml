@@ -57,7 +57,7 @@ pi:
   enabled: true
   node_path: ""
   cli_path: ""
-  session_root: "data/workspace/pi-sessions"
+  session_root: "agent/data/sessions"
   max_sessions: 8
   prompt_timeout: 30
   idle_timeout: 1800
@@ -106,7 +106,7 @@ video:
   # 编码速度预设 (x264: medium/fast/faster/veryfast/slow 等)
   encode_preset: "medium"
   # 显卡加速 (NVIDIA NVENC)，开启后使用 h264_nvenc 编码
-  gpu_accel: true
+  gpu_accel: false
   # ffmpeg 编码/混音超时时间（秒）
   ffmpeg_timeout: 800
   target_lufs: -14

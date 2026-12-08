@@ -494,19 +494,6 @@
       "type": "bezier",
       "animated": true,
       "style": {
-        "stroke": "#22d3ee",
-        "strokeWidth": 2
-      },
-      "source": "node_1_1788210642763",
-      "sourceHandle": "out-text",
-      "target": "node_3_1788217809490",
-      "targetHandle": "in-image",
-      "id": "xy-edge__node_1_1788210642763out-text-node_3_1788217809490in-image"
-    },
-    {
-      "type": "bezier",
-      "animated": true,
-      "style": {
         "stroke": "#facc15",
         "strokeWidth": 2
       },

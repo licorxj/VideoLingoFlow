@@ -1,14 +1,14 @@
 {
   "id": "1715b8c78c7c",
-  "name": "音乐MV创作",
-  "description": "下载-分离-失败-创作MV",
+  "name": "音乐+封面+MV创作",
+  "description": "音乐+封面+MV创作",
   "nodes": [
     {
       "id": "node_1_1792280596747",
       "type": "workflow",
       "position": {
-        "x": 3420,
-        "y": 1485
+        "x": 2685,
+        "y": 1305
       },
       "data": {
         "nodeType": "input",
@@ -56,305 +56,456 @@
       "dragHandle": ".wf-node-drag-handle"
     },
     {
-      "id": "node_1_1792367064859",
+      "id": "node_9_1794003369219",
       "type": "workflow",
       "position": {
-        "x": 4110,
-        "y": 1185
+        "x": 3255,
+        "y": 1230
       },
       "selected": false,
       "data": {
-        "nodeType": "audio_multitrack_preview",
-        "label": "音频多轨预览",
+        "nodeType": "text_input",
+        "label": "文本输入框",
         "config": {
-          "sync_play": true,
-          "solo_mode": false
+          "text": "一首表达人生不如意，但是依然豁达的歌曲。前半段以钢琴独奏，缓慢进入，"
         },
         "status": "completed",
+        "disableExecute": false,
+        "note": "音乐描述",
         "progress": 100,
         "message": "Completed",
         "outputs": {
-          "audio1": "Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\input_audio.mp3"
+          "text": "一首表达人生不如意，但是依然豁达的歌曲。前半段以钢琴独奏，缓慢进入，"
         },
         "error": "",
-        "disableExecute": false,
         "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 354
+        "height": 332
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
     },
     {
-      "id": "node_2_1792367212713",
+      "id": "node_10_1794003471596",
       "type": "workflow",
       "position": {
-        "x": 4665,
-        "y": 1725
+        "x": 4530,
+        "y": 1470
       },
-      "selected": false,
       "data": {
-        "nodeType": "audio_multitrack_preview",
-        "label": "音频多轨预览",
+        "nodeType": "music_prompt_optimizer",
+        "label": "音乐提示词优化",
         "config": {
-          "sync_play": true,
-          "solo_mode": false
+          "custom_description": "",
+          "platform": "ace",
+          "instrumental": false,
+          "vocal_language": "zh",
+          "singer_gender": "female",
+          "llm_model": "vlf-agent",
+          "temperature": "0.7"
         },
         "status": "completed",
         "disableExecute": false,
         "progress": 100,
         "message": "Completed",
         "outputs": {
-          "audio1": "output/vocals_node_4_1792367483674.wav",
-          "audio2": "output/background_node_4_1792367483674.wav"
+          "prompt_zh": "一首细腻的华语流行抒情曲，72 BPM，4/4，A小调。前段以缓慢的钢琴独奏进入，女声用平静叙事的质感演唱；副歌之后逐渐加入温暖弦乐、低音提琴与极轻的打击乐，情绪从人生不如意的隐忍惆怅，转向豁达释然与温柔坚定。人声清晰温润，旋律流畅留白，副歌具有记忆点和治愈感。",
+          "prompt_en": "An intimate Mandarin pop ballad, 72 BPM, 4/4, A minor. It opens slowly with solo piano, followed by a clear warm female vocal delivering calm, storytelling verses. After the first chorus, warm strings, upright bass and very subtle percussion gradually join. The mood moves from quiet melancholy over life's frustrations to open-minded acceptance, gentle resilience and hope. Sincere, spacious, lyrical and uplifting.",
+          "params": "cache\\musicgen\\node_10_1794003471596_prompt_params.json",
+          "lyrics": "[Intro]\n\n[Verse 1]\n街角的灯又亮了\n照不亮所有苦涩\n计划总被风改写\n脚印在雨中浅了\n\n[Pre-Chorus]\n可是我还能笑着\n把得失轻轻折成纸鹤\n\n[Chorus]\n人生总有云遮月色\n心头仍有万里清河\n遗憾若来敲门\n我便温酒对坐\n风雨再大也好好活\n\n[Verse 2]\n旧梦碎了就碎了\n掌心还留着余热\n路走远了才懂得\n平凡也是种辽阔\n\n[Pre-Chorus]\n有些花不开也值得\n至少春天曾路过我\n\n[Chorus]\n人生总有云遮月色\n心头仍有万里清河\n遗憾若来敲门\n我便温酒对坐\n风雨再大也好好活\n\n[Bridge]\n不争朝夕 不问因果\n一步一程都算收获\n夜色再长 抱紧星火\n等天亮了 继续唱歌\n\n[Chorus]\n人生总有云遮月色\n心头仍有万里清河\n遗憾若来敲门\n我便温酒对坐\n风雨再大也好好活\n\n[Outro]\n风声渐渐温和\n我和生活温柔握手而过"
         },
         "error": "",
-        "workbench_url": ""
-      },
-      "measured": {
-        "width": 420,
-        "height": 441
-      },
-      "dragHandle": ".wf-node-drag-handle",
-      "dragging": false
-    },
-    {
-      "id": "node_4_1792367483674",
-      "type": "workflow",
-      "position": {
-        "x": 4095,
-        "y": 1650
-      },
-      "selected": false,
-      "data": {
-        "nodeType": "vocal_separation",
-        "label": "人声分离",
-        "config": {
-          "method": "demucs",
-          "model": "htdemucs_6s",
-          "format": "wav"
-        },
-        "status": "completed",
-        "disableExecute": false,
-        "progress": 100,
-        "message": "Completed",
-        "outputs": {
-          "audio": "output/vocals_node_4_1792367483674.wav",
-          "background": "output/background_node_4_1792367483674.wav"
-        },
-        "error": "",
+        "workbench_url": "",
         "logLines": [
-          "[step_worker] start node_type=vocal_separation node_id=node_4_1792367483674 pid=35888",
-          "[step_worker] step instance created: StepVocalSeparation",
-          "[step_worker] step_inputs keys=['audio']",
-          "[step_worker] node_config keys=['method', 'model', 'format']",
-          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76, kwargs=['callback', 'cancel_callback'])",
-          "[VocalSeparation] Using upstream audio: Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\input_audio.mp3",
-          "[step_worker] step.run returned, result keys=['artifacts', 'outputs', 'output_vocals', 'output_background']",
-          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_4_1792367483674_result.json, exiting 0"
-        ],
-        "workbench_url": ""
-      },
-      "measured": {
-        "width": 420,
-        "height": 418
-      },
-      "dragging": false,
-      "dragHandle": ".wf-node-drag-handle"
-    },
-    {
-      "id": "node_8_1792370238082",
-      "type": "workflow",
-      "position": {
-        "x": 5325,
-        "y": 1740
-      },
-      "selected": false,
-      "data": {
-        "nodeType": "asr",
-        "label": "语音识别 (ASR)",
-        "config": {
-          "engine": "moss",
-          "language": "zh",
-          "model": "openmoss/MOSS-Transcribe-Diarize",
-          "compute_type": "",
-          "batch_size": 0,
-          "word_timestamps": true,
-          "vad_onset": 0.5,
-          "vad_offset": 0.363,
-          "hotwords_enabled": false,
-          "hotwords": "",
-          "post_vad": true,
-          "post_alignment": true,
-          "post_diarization": false
-        },
-        "status": "completed",
-        "disableExecute": false,
-        "progress": 100,
-        "message": "Completed",
-        "outputs": {
-          "subtitle": "cache/asr_result_node_8_1792370238082.json"
-        },
-        "error": "",
-        "logLines": [
-          "[Punctuation] sherpa-onnx 恢复标点：110 段",
-          "[ASRBase._apply_punctuation] processor.restore done",
-          "[ASRBase._apply_punctuation] END",
-          "[Pipeline.PUNC] <<< END",
-          "[Pipeline] all stages done",
-          "[ASR PostProcess] Post-processing complete, segments=110",
+          "[step_worker] step instance created: S_MusicPromptOptimizer",
+          "[step_worker] step_inputs keys=['text']",
+          "[step_worker] node_config keys=['custom_description', 'platform', 'instrumental', 'vocal_language', 'singer_gender', 'llm_model', 'temperature']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76, kwargs=['callback'])",
+          "[LLM] direct (step=music_prompt_optimizer, strategy=vlf-agent, stream=False, response_json=True, timeout=300s, prompt_chars=5125)",
+          "[LLM] direct ok (step=music_prompt_optimizer, elapsed=43.2s)",
           "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
-          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_8_1792370238082_result.json, exiting 0"
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_10_1794003471596_result.json, exiting 0"
+        ]
+      },
+      "measured": {
+        "width": 420,
+        "height": 598
+      },
+      "selected": false,
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_11_1794004044647",
+      "type": "workflow",
+      "position": {
+        "x": 5310,
+        "y": 1155
+      },
+      "data": {
+        "nodeType": "step_music_txt2music",
+        "label": "免费AI音乐-文生音乐",
+        "config": {
+          "api_type": "cloud",
+          "model": "",
+          "custom_prompt": "",
+          "custom_lyrics": "",
+          "lm_optimize": true,
+          "thinking": false,
+          "batch_size": "2",
+          "duration": "30",
+          "time_signature": "",
+          "audio_format": "mp3",
+          "poll_timeout": 900
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "params": "cache\\musicgen\\node_11_1794004044647_params.json",
+          "audio_1": "cache\\music\\An_intimate_Man_node_11_1794004044647_1.mp3",
+          "audio_2": "cache\\music\\An_intimate_Man_node_11_1794004044647_2.mp3"
+        },
+        "error": "",
+        "logLines": [
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_11_1794004044647_result.json, exiting 0",
+          "[step_worker] start node_type=step_music_txt2music node_id=node_11_1794004044647 pid=137736",
+          "[step_worker] step instance created: S_StepMusicTxt2Music",
+          "[step_worker] step_inputs keys=['text', 'lyrics']",
+          "[step_worker] node_config keys=['api_type', 'model', 'custom_prompt', 'custom_lyrics', 'lm_optimize', 'thinking', 'batch_size', 'duration', 'time_signature', 'audio_format', 'poll_timeout']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76, kwargs=['callback', 'cancel_callback'])",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_11_1794004044647_result.json, exiting 0"
         ],
-        "note": "歌词获取",
+        "disableExecute": false,
         "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 507
-      },
-      "dragHandle": ".wf-node-drag-handle",
-      "dragging": false
-    },
-    {
-      "id": "node_3_1792435455406",
-      "type": "workflow",
-      "position": {
-        "x": 5880,
-        "y": 1890
+        "height": 931
       },
       "selected": false,
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "n_mw61853q_6h91w",
+      "type": "workflow",
+      "position": {
+        "x": 4515,
+        "y": 2145
+      },
       "data": {
-        "nodeType": "sentence_split",
-        "label": "句子分割",
+        "nodeType": "music_prompt_optimizer",
+        "label": "音乐提示词优化",
         "config": {
-          "processing_language": "from_input",
-          "max_sentence_length": 30,
-          "use_llm_split": false,
-          "split_sentence_ends": false,
-          "split_clause_breaks": false,
-          "merge_min_duration": 0.5,
-          "merge_max_gap": 0.5,
-          "pause_split_threshold": 1,
-          "split_on_speaker": false,
-          "merge_short_enabled": false,
-          "merge_gap_enabled": false,
-          "pause_split_enabled": true
+          "custom_description": "",
+          "platform": "suno",
+          "instrumental": false,
+          "vocal_language": "zh",
+          "singer_gender": "female",
+          "llm_model": "vlf-agent",
+          "temperature": "0.7"
         },
         "status": "completed",
         "disableExecute": false,
         "progress": 100,
         "message": "Completed",
         "outputs": {
-          "subtitle": "cache/sentences_node_3_1792435455406.json",
-          "text": "cache/sentences_text_node_3_1792435455406.txt"
+          "prompt_zh": "感性中文流行抒情，苦涩却坚韧豁达，富有哲思，钢琴独奏温柔开篇，前半段简约以钢琴为主，后半段温暖弦乐与轻刷鼓点进入，清澈温柔女声，慢速，72 BPM，内敛精致制作质感",
+          "prompt_en": "emotional Chinese pop ballad, bittersweet yet resilient and uplifting, philosophical mood, gentle solo piano opening, sparse piano-driven first half, warm strings and soft brushed drums entering later, tender clear female vocals, slow tempo, 72 BPM, intimate polished production",
+          "params": "cache\\musicgen\\n_mw61853q_6h91w_prompt_params.json",
+          "lyrics": "[Intro]\n[Instrumental Break]\n\n[Verse 1]\n[whispered]\n街角的灯 又暗了一格\n未寄出的梦 在心里搁着\n人潮推着我走 从不多说什么\n有些伤痛 慢慢学会了沉默\n\n[Pre-Chorus]\n风把云吹散 天空没有塌\n原来失去 也能是一种回答\n(ooh)\n\n[Chorus]\n就算人生 十有八九不如意\n我也愿意 把风雨笑成回忆\n遗憾像茶 苦过后才有甘怡\n心宽一寸 路就宽出去\n平凡的我 也有平凡的天地\n\n[Verse 2]\n旧的愿望 换了新的颜色\n迷路的夜里 还有星光陪着\n不和命运计较 谁又能奈我何\n一杯淡水 喝出风波后的乐\n\n[Pre-Chorus]\n风把云吹散 天空没有塌\n原来失去 也能是一种回答\n(ooh)\n\n[Chorus]\n就算人生 十有八九不如意\n我也愿意 把风雨笑成回忆\n遗憾像茶 苦过后才有甘怡\n心宽一寸 路就宽出去\n平凡的我 也有平凡的天地\n\n[Bridge]\n[powerful vocals]\n走过泥泞 才懂柔软的代价\n擦过眼泪 才懂笑容的潇洒\n(oh, oh)\n等风来的时候 就随风吧\n放不下 也可以学着放下\n\n[Chorus]\n就算人生 十有八九不如意\n我也愿意 把风雨笑成回忆\n遗憾像茶 苦过后才有甘怡\n心宽一寸 路就宽出去\n平凡的我 也有平凡的天地\n\n[Outro]\n风把云吹散 天空很宽\n(嗯，会好的)\n[Fade Out]"
         },
         "error": "",
-        "workbench_url": ""
+        "workbench_url": "",
+        "logLines": [
+          "[step_worker] step instance created: S_MusicPromptOptimizer",
+          "[step_worker] step_inputs keys=['text']",
+          "[step_worker] node_config keys=['custom_description', 'platform', 'instrumental', 'vocal_language', 'singer_gender', 'llm_model', 'temperature']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76, kwargs=['callback'])",
+          "[LLM] direct (step=music_prompt_optimizer, strategy=vlf-agent, stream=False, response_json=True, timeout=300s, prompt_chars=4668)",
+          "[LLM] direct ok (step=music_prompt_optimizer, elapsed=75.5s)",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_n_mw61853q_6h91w_result.json, exiting 0"
+        ]
       },
       "measured": {
         "width": 420,
-        "height": 600
+        "height": 598
       },
+      "selected": false,
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_1_1794066133270",
+      "type": "workflow",
+      "position": {
+        "x": 5160,
+        "y": 2265
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "text_concat",
+        "label": "文本拼接",
+        "config": {
+          "custom_text": "lyrics：",
+          "order_1": "input1",
+          "order_2": "custom",
+          "order_3": "input2",
+          "separator": "newline",
+          "custom_separator": ""
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "text": "output/text_concat_node_1_1794066133270.txt"
+        },
+        "error": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 424
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_3_1794066633486",
+      "type": "workflow",
+      "position": {
+        "x": 5970,
+        "y": 1485
+      },
+      "data": {
+        "nodeType": "step_music_natural",
+        "label": "免费AI音乐-自然语言创作",
+        "config": {
+          "api_type": "cloud",
+          "model": "acemusic/acestep-v1.5-xl-turbo",
+          "custom_prompt": "",
+          "custom_lyrics": "",
+          "lm_optimize": true,
+          "thinking": true,
+          "batch_size": "2",
+          "duration": 180,
+          "time_signature": "",
+          "audio_format": "mp3",
+          "poll_timeout": 900,
+          "vocal_language": "zh"
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "params": "cache\\musicgen\\node_3_1794066633486_params.json",
+          "audio_1": "cache\\music\\emotional_Chine_node_3_1794066633486_1.mp3",
+          "audio_2": "cache\\music\\emotional_Chine_node_3_1794066633486_2.mp3"
+        },
+        "error": "",
+        "logLines": [
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_3_1794066633486_result.json, exiting 0",
+          "[step_worker] start node_type=step_music_natural node_id=node_3_1794066633486 pid=25140",
+          "[step_worker] step instance created: S_StepMusicNatural",
+          "[step_worker] step_inputs keys=['text']",
+          "[step_worker] node_config keys=['api_type', 'model', 'custom_prompt', 'custom_lyrics', 'lm_optimize', 'thinking', 'batch_size', 'duration', 'time_signature', 'audio_format', 'poll_timeout', 'vocal_language']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76, kwargs=['callback', 'cancel_callback'])",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76\\cache\\.step_node_3_1794066633486_result.json, exiting 0"
+        ]
+      },
+      "measured": {
+        "width": 420,
+        "height": 841
+      },
+      "selected": false,
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_4_1794068248266",
+      "type": "workflow",
+      "position": {
+        "x": 3390,
+        "y": 1695
+      },
+      "data": {
+        "nodeType": "pi_agent",
+        "label": "小pi通用智能体",
+        "config": {
+          "inputCount": 1,
+          "outputCount": 2,
+          "skills": [
+            "ai-song-writer"
+          ],
+          "mcps": [],
+          "docs_path": "",
+          "external_doc": "",
+          "persona": "你是本项目的工作流节点执行者，执行我要求的任务，并按照需要输出产物。本次执行的任务是：使用skill帮我写歌，输出歌曲的详细参数即可。输入即为用户的写歌需求描述",
+          "output_items": [
+            {
+              "port": "输出1",
+              "type": "text",
+              "desc": "歌曲设计prompt"
+            },
+            {
+              "port": "输出2",
+              "type": "text",
+              "desc": "过程说明"
+            }
+          ]
+        },
+        "status": "running",
+        "disableExecute": false,
+        "progress": 50,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "logLines": [
+          "[step_worker] start node_type=pi_agent node_id=node_4_1794068248266 pid=129036",
+          "[step_worker] step instance created: S_PiAgent",
+          "[step_worker] step_inputs keys=['input_1']",
+          "[step_worker] node_config keys=['inputCount', 'outputCount', 'skills', 'mcps', 'docs_path', 'external_doc', 'persona', 'output_items']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3c7946ec9911442f8b43ced8c43adc76, kwargs=['callback', 'cancel_callback'])"
+        ]
+      },
+      "measured": {
+        "width": 420,
+        "height": 692
+      },
+      "selected": true,
+      "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
     }
   ],
   "edges": [
     {
       "source": "node_1_1792280596747",
-      "sourceHandle": "out-audio",
-      "target": "node_1_1792367064859",
-      "targetHandle": "in-audio1",
+      "sourceHandle": "out-no_input",
+      "target": "node_9_1794003369219",
+      "targetHandle": "in-any",
       "type": "bezier",
       "style": {
-        "stroke": "#10b981",
+        "stroke": "#6b7280",
         "strokeWidth": 2,
         "strokeDasharray": "6 3"
       },
-      "id": "xy-edge__node_1_1792280596747out-audio-node_1_1792367064859in-audio1",
-      "selected": false,
-      "animated": false
-    },
-    {
-      "source": "node_1_1792280596747",
-      "sourceHandle": "out-audio",
-      "target": "node_4_1792367483674",
-      "targetHandle": "in-audio",
-      "type": "bezier",
-      "style": {
-        "stroke": "#10b981",
-        "strokeWidth": 2,
-        "strokeDasharray": "6 3"
-      },
-      "id": "xy-edge__node_1_1792280596747out-audio-node_4_1792367483674in-audio",
-      "selected": false,
-      "animated": false
+      "id": "xy-edge__node_1_1792280596747out-no_input-node_9_1794003369219in-any"
     },
     {
       "type": "bezier",
       "style": {
-        "stroke": "#10b981",
+        "stroke": "#8b5cf6",
         "strokeWidth": 2,
         "strokeDasharray": "6 3"
       },
-      "source": "node_4_1792367483674",
-      "sourceHandle": "out-audio",
-      "target": "node_2_1792367212713",
-      "targetHandle": "in-audio1",
-      "id": "xy-edge__node_4_1792367483674out-audio-node_2_1792367212713in-audio1",
+      "source": "node_9_1794003369219",
+      "sourceHandle": "out-text",
+      "target": "node_10_1794003471596",
+      "targetHandle": "in-text",
+      "id": "xy-edge__node_9_1794003369219out-text-node_10_1794003471596in-text"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_10_1794003471596",
+      "sourceHandle": "out-prompt_en",
+      "target": "node_11_1794004044647",
+      "targetHandle": "in-text",
+      "id": "xy-edge__node_10_1794003471596out-prompt_en-node_11_1794004044647in-text"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_10_1794003471596",
+      "sourceHandle": "out-lyrics",
+      "target": "node_11_1794004044647",
+      "targetHandle": "in-lyrics",
+      "id": "xy-edge__node_10_1794003471596out-lyrics-node_11_1794004044647in-lyrics"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_9_1794003369219",
+      "sourceHandle": "out-text",
+      "target": "n_mw61853q_6h91w",
+      "targetHandle": "in-text",
+      "id": "n_mw61853q_7vjmn",
       "selected": false,
       "animated": false
     },
     {
       "type": "bezier",
       "style": {
-        "stroke": "#10b981",
+        "stroke": "#8b5cf6",
         "strokeWidth": 2,
         "strokeDasharray": "6 3"
       },
-      "source": "node_4_1792367483674",
-      "sourceHandle": "out-background",
-      "target": "node_2_1792367212713",
-      "targetHandle": "in-audio2",
-      "id": "xy-edge__node_4_1792367483674out-background-node_2_1792367212713in-audio2",
-      "selected": false,
-      "animated": false
+      "source": "n_mw61853q_6h91w",
+      "sourceHandle": "out-prompt_en",
+      "target": "node_1_1794066133270",
+      "targetHandle": "in-input1",
+      "id": "xy-edge__n_mw61853q_6h91wout-prompt_en-node_1_1794066133270in-input1"
     },
     {
-      "source": "node_2_1792367212713",
-      "sourceHandle": "out-audio1",
-      "target": "node_8_1792370238082",
-      "targetHandle": "in-asr_audio",
       "type": "bezier",
       "style": {
-        "stroke": "#10b981",
+        "stroke": "#8b5cf6",
         "strokeWidth": 2,
         "strokeDasharray": "6 3"
       },
-      "id": "xy-edge__node_2_1792367212713out-audio1-node_8_1792370238082in-asr_audio",
-      "selected": false,
-      "animated": false
+      "source": "n_mw61853q_6h91w",
+      "sourceHandle": "out-lyrics",
+      "target": "node_1_1794066133270",
+      "targetHandle": "in-input2",
+      "id": "xy-edge__n_mw61853q_6h91wout-lyrics-node_1_1794066133270in-input2"
     },
     {
-      "source": "node_8_1792370238082",
-      "sourceHandle": "out-subtitle",
-      "target": "node_3_1792435455406",
-      "targetHandle": "in-subtitle",
       "type": "bezier",
       "style": {
-        "stroke": "#6366f1",
+        "stroke": "#8b5cf6",
         "strokeWidth": 2,
         "strokeDasharray": "6 3"
       },
-      "id": "xy-edge__node_8_1792370238082out-subtitle-node_3_1792435455406in-subtitle",
-      "selected": false,
-      "animated": false
+      "source": "node_1_1794066133270",
+      "sourceHandle": "out-text",
+      "target": "node_3_1794066633486",
+      "targetHandle": "in-text",
+      "id": "xy-edge__node_1_1794066133270out-text-node_3_1794066633486in-text"
+    },
+    {
+      "type": "bezier",
+      "animated": true,
+      "style": {
+        "stroke": "#ff0099",
+        "strokeWidth": 2
+      },
+      "source": "node_9_1794003369219",
+      "sourceHandle": "out-text",
+      "target": "node_4_1794068248266",
+      "targetHandle": "in-input_1",
+      "id": "xy-edge__node_9_1794003369219out-text-node_4_1794068248266in-input_1"
     }
   ],
   "type": "user",
   "createdAt": "2026-10-18T07:44:59",
-  "updatedAt": "2026-10-26T06:06:24",
-  "revision": 82
+  "updatedAt": "2026-11-08T00:23:59",
+  "revision": 120
 }

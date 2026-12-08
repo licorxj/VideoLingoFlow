@@ -7,6 +7,8 @@ import uuid
 from collections import deque
 from typing import Any, Awaitable, Callable
 
+from agent import paths as agent_paths
+
 from .models import PiSessionInfo
 
 
@@ -49,7 +51,6 @@ class PiRpcClient:
         self._waiters: dict[str, asyncio.Future[dict[str, Any]]] = {}
         self._write_lock = asyncio.Lock()
         self._prompt_lock = asyncio.Lock()
-        self._event_queue: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=200)
         self._event_history: deque[dict[str, Any]] = deque(maxlen=200)
         self._stderr_tail: deque[str] = deque(maxlen=40)
         self._closed = False
@@ -70,6 +71,9 @@ class PiRpcClient:
         if not os.path.isfile(self._cli_path):
             raise PiRpcError(f"Pi CLI not built: {self._cli_path}")
         os.makedirs(self._session_dir, exist_ok=True)
+        # Pi CLI 的 --tools 是 allowlist：阶段 3 扩展注册的 vlf_* 工具也必须
+        # 显式列入，否则会被 --no-extensions + allowlist 一并禁用。
+        cli_tools = list(dict.fromkeys([*self.info.tools, "vlf_tools", "vlf_invoke"]))
         args = [
             self._node_path,
             self._cli_path,
@@ -82,19 +86,22 @@ class PiRpcClient:
             "--system-prompt",
             self._system_prompt,
             "--tools",
-            ",".join(self.info.tools),
+            ",".join(cli_tools),
             "--session-dir",
             self._session_dir,
             "--no-extensions",
             "--extension",
-            os.path.join(self._project_root, "data", "workspace", "pi-agent-config", "path-policy.mjs"),
+            str(agent_paths.resolve("config") / "path-policy.mjs"),
             "--no-skills",
             "--no-context-files",
             "--no-approve",
         ]
+        vlf_extension = agent_paths.asset_root("mcp") / "vlf-capabilities" / "extension.mjs"
+        if vlf_extension.is_file():
+            args.extend(["--extension", str(vlf_extension)])
         child_env = os.environ.copy()
         child_env["NODE_NO_WARNINGS"] = "1"
-        child_env["PI_CODING_AGENT_DIR"] = os.path.join(self._project_root, "data", "workspace", "pi-agent-config")
+        child_env["PI_CODING_AGENT_DIR"] = str(agent_paths.resolve("config"))
         child_env["VIDEOLINGO_PI_API_KEY"] = self._env.get("OPENAI_API_KEY", "123")
         child_env["PATH"] = self._env.get("PATH") or child_env.get("PATH", "")
         for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "NO_PROXY", "VIDEOLINGO_PI_PATH_POLICY"):
@@ -180,19 +187,13 @@ class PiRpcClient:
         self._seq += 1
         self.info.seq = self._seq
         self._event_history.append(event)
-        try:
-            self._event_queue.put_nowait(event)
-        except asyncio.QueueFull:
-            self._event_queue.get_nowait()
-            self._event_queue.put_nowait(event)
+        # 事件广播改为每订阅者独立队列（见 api/pi_rpc.py::events 的 SSE 出口），
+        # 此处不再维护会被多连接抢占的共享队列。
         await asyncio.gather(*(listener(event) for listener in tuple(self._listeners)), return_exceptions=True)
 
     def subscribe(self, listener: EventListener) -> Callable[[], None]:
         self._listeners.add(listener)
         return lambda: self._listeners.discard(listener)
-
-    async def next_event(self, timeout: float = 30) -> dict[str, Any]:
-        return await asyncio.wait_for(self._event_queue.get(), timeout=timeout)
 
     async def command(self, command: dict[str, Any], timeout: float = 30) -> dict[str, Any]:
         if self._closed or not self._process or not self._process.stdin:
@@ -213,11 +214,20 @@ class PiRpcClient:
         finally:
             self._waiters.pop(request_id, None)
 
-    async def prompt(self, message: str, streaming_behavior: str | None, timeout: float) -> dict[str, Any]:
+    async def prompt(
+        self,
+        message: str,
+        streaming_behavior: str | None,
+        timeout: float,
+        images: list[dict[str, str]] | None = None,
+    ) -> dict[str, Any]:
         async with self._prompt_lock:
             command: dict[str, Any] = {"type": "prompt", "message": message}
             if streaming_behavior:
                 command["streamingBehavior"] = streaming_behavior
+            if images:
+                # CLI RPC 支持 ImageContent[]: {type:"image", mimeType, data(base64)}
+                command["images"] = images
             return await self.command(command, timeout)
 
     async def abort(self, timeout: float = 10) -> dict[str, Any]:

@@ -16,6 +16,7 @@ PROMPT_DIALOGUE_EXTRACT = "voiceforge_dialogue_extract"
 PROMPT_CHAPTER_SPLIT = "voiceforge_chapter_split"
 PROMPT_SCRIPT_ANALYSIS = "voiceforge_script_analysis"
 PROMPT_EMOTION_DESIGN = "voiceforge_emotion_design"
+PROMPT_EMOTION_TAGGING = "voiceforge_emotion_tagging"
 PROMPT_VOICE_PARAMS = "voiceforge_voice_params"
 
 # 每个 AI 能力默认的采样温度（用户在设置页可覆盖）
@@ -25,6 +26,7 @@ DEFAULT_TEMPERATURES = {
     PROMPT_CHAPTER_SPLIT: 0.2,
     PROMPT_SCRIPT_ANALYSIS: 0.3,
     PROMPT_EMOTION_DESIGN: 0.4,
+    PROMPT_EMOTION_TAGGING: 0.3,
     PROMPT_VOICE_PARAMS: 0.2,
 }
 

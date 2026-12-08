@@ -193,7 +193,7 @@ class S_MusicGenBase(BaseStep):
     lyrics_input = False     # 独立歌词输入口（lyrics，提示词与歌词分开接入）
     lyrics_required = False  # 歌词是否必填（纯歌词生音乐模式）
     direct_custom_input = False  # 节点自定义提示词直接优先于连线输入（免开关）
-    pinned_interface = ""    # 专用节点固定接口 id（空 = 按全局默认 / 首个启用解析）
+    pinned_interface = "kieai_music"  # AI音乐Suno 分组节点固定走 KIE 的 Suno 接口（S_StepMusicBase 覆盖为 acestep_music）
     max_audio_outputs = 2    # 音频文件映射的输出端口上限（audio_1 .. audio_N）
 
     # ── BaseStep 接口 ──────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import os
 import re
@@ -9,10 +10,26 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from agent import paths as agent_paths
 from backend.config.config_manager import config
 
 from .client import PiRpcClient, PiRpcError
 from .store import PiSessionStore
+
+
+def _detect_image_mime(data: bytes) -> str | None:
+    """按文件头魔数识别 CLI 支持的图片类型（与 coding-agent/utils/mime.ts 对齐）。"""
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return "image/gif"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    if data[:2] == b"BM":
+        return "image/bmp"
+    return None
 
 
 def _find_node_executable() -> Path:
@@ -78,7 +95,7 @@ class PiSessionManager:
         self._sessions: dict[str, PiRpcClient] = {}
         self._lock = asyncio.Lock()
         self._cleanup_task: asyncio.Task[None] | None = None
-        self._store = PiSessionStore(str(self._root() / "data" / "workspace" / "pi-sessions" / "pi_sessions.db"))
+        self._store = PiSessionStore(str(agent_paths.db_path()))
 
     def _root(self) -> Path:
         return Path(__file__).resolve().parents[2]
@@ -92,11 +109,11 @@ class PiSessionManager:
         状态取值：disabled / missing_runtime / incompatible_runtime /
         missing_dependencies / available。message 给出可操作的中文原因。
         """
-        root = self._root()
         node = str(self._config("node_path", "") or os.getenv("VIDEOLINGO_PI_NODE_PATH", ""))
         cli = str(self._config("cli_path", "") or os.getenv("VIDEOLINGO_PI_CLI_PATH", ""))
         node_path = Path(node) if node else _find_node_executable()
-        cli_path = Path(cli) if cli else root / "thirdparty" / "pi" / "packages" / "coding-agent" / "dist" / "cli.js"
+        # 阶段 4：默认走统一资产目录下的装配产物，未装配时 runtime_root() 自动回退旧目录
+        cli_path = Path(cli) if cli else agent_paths.runtime_root() / "packages" / "coding-agent" / "dist" / "cli.js"
         enabled = bool(self._config("enabled", True))
         checks: dict[str, Any] = {}
         if not enabled:
@@ -119,7 +136,7 @@ class PiSessionManager:
             return {"enabled": True, "status": "incompatible_runtime", "message": f"Node 版本过低（{node_version or '未知'}），Pi 需要 Node >= 22.19", "checks": {"node": True, "cli": True, "node_version": False}, "node_version": node_version, "node_path": str(node_path), "cli_path": str(cli_path), "session_count": len(self._sessions)}
         node_modules = _find_node_modules(cli_path)
         if not node_modules:
-            return {"enabled": True, "status": "missing_dependencies", "message": "Pi 依赖未安装：请在 thirdparty\\pi 目录执行 npm install（或重新运行 start-prod.bat / start-local-prod.bat 自动安装）", "checks": {"node": True, "cli": True, "node_version": True, "dependencies": False}, "node_path": str(node_path), "cli_path": str(cli_path), "session_count": len(self._sessions)}
+            return {"enabled": True, "status": "missing_dependencies", "message": "Pi 依赖未安装：请运行 python agent/scripts/migrate_stage4.py 装配运行时（或在 thirdparty\\pi 执行 npm install 后重新装配）", "checks": {"node": True, "cli": True, "node_version": True, "dependencies": False}, "node_path": str(node_path), "cli_path": str(cli_path), "session_count": len(self._sessions)}
         return {"enabled": True, "status": "available", "message": "Pi 运行环境正常", "checks": {"node": True, "cli": True, "node_version": True, "dependencies": True}, "node_version": node_version, "node_path": str(node_path), "cli_path": str(cli_path), "session_count": len(self._sessions)}
 
     def diagnose(self) -> dict[str, Any]:
@@ -176,16 +193,15 @@ class PiSessionManager:
         return sorted(set(tools))
 
     def settings(self) -> dict[str, Any]:
-        root = self._root()
         defaults = {
             "model_mode": "router",
             "custom_base_url": "",
             "custom_api_key": "",
             "custom_model": "",
             "base_docs_paths": [
-                str(root / "backend" / "config" / "agent" / "project-architecture.md"),
-                str(root / "backend" / "config" / "agent" / "backend-api-catalog.md"),
-                str(root / "backend" / "config" / "agent" / "skills-index.md"),
+                str(agent_paths.resolve("instructions") / "project-architecture.md"),
+                str(agent_paths.resolve("instructions") / "backend-api-catalog.md"),
+                str(agent_paths.resolve("instructions") / "skills-index.md"),
             ],
             "read_blacklist": [],
             "write_blacklist": [],
@@ -281,12 +297,201 @@ class PiSessionManager:
         self._store.set_assistant(assistant_id, result)
         return result
 
+    # ------------------------------------------------------------------ 智能体模板库
+    # 首次使用时写入的内置模板（用户可增删改；删除后不再自动恢复）
+    _BUILTIN_TEMPLATES: list[dict[str, Any]] = [
+        {
+            "id": "tpl-general", "name": "通用助手", "icon": "Bot", "category": "通用",
+            "description": "分析与建议，回答简洁、可操作",
+            "system_prompt": "你是 VideoLingo 项目的通用 AI 助手。回答简洁、准确，优先给出可执行步骤。",
+            "suggestions": ["这个工具收费吗？", "帮我规划一条剪辑工作流", "分析当前任务卡在哪"],
+            "model": "", "builtin": True, "sort_order": 0,
+        },
+        {
+            "id": "tpl-workflow", "name": "工作流编排", "icon": "Workflow", "category": "通用",
+            "description": "拆解节点顺序、依赖与异常处理",
+            "system_prompt": "你是工作流编排助手，熟悉本项目节点链、分步执行与任务投递，请协助设计与排查工作流。",
+            "suggestions": ["帮我拆解一条视频自动化流程", "如何处理失败重试"],
+            "model": "", "builtin": True, "sort_order": 1,
+        },
+        {
+            "id": "tpl-node", "name": "节点开发", "icon": "Code2", "category": "开发",
+            "description": "BaseStep / step_registry 编写与调试",
+            "system_prompt": "你是后端节点开发助手，熟悉 BaseStep、step_registry 与 builtin_node_types，请协助编写与调试节点。",
+            "suggestions": ["设计一个字幕翻译节点", "节点输入输出怎么定义"],
+            "model": "", "builtin": True, "sort_order": 2,
+        },
+        {
+            "id": "tpl-debug", "name": "调试分析", "icon": "Bug", "category": "开发",
+            "description": "基于事件流与日志定位问题，先证据后结论",
+            "system_prompt": "你是调试分析助手。请基于事件流与日志定位问题，先列证据再给结论，避免猜测。",
+            "suggestions": ["任务执行失败怎么排查", "为什么任务一直卡住"],
+            "model": "", "builtin": True, "sort_order": 3,
+        },
+        {
+            "id": "tpl-files", "name": "文件整理", "icon": "FolderTree", "category": "通用",
+            "description": "梳理素材、产物目录与命名规范",
+            "system_prompt": "你是 VideoLingo 文件整理助手。帮助用户规划素材、字幕、音频和导出文件的目录与命名。",
+            "suggestions": ["帮我规划素材目录结构", "导出文件如何命名"],
+            "model": "", "builtin": True, "sort_order": 4,
+        },
+        {
+            "id": "tpl-publish", "name": "作品发布", "icon": "FileArchive", "category": "创作",
+            "description": "多平台标题、简介与发布检查项",
+            "system_prompt": "你是 VideoLingo 作品发布助手。帮助用户准备标题、简介、封面和多平台发布检查项。",
+            "suggestions": ["生成多平台发布检查清单", "帮我写一个视频标题"],
+            "model": "", "builtin": True, "sort_order": 5,
+        },
+        {
+            "id": "tpl-installer", "name": "技能安装", "icon": "Wrench", "category": "开发",
+            "description": "从暂存目录安装 Skill / MCP",
+            "system_prompt": "你是 VideoLingo 技能安装助手。帮助用户从暂存目录安装 Skill 或 MCP，并在安装前询问是项目专用还是系统级别。",
+            "suggestions": ["如何安装一个新 Skill", "MCP 与 Skill 有什么区别"],
+            "model": "", "builtin": True, "sort_order": 6,
+        },
+        {
+            "id": "tpl-team", "name": "组建专家团", "icon": "Users", "category": "创作",
+            "description": "从 SkillHUB 安装并授权专家团",
+            "system_prompt": "你是 VideoLingo 组建专家团助手，专帮用户从 SkillHUB（https://skillhub.cn/skillspackage）安装专家团，并在安装后为一键授权全部成员 Skill。",
+            "suggestions": ["我想安装一个专家团", "安装 prompt 是什么格式？"],
+            "model": "", "builtin": True, "sort_order": 7,
+        },
+    ]
+
+    def _normalize_template(self, item: dict[str, Any]) -> dict[str, Any]:
+        """校验并规范化单条模板，拒绝非法字段。"""
+        import uuid
+
+        def text(key: str, limit: int, default: str = "") -> str:
+            value = item.get(key, default)
+            if not isinstance(value, str) or len(value) > limit:
+                raise PiRpcError(f"Invalid template field: {key}")
+            return value
+
+        suggestions = item.get("suggestions") or []
+        if not isinstance(suggestions, list) or len(suggestions) > 12 or any(not isinstance(s, str) or len(s) > 100 for s in suggestions):
+            raise PiRpcError("Invalid template field: suggestions")
+        name = text("name", 60).strip()
+        if not name:
+            raise PiRpcError("Template name is required")
+        sort_order = item.get("sort_order", 0)
+        if not isinstance(sort_order, (int, float)):
+            raise PiRpcError("Invalid template field: sort_order")
+        return {
+            "id": (text("id", 80).strip() or f"tpl-{uuid.uuid4().hex[:10]}"),
+            "name": name,
+            "icon": text("icon", 40, "Bot").strip() or "Bot",
+            "category": text("category", 30, "通用").strip() or "通用",
+            "description": text("description", 400),
+            "system_prompt": text("system_prompt", 8000),
+            "suggestions": [s.strip() for s in suggestions if s.strip()],
+            "model": text("model", 200),
+            "builtin": bool(item.get("builtin", False)),
+            "sort_order": int(sort_order),
+            "created_at": item.get("created_at") if isinstance(item.get("created_at"), (int, float)) else None,
+        }
+
+    def list_templates(self) -> list[dict[str, Any]]:
+        """列出模板；首次调用（无任何模板且未标记种子）写入内置模板。"""
+        items = self._store.templates()
+        if not items and not self._store.get_settings().get("templates_seeded"):
+            for template in self._BUILTIN_TEMPLATES:
+                self._store.upsert_template(template)
+            self._store.set_setting("templates_seeded", True)
+            items = self._store.templates()
+        return items
+
+    def save_template(self, item: dict[str, Any]) -> dict[str, Any]:
+        return self._store.upsert_template(self._normalize_template(item))
+
+    def delete_template(self, template_id: str) -> dict[str, Any]:
+        if not self._store.delete_template(template_id):
+            raise PiRpcError("Template not found")
+        return {"success": True, "id": template_id}
+
+    def import_templates(self, items: list[dict[str, Any]]) -> dict[str, Any]:
+        if not isinstance(items, list) or len(items) > 500:
+            raise PiRpcError("Invalid template import: expected a list of at most 500 items")
+        normalized = [self._normalize_template(item) for item in items]
+        seen: set[str] = set()
+        for item in normalized:
+            if item["id"] in seen:
+                raise PiRpcError(f"Duplicate template id in import: {item['id']}")
+            seen.add(item["id"])
+        result = self._store.replace_templates(normalized)
+        self._store.set_setting("templates_seeded", True)
+        return {"count": len(result), "templates": result}
+
+    def export_templates(self) -> list[dict[str, Any]]:
+        return self.list_templates()
+
+    # ------------------------------------------------------------------ 智能体工作台（设置 + 对话历史持久化）
+    def studio_agents(self) -> list[dict[str, Any]]:
+        """读取已保存的工作台智能体；把运行态归一为就绪，避免刷新后永远显示「运行中」。"""
+        items = self._store.studio_agents()
+        for item in items:
+            status = str(item.get("status", ""))
+            if status in {"运行中", "正在切换模型…"} or "错误" in status:
+                item["status"] = "就绪"
+        return items
+
+    def _normalize_studio_agent(self, item: dict[str, Any]) -> dict[str, Any]:
+        def s(key: str, limit: int) -> str:
+            value = item.get(key, "")
+            if not isinstance(value, str) or len(value) > limit:
+                raise PiRpcError(f"Invalid studio agent field: {key}")
+            return value
+
+        agent_id = s("agent_id", 100).strip()
+        if not agent_id:
+            raise PiRpcError("Studio agent id is required")
+        for key in ("messages", "events"):
+            if not isinstance(item.get(key, []), list):
+                raise PiRpcError(f"Invalid studio agent field: {key}")
+        config = item.get("config") or {}
+        if not isinstance(config, dict):
+            raise PiRpcError("Invalid studio agent field: config")
+        seq = item.get("seq", 0)
+        if not isinstance(seq, (int, float)):
+            raise PiRpcError("Invalid studio agent field: seq")
+        status = s("status", 200) or "就绪"
+        if status in {"运行中", "正在切换模型…"} or "错误" in status:
+            status = "就绪"
+        return {
+            "agent_id": agent_id,
+            "name": s("name", 120),
+            "preset_id": s("preset_id", 120),
+            "system_prompt": s("system_prompt", 8000),
+            "backend_id": s("backend_id", 60) or "pi",
+            "project_id": s("project_id", 120),
+            "session_id": s("session_id", 120),
+            "model": s("model", 200),
+            "seq": int(seq),
+            "config": config,
+            "messages": item.get("messages") or [],
+            "events": item.get("events") or [],
+            "status": status,
+            "created_at": item.get("created_at") if isinstance(item.get("created_at"), (int, float)) else None,
+        }
+
+    def save_studio_agents(self, items: list[dict[str, Any]]) -> dict[str, Any]:
+        if not isinstance(items, list) or len(items) > 200:
+            raise PiRpcError("Invalid studio agents payload")
+        normalized = [self._normalize_studio_agent(item) for item in items]
+        seen: set[str] = set()
+        for item in normalized:
+            if item["agent_id"] in seen:
+                raise PiRpcError(f"Duplicate studio agent id: {item['agent_id']}")
+            seen.add(item["agent_id"])
+        result = self._store.replace_studio_agents(normalized)
+        return {"count": len(result), "agents": result}
+
     def _integration_candidates(self, kind: str) -> list[Path]:
         """Skill / MCP 的扫描目录（项目内置优先，其后为用户级共享目录）。"""
         root = self._root()
         if kind in ("skill", "skills"):
             return [
-                root / "backend" / "config" / "agent" / "skills",
+                agent_paths.resolve("skills"),
                 Path.home() / ".claude" / "skills",
                 Path.home() / ".codex" / "skills",
                 Path.home() / ".trae" / "skills",
@@ -295,7 +500,7 @@ class PiSessionManager:
             ]
         if kind in ("mcp", "mcps"):
             return [
-                root / "backend" / "config" / "agent" / "mcp",
+                agent_paths.resolve("mcp"),
                 Path.home() / ".claude" / "mcps",
                 Path.home() / ".trae" / "mcps",
                 Path.home() / ".agents" / "mcps",
@@ -306,7 +511,7 @@ class PiSessionManager:
     def scan(self, kind: str) -> list[dict[str, Any]]:
         root = self._root()
         if kind == "docs":
-            directory = root / "backend" / "config" / "agent" / "docs"
+            directory = agent_paths.resolve("instructions")
             return [{"name": path.name, "path": str(path)} for path in sorted(directory.glob("*.md"))] if directory.is_dir() else []
         candidates = self._integration_candidates(kind)
         items: list[dict[str, Any]] = []
@@ -450,11 +655,10 @@ class PiSessionManager:
         category = str(category or "all").lower()
         if category not in {"sessions", "models", "staging", "all"}:
             raise PiRpcError("Unknown cache category")
-        root = self._root()
         result = {"sessions": 0, "models": 0, "staging": 0}
         if category in ("sessions", "all"):
             active = {client.info.session_id for client in self._sessions.values() if not client.info.closed}
-            sessions_root = root / "data" / "workspace" / "pi-sessions"
+            sessions_root = agent_paths.resolve("sessions")
             if sessions_root.is_dir():
                 for entry in sessions_root.iterdir():
                     if entry.name in active:
@@ -472,7 +676,7 @@ class PiSessionManager:
                         continue
             self._store.clear_sessions()
         if category in ("models", "all"):
-            store_file = root / "data" / "workspace" / "pi-agent-config" / "models-store.json"
+            store_file = agent_paths.resolve("config") / "models-store.json"
             if store_file.is_file():
                 try:
                     store_file.unlink()
@@ -480,7 +684,7 @@ class PiSessionManager:
                 except OSError:
                     pass
         if category in ("staging", "all"):
-            staging = root / "data" / "workspace" / "pi-install-staging"
+            staging = agent_paths.resolve("staging")
             if staging.is_dir():
                 for entry in staging.iterdir():
                     try:
@@ -495,7 +699,7 @@ class PiSessionManager:
 
     def staging(self) -> list[dict[str, str]]:
         """List ready-to-install packages under the Pi install staging directory."""
-        directory = self._root() / "data" / "workspace" / "pi-install-staging"
+        directory = agent_paths.resolve("staging")
         if not directory.is_dir():
             return []
         return [{"name": path.name, "path": str(path)} for path in sorted(directory.iterdir()) if path.is_dir()]
@@ -593,7 +797,7 @@ class PiSessionManager:
         Each file is a provider manifest shaped as {"<api>": {"<modelId>": {...}}}.
         Returns a flat list of model records with provider/api/baseUrl metadata.
         """
-        data_dir = self._root() / "thirdparty" / "pi" / "packages" / "ai" / "dist" / "providers" / "data"
+        data_dir = agent_paths.runtime_root() / "packages" / "ai" / "dist" / "providers" / "data"
         records: list[dict[str, Any]] = []
         if not data_dir.is_dir():
             return records
@@ -625,10 +829,180 @@ class PiSessionManager:
                     })
         return records
 
+    # ------------------------------------------------------------------ 模型目录
+    # 唯一真源是 Pi 自己的配置文件 agent/config/models.json：PiRpcClient 启动时
+    # 以 --provider videolingo 读取它，因此前端可选模型 = 该文件里的模型。
+    def models_config_path(self) -> Path:
+        return agent_paths.resolve("config") / "models.json"
+
+    def router_base_url(self) -> str:
+        """项目大模型路由器地址（去掉末尾 /v1，便于拼接 /v1/models）。"""
+        if config.get("llm.use_router", True) is False:
+            base = str(config.get("llm.base_url", "") or "")
+        else:
+            base = str(config.get("llm.router_url", "") or "")
+        base = (base or "http://localhost:8800/v1").rstrip("/")
+        return base[:-3].rstrip("/") if base.endswith("/v1") else base
+
+    def configured_models(self) -> list[dict[str, Any]]:
+        """Pi 当前配置里可用的模型（agent/config/models.json），带 provider 分组。
+
+        ``models()`` 返回的是 Pi 内置的 1200+ 条静态目录，这些 provider 大多没配
+        API Key，选中后必然调用失败，因此前端只展示本方法的结果。
+        """
+        path = self.models_config_path()
+        if not path.is_file():
+            return []
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return []
+        records: list[dict[str, Any]] = []
+        for name, provider in (payload.get("providers") or {}).items():
+            if not isinstance(provider, dict):
+                continue
+            for meta in provider.get("models") or []:
+                if not isinstance(meta, dict) or not meta.get("id"):
+                    continue
+                model_id = str(meta["id"])
+                group = str(meta.get("group") or model_id.split("/", 1)[0])
+                records.append({
+                    "id": model_id,
+                    "name": str(meta.get("name") or model_id),
+                    "api": str(provider.get("api", "")),
+                    # provider 是 Pi 的 provider 名（恒为 videolingo），group 才是路由器的模型组
+                    "provider": str(name),
+                    "group": group,
+                    "baseUrl": str(provider.get("baseUrl", "")),
+                    "reasoning": bool(meta.get("reasoning", False)),
+                    "contextWindow": int(meta.get("contextWindow", 0) or 0),
+                    "maxTokens": int(meta.get("maxTokens", 0) or 0),
+                    "configured": True,
+                })
+        return records
+
+    def fetch_router_models(self, timeout: float = 20.0) -> list[dict[str, Any]]:
+        """从项目大模型路由器 GET /v1/models 拉取按平台分组的模型目录。
+
+        路由器返回的 ``id`` 形如 ``平台/模型id``，可直接作为 chat/completions 的
+        model 参数；``owned_by`` 即模型组名。
+        """
+        import urllib.error
+        import urllib.request
+
+        url = f"{self.router_base_url()}/v1/models"
+        api_key = str(config.get("llm.router_api_key", "") or config.get("llm.api_key", "") or "")
+        request = urllib.request.Request(url, headers={"Accept": "application/json"})
+        if api_key:
+            request.add_header("Authorization", f"Bearer {api_key}")
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+        except (urllib.error.URLError, OSError, json.JSONDecodeError, ValueError) as exc:
+            raise PiRpcError(f"模型路由器不可用（{url}）：{exc}") from exc
+        items = payload.get("data") if isinstance(payload, dict) else payload
+        if not isinstance(items, list):
+            raise PiRpcError("模型路由器返回格式异常：缺少 data 列表")
+        records: list[dict[str, Any]] = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            model_id = str(item.get("id") or "").strip()
+            if not model_id or len(model_id) > 200 or any(ch in model_id for ch in "\r\n"):
+                continue
+            records.append({
+                "id": model_id,
+                "name": str(item.get("name") or model_id),
+                "group": str(item.get("owned_by") or model_id.split("/", 1)[0]),
+            })
+        return records
+
+    def write_models_config(self, records: list[dict[str, Any]]) -> dict[str, Any]:
+        """把路由器模型清单写入 agent/config/models.json（按模型组拆分）。
+
+        所有模型统一走路由器：只有一个名为 videolingo 的 provider，baseUrl 指向
+        项目路由器，apiKey 用 ``$VIDEOLINGO_PI_API_KEY`` 由 PiRpcClient 注入。
+        写入后 Pi 的 /v1/models 与前端选择器读到的就是这份清单。
+        """
+        path = self.models_config_path()
+        previous: list[dict[str, Any]] = []
+        try:
+            if path.is_file():
+                old = json.loads(path.read_text(encoding="utf-8"))
+                for entry in (old.get("providers") or {}).values():
+                    if isinstance(entry, dict):
+                        previous.extend(m for m in entry.get("models") or [] if isinstance(m, dict))
+        except (OSError, json.JSONDecodeError):
+            previous = []
+        # 已存在的模型保留既有元数据（contextWindow / maxTokens 等），避免刷新把它们冲掉
+        known = {str(m.get("id")): m for m in previous if m.get("id")}
+        provider_meta: dict[str, Any] = {}
+        compat: dict[str, Any] = {
+            "supportsDeveloperRole": False,
+            "supportsReasoningEffort": False,
+            "supportsUsageInStreaming": False,
+        }
+        try:
+            old = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+            base = ((old.get("providers") or {}).get("videolingo") or {})
+            if isinstance(base, dict):
+                provider_meta = dict(base)
+                compat = dict(base.get("compat") or compat)
+        except (OSError, json.JSONDecodeError):
+            pass
+        models: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        for record in records:
+            model_id = str(record["id"])
+            if model_id in seen:
+                continue
+            seen.add(model_id)
+            meta = dict(known.get(model_id) or {})
+            meta.update({
+                "id": model_id,
+                "name": str(record.get("name") or meta.get("name") or model_id),
+                "reasoning": bool(meta.get("reasoning", False)),
+                "input": meta.get("input") or ["text"],
+                "cost": meta.get("cost") or {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
+                "contextWindow": int(meta.get("contextWindow", 0) or 128000),
+                "maxTokens": int(meta.get("maxTokens", 0) or 4096),
+                "group": str(record.get("group") or model_id.split("/", 1)[0]),
+            })
+            models.append(meta)
+        if not models:
+            raise PiRpcError("模型路由器未返回任何可用模型")
+        provider = {
+            "baseUrl": f"{self.router_base_url()}/v1",
+            "api": "openai-completions",
+            "apiKey": provider_meta.get("apiKey") or "$VIDEOLINGO_PI_API_KEY",
+            "compat": compat,
+            "models": models,
+        }
+        payload = {"providers": {"videolingo": provider}}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(path)
+        groups: dict[str, int] = {}
+        for meta in models:
+            groups[meta["group"]] = groups.get(meta["group"], 0) + 1
+        return {
+            "path": str(path),
+            "count": len(models),
+            "groups": [{"name": name, "count": count} for name, count in groups.items()],
+            "baseUrl": provider["baseUrl"],
+        }
+
+    def sync_router_models(self) -> dict[str, Any]:
+        """刷新入口：拉取路由器模型清单并写回 Pi 配置。"""
+        fetched = self.fetch_router_models()
+        result = self.write_models_config(fetched)
+        return {"success": True, **result}
+
     def install(self, kind: str, name: str, level: str, source_dir: str) -> dict[str, Any]:
         """Install a Skill/MCP package.
 
-        - level "project": copied into backend/config/agent/{skills,mcps}/{name},
+        - level "project": copied into agent/{skills,mcp}/{name},
           authorized by default (enabled=True).
         - level "system": copied into ~/.agent/{skills,mcps}/{name},
           disabled by default; the user must enable it in the 小π Agent settings.
@@ -643,11 +1017,12 @@ class PiSessionManager:
         source = self._allowed_root(source_dir)
         if not source.is_dir():
             raise PiRpcError("Source directory does not exist")
-        plural = "skills" if kind == "skill" else "mcps"
+        project_subdir = "skills" if kind == "skill" else "mcp"
+        system_subdir = "skills" if kind == "skill" else "mcps"
         target = (
-            self._root().resolve() / "backend" / "config" / "agent" / plural / name
+            agent_paths.resolve(project_subdir) / name
             if level == "project"
-            else Path.home() / ".agent" / plural / name
+            else Path.home() / ".agent" / system_subdir / name
         )
         if target.exists():
             raise PiRpcError(f"Package already installed: {name}")
@@ -657,6 +1032,61 @@ class PiSessionManager:
         enabled = level == "project"
         self._store.set_integration(kind, f"{kind}:{target.resolve()}", enabled)
         return {"kind": kind, "name": name, "level": level, "target": str(target), "enabled": enabled}
+
+    def _attachment_dir(self, session_id: str) -> Path:
+        """浏览器上传附件的落盘目录（位于 agent/data 内，满足路径白名单）。"""
+        safe_session = re.sub(r"[^A-Za-z0-9_-]", "_", str(session_id))[:80] or "default"
+        return agent_paths.resolve("attachments") / safe_session
+
+    def _resolve_attachment_path(self, raw: str) -> Path:
+        """校验附件路径：必须存在且位于 PROJECT_ROOT 或 data/workspace 内。"""
+        root = self._root().resolve()
+        candidate = Path(str(raw))
+        path = (candidate if candidate.is_absolute() else root / candidate).resolve()
+        workspace = (root / "data" / "workspace").resolve()
+        allowed = root in path.parents or path == root or str(path).startswith(str(workspace))
+        if not path.is_file() or not allowed:
+            raise PiRpcError(f"Attachment path is not allowed or does not exist: {raw}")
+        return path
+
+    def save_attachment(self, session_id: str, filename: str, content: bytes) -> dict[str, Any]:
+        """保存浏览器上传的文件，返回可供 prompt 使用的绝对路径。"""
+        if not content:
+            raise PiRpcError("Empty attachment")
+        safe_name = re.sub(r"[^\w.\-\u4e00-\u9fff]", "_", Path(str(filename)).name)[:120] or "file.bin"
+        directory = self._attachment_dir(session_id)
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / safe_name
+        stem, suffix = Path(safe_name).stem, Path(safe_name).suffix
+        counter = 1
+        while target.exists():
+            target = directory / f"{stem}_{counter}{suffix}"
+            counter += 1
+        target.write_bytes(content)
+        mime = _detect_image_mime(content) or ""
+        return {
+            "name": target.name,
+            "path": str(target.resolve()),
+            "size": len(content),
+            "mime_type": mime or "application/octet-stream",
+            "is_image": bool(mime),
+        }
+
+    def load_images(self, paths: list[str]) -> list[dict[str, str]]:
+        """把已落盘图片转成 CLI RPC 的 ImageContent[]。"""
+        images: list[dict[str, str]] = []
+        for raw in paths[:8]:
+            path = self._resolve_attachment_path(raw)
+            data = path.read_bytes()
+            mime = _detect_image_mime(data)
+            if not mime:
+                raise PiRpcError(f"Unsupported image type (use png/jpeg/gif/webp/bmp): {raw}")
+            images.append({
+                "type": "image",
+                "mimeType": mime,
+                "data": base64.b64encode(data).decode("ascii"),
+            })
+        return images
 
     def _read_attachment_context(self, paths: list[str]) -> str:
         """校验附件路径并生成文件路径注入上下文。
@@ -712,7 +1142,7 @@ class PiSessionManager:
                 doc_path = Path(str(name))
                 candidate = (doc_path if doc_path.is_absolute() else root / doc_path).resolve()
                 if not (root in candidate.parents and candidate.is_file() and candidate.suffix.lower() == ".md"):
-                    docs_dir = root / "backend" / "config" / "agent" / "docs"
+                    docs_dir = agent_paths.resolve("instructions")
                     fallback = docs_dir / name
                     if docs_dir.is_dir() and fallback.is_file() and fallback.suffix.lower() == ".md":
                         candidate = fallback.resolve()
@@ -724,7 +1154,7 @@ class PiSessionManager:
     def _find_skill_path(self, name: str) -> Path | None:
         root = self._root().resolve()
         candidates = [
-            root / "backend" / "config" / "agent" / "skills",
+            agent_paths.resolve("skills"),
             Path.home() / ".agent" / "skills",
         ]
         for directory in candidates:
@@ -740,7 +1170,7 @@ class PiSessionManager:
     def _find_mcp_path(self, name: str) -> Path | None:
         root = self._root().resolve()
         candidates = [
-            root / "backend" / "config" / "agent" / "mcp",
+            agent_paths.resolve("mcp"),
             Path.home() / ".agent" / "mcps",
         ]
         for directory in candidates:
@@ -761,17 +1191,24 @@ class PiSessionManager:
         message: str,
         attachments: list[str] | None = None,
         streaming_behavior: str | None = None,
+        images: list[str] | None = None,
     ) -> dict[str, Any]:
-        """发送用户消息，自动解析 @skill/@mcp/&doc 引用并拼装附件路径上下文。"""
+        """发送用户消息，自动解析 @skill/@mcp/&doc 引用并拼装附件路径上下文。
+
+        images 为已落盘图片路径，会转成 CLI RPC 的 ImageContent[] 直送模型视觉通道；
+        普通附件仍走「路径清单 + read 工具」语义。
+        """
         client = await self.get(session_id)
         clean_message, mention_context = self._resolve_mentions(message)
         attachment_context = self._read_attachment_context(attachments or [])
         parts = [part for part in (mention_context, attachment_context, clean_message) if part]
         final_message = "\n\n".join(parts)
+        image_contents = self.load_images(images or [])
         return await client.prompt(
             final_message,
             streaming_behavior,
             float(self._config("prompt_timeout", 30) or 30),
+            image_contents or None,
         )
 
     async def create(
@@ -820,7 +1257,7 @@ class PiSessionManager:
                     return existing
             saved = None if session_id else self._store.get(safe_project)
             session_key = session_id or (saved["session_id"] if saved and not saved["closed"] else uuid.uuid4().hex)
-            configured_session_root = Path(str(self._config("session_root", "") or "data/workspace/pi-sessions"))
+            configured_session_root = Path(str(self._config("session_root", "") or str(agent_paths.resolve("sessions"))))
             session_root = configured_session_root if configured_session_root.is_absolute() else root / configured_session_root
             session_dir = session_root / safe_project
             agent_settings = self.settings()
@@ -847,11 +1284,11 @@ class PiSessionManager:
             base_documents = self._document_paths(agent_settings.get("base_docs_paths", []))
             assistant_docs = [assistant_settings.get("docs_path")] if assistant_settings.get("docs_path") else []
             if assistant_id == "general" and not assistant_docs:
-                capability_index = root / "backend" / "config" / "agent" / "docs" / "capability-index.md"
+                capability_index = agent_paths.resolve("instructions") / "capability-index.md"
                 if capability_index.is_file():
                     assistant_docs.append(str(capability_index))
             if assistant_id == "installer" and not assistant_docs:
-                installer_doc = root / "backend" / "config" / "agent" / "docs" / "skill-mcp-install.md"
+                installer_doc = agent_paths.resolve("instructions") / "skill-mcp-install.md"
                 if installer_doc.is_file():
                     assistant_docs.append(str(installer_doc))
             assistant_documents = self._document_paths(assistant_docs)
@@ -941,7 +1378,7 @@ class PiSessionManager:
             *agent_settings.get("write_blacklist", []),
         ])
         session_key = f"wf-{uuid.uuid4().hex}"
-        configured_session_root = Path(str(self._config("session_root", "") or "data/workspace/pi-sessions"))
+        configured_session_root = Path(str(self._config("session_root", "") or str(agent_paths.resolve("sessions"))))
         session_root = configured_session_root if configured_session_root.is_absolute() else root / configured_session_root
         session_dir = session_root / "workflow" / session_key
         env = {

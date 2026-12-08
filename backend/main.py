@@ -21,6 +21,7 @@ from starlette.requests import ClientDisconnect
 from starlette.types import Scope, Receive, Send
 
 from backend.api import materials, tasks, settings, history, batch, llm, ws, tts_interfaces, asr_interfaces, logs, workflows, node_types, community, file_browser, prompts, subtitle_presets, subtitle_preview, imagegen_interfaces, videogen_interfaces, musicgen_interfaces, publish, separation_interfaces, subscription, public_info, editor, editor_agent, voiceforge, voiceforge_ws, control_plane, control_plane_assets, control_plane_workspace, collaboration_ws, pi_rpc, aigc_capabilities, github_update, lcwr, gpu_service, llm_router_update, ocr_interfaces, qm_mail, backup, videodub, credentials, creation_selects, creation_tasks, notifications, agent_ws, dub_check, opencode, file_transit, style_templates, openchatcut, openchatcut_bridge
+from backend.api import agent_capabilities, agent_invoke, agent_providers
 from backend.api.public_info import APP_VERSION
 from backend.toonflow import api as toonflow_api
 from backend.control_plane import runtime_flags
@@ -193,6 +194,9 @@ app.include_router(batch.router, prefix="/api/batch", tags=["batch"])
 app.include_router(gpu_service.router, prefix="/api", tags=["gpu-service"])
 app.include_router(llm.router, prefix="/api/llm", tags=["llm"])
 app.include_router(pi_rpc.router, prefix="/api/pi", tags=["pi-agent"])
+app.include_router(agent_providers.router, prefix="/api/agents", tags=["agent-providers"])
+app.include_router(agent_capabilities.router, prefix="/api/agent", tags=["agent-capabilities"])
+app.include_router(agent_invoke.router, prefix="/api/agent", tags=["agent-invoke"])
 app.include_router(aigc_capabilities.router, tags=["aigc-capabilities"])
 app.include_router(tts_interfaces.router, prefix="/api/tts-interfaces", tags=["tts-interfaces"])
 app.include_router(tts_interfaces.voice_router, prefix="/api/tts-voices", tags=["tts-voices"])

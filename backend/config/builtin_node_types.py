@@ -6058,9 +6058,10 @@ _MUSIC_KEY_URL = "https://kie.ai?ref=1ef5b0d4df5fc43ae85034755f9bf754"
 
 
 def _music_common_fields(capability: str, extra=None):
-    """音乐节点通用面板（KieAI/Suno 专用节点）：
+    """音乐节点通用面板（AI音乐Suno 分组节点，全部走 KIE 的 Suno 接口）：
 
-    不设「音乐接口」选择（接口由全局默认解析），保留模型下拉（按能力模式过滤），
+    不设「音乐接口」选择——接口由 step 侧 pinned_interface 固定为 kieai_music，
+    模型下拉固定拉取 KIE 音乐接口的模型列表（按能力模式过滤），
     首行提供「获取API key」外链按钮跳转 KIE 官网注册。
     """
     fields = [
@@ -6068,7 +6069,7 @@ def _music_common_fields(capability: str, extra=None):
          "url": _MUSIC_KEY_URL,
          "description": "前往 KIE 官网注册并获取 API Key（填入【全局设置 → 密钥管理器】，密钥名称 KIEAI_API_KEY）"},
         {"key": "model", "label": "模型", "type": "api-select", "colSpan": "half",
-         "apiEndpoint": f"{MUSIC_IFACE_API}/default/models-for-node?mode={capability}",
+         "apiEndpoint": f"{MUSIC_IFACE_API}/kieai_music/models-for-node?mode={capability}",
          "placeholder": "跟随接口默认模型"},
     ]
     if extra:
@@ -7169,7 +7170,7 @@ BUILTIN_NODE_TYPES.extend(_KIE_MEDIA_HOST_NODES)
 # 「创意 → 渲染」两步：创意节点收敛出 BRIEF.md（或加载已有 BRIEF.md 复用既有
 # 工作流），渲染节点按简报构建并渲染成片；工具节点直接调用 CLI 的附属能力；
 # 智能体节点是复合节点，直接驱动本项目的 piagent（小 Pi）框架跑完整条链路。
-# 技能源码：backend/config/agent/skills/hyperframes/
+# 技能源码：agent/skills/hyperframes/
 # ─────────────────────────────────────────────────────────────────────────────
 _HF_WORKFLOW_OPTIONS = [{"value": "", "label": "自动路由（由意图访谈决定）"}]
 _HF_WORKFLOW_OPTIONS += [

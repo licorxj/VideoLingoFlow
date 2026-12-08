@@ -7,6 +7,8 @@
 
 import json
 import os
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Optional
 
@@ -437,6 +439,100 @@ async def regenerate_segments(req: RegenerateRequest):
             "real_duration": seg.get("real_duration", 0),
             "cleared_cache": cleared,
         })
+
+    _save(dub_path, data)
+    return {
+        "success": True,
+        "results": results,
+        "segments": [_view(s, task_dir) for s in segments],
+    }
+
+
+class UseOriginalRequest(BaseModel):
+    path: str
+    task_id: str = ""
+    indices: list[int] = []
+
+
+@router.post("/use-original")
+async def use_original_audio(req: UseOriginalRequest):
+    """把选中段落的「参考音频（原音）」直接复制为「该句的配音片段」。
+
+    用于原音片段质量优于 TTS 合成结果的场景：不做任何合成，仅把该句参考音频
+    以字节复制（必要时用 ffmpeg 转为 16k/mono wav）写到其 audio_file 目标路径，
+    随后按重生链路一致的方式清除变速缓存、回写真实时长并落盘。
+    """
+    dub_path = _resolve_dub_path(req.path, req.task_id)
+    task_dir = _task_dir_of(dub_path, req.task_id)
+    data = _load(dub_path)
+    segments = data.get("segments", [])
+
+    by_index = {}
+    for seg in segments:
+        try:
+            by_index[int(seg.get("index", -1))] = seg
+        except (TypeError, ValueError):
+            continue
+
+    indices = [int(raw) for raw in (req.indices or [])]
+    if not indices:
+        raise HTTPException(400, "没有可处理的段落（请先在列表中勾选条目）")
+
+    results = []
+    for idx in indices:
+        seg = by_index.get(idx)
+        if seg is None:
+            results.append({"index": idx, "success": False, "error": "段落不存在"})
+            continue
+
+        audio_rel = str(seg.get("audio_file") or "").strip()
+        if not audio_rel:
+            results.append({"index": idx, "success": False, "error": "段落缺少 audio_file，无法定位配音片段路径"})
+            continue
+
+        ref_rel = _segment_ref_audio(seg, task_dir)
+        if not ref_rel:
+            results.append({"index": idx, "success": False, "error": "该句没有参考音频（原音片段）"})
+            continue
+        ref_abs = _abs_in(task_dir, ref_rel)
+        if not os.path.isfile(ref_abs) or os.path.getsize(ref_abs) <= 0:
+            results.append({"index": idx, "success": False, "error": f"参考音频文件不存在或为空: {ref_rel}"})
+            continue
+
+        audio_abs = _abs_in(task_dir, audio_rel)
+        try:
+            # 源与目标同一文件时不重复拷贝（仍刷新时长/清缓存）
+            if os.path.abspath(ref_abs) != os.path.abspath(audio_abs):
+                os.makedirs(os.path.dirname(audio_abs), exist_ok=True)
+                ext = os.path.splitext(audio_abs)[1].lower()
+                if ext == ".wav":
+                    # 目标为 wav 时统一转码为 16k/mono wav，保证下游变速/合并与播放器兼容
+                    cmd = [
+                        "ffmpeg", "-y", "-loglevel", "error", "-i", ref_abs,
+                        "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", audio_abs,
+                    ]
+                    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+                    if proc.returncode != 0 or not os.path.isfile(audio_abs) or os.path.getsize(audio_abs) <= 0:
+                        # ffmpeg 不可用/失败时回退为字节复制（扩展名一致即可正常播放）
+                        shutil.copy2(ref_abs, audio_abs)
+                else:
+                    shutil.copy2(ref_abs, audio_abs)
+
+            # 与重生链路一致：清除该句变速缓存，避免旧 _adjusted.wav 干扰下游
+            _clear_speed_cache(seg, task_dir)
+
+            real_dur = get_audio_duration(audio_abs)
+            if real_dur and real_dur > 0:
+                seg["real_duration"] = round(float(real_dur), 4)
+            results.append({
+                "index": idx,
+                "success": True,
+                "audio_file": audio_rel,
+                "ref_audio": ref_rel,
+                "real_duration": seg.get("real_duration", 0),
+            })
+        except Exception as exc:  # noqa: BLE001
+            results.append({"index": idx, "success": False, "error": str(exc)})
 
     _save(dub_path, data)
     return {

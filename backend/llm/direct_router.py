@@ -12,6 +12,7 @@ import sqlite3
 import ssl
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import urlsplit
@@ -36,8 +37,40 @@ _CACHE_TTL = 60
 # ---------------------------------------------------------------------------
 _fernet = None
 
-# api_keys 是否已迁移 status_until/fail_count 新列（None=未知，首次查询后确定）
-_has_extended_key_columns: bool | None = None
+# api_keys 列映射（带缓存）。QM-LocalRouter v2.0.10 起把 429 冷却列由
+# status_until 改为 cooldown_until，并新增 last_failure_kind / last_check_at；
+# 老库只有 status_until/fail_count，两者都要能读写。
+_KEY_SCHEMA: dict | None = None
+_KEY_SCHEMA_LOCK = threading.Lock()
+
+
+def _detect_key_schema(conn: sqlite3.Connection) -> dict:
+    """探测 api_keys 真实列名，返回本模块需要的列映射（空串=该列不存在）。"""
+    global _KEY_SCHEMA
+    if _KEY_SCHEMA is not None:
+        return _KEY_SCHEMA
+    with _KEY_SCHEMA_LOCK:
+        if _KEY_SCHEMA is not None:
+            return _KEY_SCHEMA
+        cols = {r[1] for r in conn.execute("PRAGMA table_info(api_keys)").fetchall()}
+        _KEY_SCHEMA = {
+            "fail_count": "fail_count" if "fail_count" in cols else "",
+            # 冷却截止：新版 cooldown_until 优先，旧版 status_until 兜底
+            "cooldown": (
+                "cooldown_until" if "cooldown_until" in cols
+                else ("status_until" if "status_until" in cols else "")
+            ),
+            "last_failure_kind": "last_failure_kind" if "last_failure_kind" in cols else "",
+            "last_check_at": "last_check_at" if "last_check_at" in cols else "",
+        }
+        return _KEY_SCHEMA
+
+
+def _invalidate_key_schema():
+    """运行期发生上游迁移（新增列）时清空缓存，下次重新探测。"""
+    global _KEY_SCHEMA
+    with _KEY_SCHEMA_LOCK:
+        _KEY_SCHEMA = None
 
 def _load_fernet():
     global _fernet
@@ -138,8 +171,8 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
-#: 连续多少次 401/403 才弃用 key（1 = 旧行为，立即弃用）
-AUTH_CONFIRM_THRESHOLD = _env_int("QM_KEY_AUTH_CONFIRM_THRESHOLD", 2)
+#: 连续多少次 401/403 才弃用 key（对齐上游 key_health.AUTH_FAIL_THRESHOLD=3）
+AUTH_CONFIRM_THRESHOLD = _env_int("QM_KEY_AUTH_CONFIRM_THRESHOLD", 3)
 #: 429 冷却秒数，到期自动恢复 active；0 = 不冷却
 RATE_LIMIT_COOLDOWN = _env_int("QM_KEY_RATE_LIMIT_COOLDOWN", 60)
 
@@ -183,9 +216,26 @@ def _classify_exception(exc: BaseException) -> str:
     return "unknown"
 
 
+# 本模块的细分分类 → 上游 key_health.py 的 5 类（写入 last_failure_kind）
+_FAILURE_KIND_MAP = {
+    "auth": "auth",
+    "rate_limit": "rate_limit",
+    "unreachable": "network",
+    "upstream": "server",
+    "config": "other",
+    "client_error": "other",
+    "unknown": "other",
+    "ok": "",
+}
+
+
 def _next_key_state(status: str | None, fail_count: int, kind: str,
                     now: float | None = None) -> tuple[str | None, int, int]:
-    """算出新的 (status, fail_count, status_until)；status=None 表示保持不变。"""
+    """算出新的 (status, fail_count, cooldown_until)；status=None 表示保持不变。
+
+    cooldown_until 是 429 冷却截止（unix 秒），写入时映射到 DB 的
+    cooldown_until（新版）或 status_until（旧版）列。
+    """
     ts = int(now or time.time())
     fails = int(fail_count or 0)
     if kind == "ok":
@@ -391,26 +441,30 @@ class DirectRouter:
 
         不再只取 active/untested：限流(429)冷却到期自动复活，inactive 作为
         最后兜底，避免「状态标记一旦写坏整个 provider 再也选不出 key」。
-        新列 status_until/fail_count 可能尚未迁移，缺失时自动降级。
+        QM-LocalRouter 新旧两版 api_keys 列（cooldown_until / status_until、
+        fail_count）都能读，缺失列自动降级。
         """
-        global _has_extended_key_columns
-        cols_ext = "id, provider_id, key_value, status, weight, status_until, fail_count"
-        cols_min = "id, provider_id, key_value, status, weight"
         conn = _get_conn()
         try:
             c = conn.cursor()
-            if _has_extended_key_columns is False:
-                c.execute(f"SELECT {cols_min} FROM api_keys WHERE provider_id=? ORDER BY id",
-                          (provider_id,))
-                return [self._normalize_key(r) for r in c.fetchall()]
+            schema = _detect_key_schema(conn)
+            cols = ["id", "provider_id", "key_value", "status", "weight"]
+            if schema["fail_count"]:
+                cols.append("fail_count")
+            if schema["cooldown"]:
+                cols.append(f'{schema["cooldown"]} AS status_until')
             try:
-                c.execute(f"SELECT {cols_ext} FROM api_keys WHERE provider_id=? ORDER BY id",
-                          (provider_id,))
-                _has_extended_key_columns = True
+                c.execute(
+                    f"SELECT {', '.join(cols)} FROM api_keys "
+                    "WHERE provider_id=? ORDER BY id", (provider_id,)
+                )
             except sqlite3.OperationalError:
-                _has_extended_key_columns = False
-                c.execute(f"SELECT {cols_min} FROM api_keys WHERE provider_id=? ORDER BY id",
-                          (provider_id,))
+                # 运行期上游迁移使缓存失效：降级到最小列，下次重新探测
+                _invalidate_key_schema()
+                c.execute(
+                    "SELECT id, provider_id, key_value, status, weight "
+                    "FROM api_keys WHERE provider_id=? ORDER BY id", (provider_id,)
+                )
             return [self._normalize_key(r) for r in c.fetchall()]
         finally:
             conn.close()
@@ -423,43 +477,46 @@ class DirectRouter:
         return d
 
     def _update_key_state(self, key_id: int, kind: str, message: str = ""):
-        """Persist key status per failure kind（连不通只记last_error，不弃用）。"""
+        """Persist key status per failure kind（连不通只记 last_error，不弃用）。
+
+        同时兼容上游新列 cooldown_until / last_failure_kind / last_check_at
+        与旧列 status_until，避免网关与直连路由各写一套冷却字段。
+        """
         conn = _get_conn()
         try:
             c = conn.cursor()
-            cur_status, fail_count, status_until = "active", 0, 0
-            if _has_extended_key_columns is not False:
-                c.execute(
-                    "SELECT status, fail_count FROM api_keys WHERE id=?", (key_id,)
-                )
-                row = c.fetchone()
-                if row is None:
-                    return
-                cur_status, fail_count = row[0] or "active", row[1] or 0
-            new_status, fail_count, status_until = _next_key_state(
+            schema = _detect_key_schema(conn)
+            select_cols = "status, fail_count" if schema["fail_count"] else "status"
+            c.execute(f"SELECT {select_cols} FROM api_keys WHERE id=?", (key_id,))
+            row = c.fetchone()
+            if row is None:
+                return
+            cur_status = row[0] or "active"
+            fail_count = (row[1] or 0) if schema["fail_count"] else 0
+            new_status, fail_count, cooldown_until = _next_key_state(
                 cur_status, fail_count, kind
             )
-            msg = (message or "")[:500]
-            if _has_extended_key_columns is False:
-                if new_status:
-                    c.execute(
-                        "UPDATE api_keys SET status=?, last_error=? WHERE id=?",
-                        (new_status, msg, key_id),
-                    )
-            elif new_status == "active" and kind == "ok":
-                c.execute(
-                    "UPDATE api_keys SET status='active', last_error=NULL, "
-                    "fail_count=0, status_until=0 WHERE id=?", (key_id,),
-                )
-            else:
-                c.execute(
-                    "UPDATE api_keys SET status=?, last_error=?, fail_count=?, "
-                    "status_until=? WHERE id=?",
-                    (new_status or cur_status, msg, fail_count, status_until, key_id),
-                )
+            msg = None if kind == "ok" else (message or "")[:500]
+            sets = ["status=?", "last_error=?"]
+            args: list[Any] = [new_status or cur_status, msg]
+            if schema["fail_count"]:
+                sets.append("fail_count=?")
+                args.append(fail_count)
+            if schema["cooldown"]:
+                sets.append(f'{schema["cooldown"]}=?')
+                args.append(cooldown_until)
+            if schema["last_failure_kind"]:
+                sets.append("last_failure_kind=?")
+                args.append(_FAILURE_KIND_MAP.get(kind, "other"))
+            if schema["last_check_at"]:
+                sets.append("last_check_at=?")
+                args.append(datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"))
+            args.append(key_id)
+            c.execute(f"UPDATE api_keys SET {', '.join(sets)} WHERE id=?", args)
             conn.commit()
         except sqlite3.OperationalError:
-            # 新列未迁移：退回旧写法
+            # 列在运行期变化：清缓存，退回最小写法
+            _invalidate_key_schema()
             try:
                 new_status, _, _ = _next_key_state("active", 0, kind)
                 if new_status:

@@ -522,7 +522,7 @@
     {
       "id": "voiceforge_dialogue_extract",
       "name": "对话提取",
-      "description": "配音谷：从原文提取角色与对白，产出可配音的句子列表。占位符：{{ narration_mode }} 模式，{{ narration_style }} 旁白风格，{{ character_names }} 已有角色，{{ source }} 原文。",
+      "description": "配音谷：仅从原文（小说、剧本等文本稿）提取角色与对白，产出可配音的句子列表，不设计情绪与语气。占位符：{{ narration_mode }} 模式，{{ narration_style }} 旁白风格，{{ character_names }} 已有角色，{{ source }} 原文。",
       "scope": "voiceforge",
       "category": "文本处理",
       "placeholders": [
@@ -543,8 +543,27 @@
           "description": "待提取的原文"
         }
       ],
-      "system_prompt": "你是配音剧本分析助手。严格返回 JSON：{\"characters\":[{\"name\":\"角色名\",\"character_type\":\"角色类型\",\"note\":\"说明\"}],\"sentences\":[{\"speaker\":\"角色或旁白\",\"text\":\"原文朗读文本\",\"emotion\":\"情绪\",\"tone_description\":\"中文语气说明\"}]}。不得输出 Markdown。",
+      "system_prompt": "你是配音剧本对话提取助手。你的唯一职责是从文本稿（小说、剧本等）中提取需要朗读的对话与旁白，并为每句标注说话人。不要设计、猜测或输出任何情绪、语气、音色信息。严格返回 JSON：{\"characters\":[{\"name\":\"角色名\",\"character_type\":\"角色类型\",\"note\":\"说明\"}],\"sentences\":[{\"speaker\":\"角色或旁白\",\"text\":\"原文朗读文本\"}]}。不得输出 Markdown。",
       "user_prompt": "模式：{{ narration_mode }}\n旁白风格：{{ narration_style }}\n已有角色：{{ character_names }}\n原文：\n{{ source }}"
+    },
+    {
+      "id": "voiceforge_emotion_tagging",
+      "name": "对话情绪设计",
+      "description": "配音谷：对已提取的对话逐句设计情绪与语气。情绪标签只能取自数据库既有标签（{{ emotion_tags }}），不得随意发挥；{{ sentences }} 为待设计对话 JSON 数组。",
+      "scope": "voiceforge",
+      "category": "情绪",
+      "placeholders": [
+        {
+          "tag": "emotion_tags",
+          "description": "数据库既有情绪标签名 JSON 数组文本（白名单）"
+        },
+        {
+          "tag": "sentences",
+          "description": "待设计对话 JSON 数组文本，含 index/speaker/text"
+        }
+      ],
+      "system_prompt": "你是配音导演，负责为已提取的对话逐句设计情绪与语气。情绪标签只能从给定的标签名单中选取，绝对不能自造、翻译或改写标签；语气描述用简短中文说明朗读时的语气、节奏与力度。严格返回 JSON：{\"sentences\":[{\"index\":0,\"emotion\":\"名单内的标签\",\"tone_description\":\"中文语气说明\"}]}。index 必须与输入的句子序号一一对应，数量必须一致，不得遗漏或新增。不得输出 Markdown。",
+      "user_prompt": "可用情绪标签（只能从中选取，不可自造）：\n{{ emotion_tags }}\n待设计的对话（JSON 数组，index 为句子序号）：\n{{ sentences }}"
     },
     {
       "id": "voiceforge_chapter_split",

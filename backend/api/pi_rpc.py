@@ -2,11 +2,12 @@ import asyncio
 import json
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from backend.pi_rpc import get_pi_manager
+from backend.pi_rpc.ag_ui import PiAgUiTranslator
 from backend.pi_rpc.client import PiRpcError
 
 router = APIRouter()
@@ -25,6 +26,8 @@ class PromptRequest(BaseModel):
     message: str = Field(min_length=1, max_length=20000)
     streaming_behavior: Literal["steer", "followUp"] | None = None
     attachments: list[str] | None = Field(default=None, max_length=20)
+    # 已上传图片的服务端绝对路径，后端转 base64 后走 CLI 视觉通道
+    images: list[str] | None = Field(default=None, max_length=8)
 
 
 class SessionActionRequest(BaseModel):
@@ -57,6 +60,18 @@ class CacheClearRequest(BaseModel):
 class PackAuthorizeRequest(BaseModel):
     pack_id: str | None = Field(default=None, max_length=200)
     slugs: list[str] | None = Field(default=None, max_length=200)
+
+
+class TemplateUpsertRequest(BaseModel):
+    values: dict[str, Any]
+
+
+class TemplateImportRequest(BaseModel):
+    templates: list[dict[str, Any]]
+
+
+class StudioAgentsRequest(BaseModel):
+    agents: list[dict[str, Any]]
 
 
 def _error(exc: Exception) -> HTTPException:
@@ -121,8 +136,83 @@ async def agent_install_staging() -> list[dict[str, str]]:
 
 
 @router.get("/settings/models")
-async def agent_model_catalog() -> list[dict[str, Any]]:
-    return get_pi_manager().models()
+async def agent_model_catalog() -> dict[str, Any]:
+    """Agent 可选模型：唯一真源是 agent/config/models.json（全部走项目模型路由器）。
+
+    返回按模型组（路由器返回的 owned_by）分组的扁平清单，前端用「模型组→模型」
+    两级弹窗展示。
+    """
+    manager = get_pi_manager()
+    records = manager.configured_models()
+    groups: dict[str, int] = {}
+    for item in records:
+        name = str(item.get("group") or item.get("provider") or "未分类")
+        groups[name] = groups.get(name, 0) + 1
+    return {
+        "source": "agent/config/models.json",
+        "base_url": manager.router_base_url(),
+        "count": len(records),
+        "groups": [{"name": name, "count": count} for name, count in groups.items()],
+        "models": records,
+    }
+
+
+@router.post("/settings/models/refresh")
+async def refresh_agent_models() -> dict[str, Any]:
+    """刷新：把项目大模型路由器 /v1/models 的清单写入 agent/config/models.json。"""
+    try:
+        return get_pi_manager().sync_router_models()
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+# ------------------------------------------------------------------ 智能体模板库
+@router.get("/templates")
+async def list_agent_templates() -> list[dict[str, Any]]:
+    return get_pi_manager().list_templates()
+
+
+@router.post("/templates")
+async def save_agent_template(request: TemplateUpsertRequest) -> dict[str, Any]:
+    try:
+        return get_pi_manager().save_template(request.values)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.delete("/templates/{template_id}")
+async def delete_agent_template(template_id: str) -> dict[str, Any]:
+    try:
+        return get_pi_manager().delete_template(template_id)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.get("/templates/export")
+async def export_agent_templates() -> dict[str, Any]:
+    return {"version": 1, "templates": get_pi_manager().export_templates()}
+
+
+@router.post("/templates/import")
+async def import_agent_templates(request: TemplateImportRequest) -> dict[str, Any]:
+    try:
+        return get_pi_manager().import_templates(request.templates)
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+# ------------------------------------------------------------------ 智能体工作台（设置 + 对话历史持久化）
+@router.get("/studio/agents")
+async def list_studio_agents() -> list[dict[str, Any]]:
+    return get_pi_manager().studio_agents()
+
+
+@router.put("/studio/agents")
+async def save_studio_agents(request: StudioAgentsRequest) -> dict[str, Any]:
+    try:
+        return get_pi_manager().save_studio_agents(request.agents)
+    except Exception as exc:
+        raise _error(exc) from exc
 
 
 @router.get("/settings/packs")
@@ -221,7 +311,23 @@ async def prompt(session_id: str, request: PromptRequest) -> dict[str, Any]:
             request.message,
             request.attachments,
             request.streaming_behavior,
+            request.images,
         )
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.post("/sessions/{session_id}/attachments")
+async def upload_attachment(session_id: str, file: UploadFile = File(...)) -> dict[str, Any]:
+    """浏览器上传附件/图片，落盘到 agent/data/attachments/{session}。
+
+    返回 path 可直接放进 prompt 的 attachments / images 字段。
+    """
+    try:
+        content = await file.read(20 * 1024 * 1024 + 1)
+        if len(content) > 20 * 1024 * 1024:
+            raise PiRpcError("Attachment too large (max 20MB)")
+        return get_pi_manager().save_attachment(session_id, file.filename or "file.bin", content)
     except Exception as exc:
         raise _error(exc) from exc
 
@@ -257,25 +363,70 @@ async def new_session(session_id: str, request: SessionActionRequest) -> dict[st
 
 
 @router.get("/sessions/{session_id}/events")
-async def events(session_id: str, after: int = -1) -> StreamingResponse:
+async def events(session_id: str, request: Request, after: int = -1) -> StreamingResponse:
+    """AG-UI 标准事件流（SSE），供前端统一 AG-UI 消费层使用。
+
+    对外只发 AG-UI 事件；Pi 私有事件仍由 ``PiRpcClient._publish`` 原样提供给
+    进程内消费者（持久化 / 工作流节点 / hyperframes），不受影响。
+
+    相比旧的私有事件流：
+    - 每连接独立 subscribe + 队列，避免多个 SSE 连接互相抢占事件；
+    - ``after`` 与 ``Last-Event-ID`` 在回放段和实时段统一生效，断线重连不丢事件；
+    - SSE ``id:`` 用单调 seq，前端可直接用 ``lastEventId`` 作为续传游标。
+    """
     try:
         client = await get_pi_manager().get(session_id)
     except Exception as exc:
         raise _error(exc) from exc
 
+    last_id = request.headers.get("Last-Event-ID")
+    if last_id and last_id.isdigit():
+        after = max(after, int(last_id))
+
+    translator = PiAgUiTranslator(session_id)
+
+    def sse(seq: int, event: dict) -> str:
+        return f"id: {seq}\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
+
     async def generate():
-        baseline = client.info.seq
-        for event in client.events:
-            if event.get("seq", -1) > after:
-                yield f"event: pi_event\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
-        while not client.info.closed:
+        cursor = after
+        inbox: asyncio.Queue[dict] = asyncio.Queue(maxsize=4096)
+
+        async def on_event(event: dict) -> None:
             try:
-                event = await client.next_event(timeout=20)
-                if event.get("seq", -1) > baseline:
-                    yield f"event: pi_event\ndata: {json.dumps(event, ensure_ascii=False)}\n\n"
-            except asyncio.TimeoutError:
-                yield ": keep-alive\n\n"
-            except asyncio.CancelledError:
-                return
+                inbox.put_nowait(event)
+            except asyncio.QueueFull:
+                # SSE 消费不过来时丢弃最旧，绝不阻塞 CLI 主链路
+                try:
+                    inbox.get_nowait()
+                    inbox.put_nowait(event)
+                except (asyncio.QueueEmpty, asyncio.QueueFull):
+                    pass
+
+        unsubscribe = client.subscribe(on_event)
+        try:
+            for event in client.events:
+                seq = int(event.get("seq", -1))
+                if seq <= cursor:
+                    continue
+                cursor = seq
+                for agui in translator.translate(event):
+                    yield sse(seq, agui)
+            while not client.info.closed:
+                try:
+                    event = await asyncio.wait_for(inbox.get(), timeout=20)
+                except asyncio.TimeoutError:
+                    yield ": keep-alive\n\n"
+                    continue
+                except asyncio.CancelledError:
+                    return
+                seq = int(event.get("seq", -1))
+                if seq <= cursor:
+                    continue
+                cursor = seq
+                for agui in translator.translate(event):
+                    yield sse(seq, agui)
+        finally:
+            unsubscribe()
 
     return StreamingResponse(generate(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})

@@ -467,13 +467,13 @@
         "model_metadata": {
           "acemusic/acestep-v1.5-turbo": {
             "modes": [
+              "txt2music",
+              "instrumental",
+              "lyrics",
               "step_txt2music",
               "step_natural",
               "step_lyrics2music",
-              "step_instrumental",
-              "txt2music",
-              "instrumental",
-              "lyrics"
+              "step_instrumental"
             ],
             "price": "0",
             "durations": [
@@ -506,7 +506,11 @@
             "modes": [
               "txt2music",
               "lyrics",
-              "instrumental"
+              "instrumental",
+              "step_txt2music",
+              "step_natural",
+              "step_lyrics2music",
+              "step_instrumental"
             ],
             "price": "0",
             "durations": [

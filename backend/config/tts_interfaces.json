@@ -360,7 +360,7 @@
           "api_url": "https://api.xiaomimimo.com/v1"
         },
         "custom_params": [],
-        "max_concurrent": 3,
+        "max_concurrent": "1",
         "timeout": 300,
         "voice_options": [],
         "sdk_api_key": "secret://MIMO_KEY"
@@ -1108,39 +1108,14 @@
         },
         "custom_params": [
           {
-            "key": "language",
-            "default": "zh",
-            "description": "语言代码（如 zh, en, ja, ko）"
-          },
-          {
             "key": "cfg_value",
-            "default": "3.5",
+            "default": "4",
             "description": "CFG 引导强度（1.0-5.0），影响克隆/设计强度"
-          },
-          {
-            "key": "instruct",
-            "default": "",
-            "description": "声音设计/可控克隆的风格指令（如 '温柔地'、'Excited and fast-paced'）"
-          },
-          {
-            "key": "num_steps",
-            "default": "",
-            "description": "扩散/采样步数（1-100），影响音质与速度"
           },
           {
             "key": "guidance_scale",
             "default": "",
             "description": "引导尺度（0.0-10.0）"
-          },
-          {
-            "key": "speed",
-            "default": "1.0",
-            "description": "语速因子（引擎原生支持时生效，建议 0.5~2.0）"
-          },
-          {
-            "key": "prompt_text",
-            "default": "",
-            "description": "参考音频对应的文本（极致克隆/续写克隆时提供效果更佳）"
           }
         ],
         "max_concurrent": 1,

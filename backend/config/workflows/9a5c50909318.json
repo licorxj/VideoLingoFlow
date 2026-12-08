@@ -49,7 +49,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 556
+        "height": 558
       },
       "selected": false,
       "dragging": false,
@@ -96,7 +96,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 432
+        "height": 434
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -127,7 +127,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 276
+        "height": 278
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -180,7 +180,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 507
+        "height": 509
       },
       "dragHandle": ".wf-node-drag-handle",
       "dragging": false
@@ -216,7 +216,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 533
+        "height": 535
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -252,7 +252,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 533
+        "height": 535
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -287,7 +287,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 391
+        "height": 393
       },
       "dragHandle": ".wf-node-drag-handle",
       "dragging": false
@@ -321,7 +321,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 299
+        "height": 301
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -353,7 +353,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 303
+        "height": 305
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -389,7 +389,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 399
+        "height": 401
       },
       "selected": false,
       "dragging": false,
@@ -419,7 +419,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 207
+        "height": 208
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -487,7 +487,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 708
+        "height": 710
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -529,7 +529,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 750
+        "height": 753
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -632,7 +632,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 533
+        "height": 535
       },
       "dragHandle": ".wf-node-drag-handle",
       "dragging": false
@@ -705,7 +705,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 397
+        "height": 398
       },
       "dragHandle": ".wf-node-drag-handle",
       "dragging": false
@@ -739,7 +739,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 443
+        "height": 444
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -773,7 +773,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 355
+        "height": 357
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -806,7 +806,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 446
+        "height": 448
       },
       "selected": false,
       "dragging": false,
@@ -840,7 +840,7 @@
       },
       "measured": {
         "width": 420,
-        "height": 356
+        "height": 358
       },
       "dragHandle": ".wf-node-drag-handle",
       "selected": false,
@@ -873,11 +873,12 @@
           "asset_type": "video",
           "asset_id": "a885894430414c05bc4e29571419e804"
         },
-        "error": ""
+        "error": "",
+        "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 590
+        "height": 592
       },
       "dragHandle": ".wf-node-drag-handle"
     },
@@ -911,14 +912,15 @@
         },
         "status": "failed",
         "disableExecute": false,
-        "progress": 0,
-        "message": "",
+        "progress": -1,
+        "message": "permanent",
         "outputs": {},
-        "error": "permanent"
+        "error": "permanent",
+        "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 707
+        "height": 410
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -950,11 +952,12 @@
           "image": "cache/key_frame_node_4_1792594771832.png"
         },
         "error": "",
-        "duration": 0.72
+        "duration": 0.72,
+        "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 356
+        "height": 358
       },
       "dragHandle": ".wf-node-drag-handle",
       "dragging": false
@@ -1315,6 +1318,6 @@
   ],
   "type": "user",
   "createdAt": "2026-10-16T05:57:27",
-  "updatedAt": "2026-10-21T23:05:17",
-  "revision": 95
+  "updatedAt": "2026-11-08T17:48:09",
+  "revision": 97
 }

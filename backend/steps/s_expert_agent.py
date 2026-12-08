@@ -14,6 +14,7 @@ import json
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+from agent import paths as agent_paths
 from backend.pi_rpc import get_pi_manager
 from backend.steps.s_pi_agent import S_PiAgent
 
@@ -66,7 +67,7 @@ class S_ExpertAgent(S_PiAgent):
         bases = [
             Path.home() / ".claude" / "skills" / pack_key,
             Path.home() / ".agent" / "skills" / pack_key,
-            root / "backend" / "config" / "agent" / "skills" / pack_key,
+            agent_paths.resolve("skills") / pack_key,
         ]
         for base in bases:
             if not base.is_dir():

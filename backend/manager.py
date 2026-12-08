@@ -381,6 +381,8 @@ def _setup_env() -> dict[str, str]:
         if node_dir and node_dir not in env["PATH"].split(os.pathsep):
             env["PATH"] = f"{node_dir};{env['PATH']}"
         env["VIDEOLINGO_PI_NODE_PATH"] = os.path.abspath(node_exe)
+    # 阶段 3：Pi CLI 的 vlf.* 原生工具经统一 invoke 网关回调后端
+    env["VLF_AGENT_API_BASE"] = os.environ.get("VLF_AGENT_API_BASE", f"http://127.0.0.1:{BACKEND_PORT}")
     env.pop("CONTROL_PLANE_DATABASE_URL", None)
     env.pop("MINIO_ENDPOINT", None)
     env.pop("MINIO_ROOT_USER", None)

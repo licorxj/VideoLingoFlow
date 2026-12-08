@@ -168,6 +168,32 @@ class ApplyTextPlanRequest(BaseModel):
     chapter_title: str = Field(default="正文", min_length=1, max_length=200)
     sentences: list[dict] = Field(default_factory=list, max_length=5000)
     chapters: list[TextPlanChapter] = Field(default_factory=list, max_length=100)
+    # replace=True 时先清空项目现有句子与章节再填充（用于「AI 提取对话」的整页替换）
+    replace: bool = False
+
+
+class EmotionDesignRequest(BaseModel):
+    # 已提取的对话：每项含 id / speaker / text
+    sentences: list[dict] = Field(default_factory=list, max_length=5000)
+
+
+class EmotionDesignItem(BaseModel):
+    id: str = Field(min_length=1, max_length=64)
+    emotion: str = Field(default="", max_length=50)
+    tone_description: str = Field(default="", max_length=1000)
+
+
+class ApplyEmotionDesignRequest(BaseModel):
+    items: list[EmotionDesignItem] = Field(min_length=1, max_length=5000)
+
+
+def _emotion_tag_names(conn):
+    """读取数据库既有情绪标签名，作为情绪设计的唯一合法标签来源。"""
+    return [
+        str(row["name"]).strip()
+        for row in conn.execute("SELECT name FROM vf_emotion_tags ORDER BY sort_order, created_at").fetchall()
+        if str(row["name"]).strip()
+    ]
 
 
 class ExportRequest(BaseModel):
@@ -835,6 +861,77 @@ def ai_dialogue_preview(project_id: str, data: AiTextRequest):
         raise HTTPException(502, f"AI 对话提取暂不可用：{exc}") from exc
 
 
+@router.post("/projects/{project_id}/text/ai-emotion-design")
+def ai_emotion_design_preview(project_id: str, data: EmotionDesignRequest):
+    """对已提取的对话逐句设计情绪与语气。
+
+    情绪标签白名单来自数据库 vf_emotion_tags，LLM 只能从中选取；结果经服务端二次校验后返回。
+    调用默认 LLM 接口（LLMClient 默认路由），无需指定自定义模型/接口。
+    """
+    from backend.voiceforge.text_processing import ai_design_emotions
+    with session() as conn:
+        _one(conn, "SELECT id FROM vf_projects WHERE id = ?", (project_id,), "项目不存在")
+        tags = _emotion_tag_names(conn)
+    if not tags:
+        raise HTTPException(400, "请先在设置中配置情绪标签")
+    payload = []
+    for item in data.sentences:
+        text = str(item.get("text") or "").strip()
+        if not text:
+            continue
+        payload.append({
+            "id": str(item.get("id") or ""),
+            "speaker": str(item.get("speaker") or "旁白"),
+            "text": text[:5000],
+        })
+    if not payload:
+        raise HTTPException(400, "没有可设计情绪的对话")
+    try:
+        designed = ai_design_emotions(payload, tags)["sentences"]
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(502, f"AI 情绪设计暂不可用：{exc}") from exc
+    # index 与输入一一对应，回填句子 id 供前端应用
+    allowed = set(tags)
+    default_emotion = next((name for name in ("平静", "neutral", "中性") if name in allowed), tags[0])
+    for index, entry in enumerate(designed):
+        entry["id"] = payload[index]["id"]
+        if entry.get("emotion") not in allowed:
+            entry["emotion"] = default_emotion
+    return {"tags": tags, "sentences": designed}
+
+
+@router.post("/projects/{project_id}/text/apply-emotion-design")
+def apply_emotion_design(project_id: str, data: ApplyEmotionDesignRequest):
+    """把情绪设计结果写回句子，服务端再次校验情绪标签必须来自数据库白名单。"""
+    with session() as conn:
+        _one(conn, "SELECT id FROM vf_projects WHERE id = ?", (project_id,), "项目不存在")
+        allowed = set(_emotion_tag_names(conn))
+        if not allowed:
+            raise HTTPException(400, "请先在设置中配置情绪标签")
+        ids = [item.id for item in data.items]
+        placeholders = ",".join("?" for _ in ids)
+        owned = {
+            row["id"]
+            for row in conn.execute(
+                f"SELECT id FROM vf_sentences WHERE project_id = ? AND id IN ({placeholders})",
+                [project_id, *ids],
+            ).fetchall()
+        }
+        updated = 0
+        for item in data.items:
+            emotion = item.emotion.strip()
+            if item.id not in owned or emotion not in allowed:
+                continue
+            conn.execute(
+                "UPDATE vf_sentences SET emotion = ?, tone_description = ?, version = version + 1, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND project_id = ?",
+                (emotion, item.tone_description.strip()[:1000], item.id, project_id),
+            )
+            updated += 1
+    return {"updated": updated}
+
+
 @router.post("/projects/{project_id}/text/ai-chapters")
 def ai_chapter_preview(project_id: str, data: AiTextRequest):
     from backend.voiceforge.text_processing import ai_split_chapters
@@ -852,6 +949,11 @@ def apply_text_plan(project_id: str, data: ApplyTextPlanRequest):
     chapter_ids = []
     with session() as conn:
         _one(conn, "SELECT id FROM vf_projects WHERE id = ?", (project_id,), "项目不存在")
+        if data.replace:
+            # 「清空后填充」：在同一事务内先移除项目现有句子与章节，避免半清空状态。
+            # 先删句子（引用章节），再删章节；vf_tasks / vf_exports 通过 project_id 关联，不受影响。
+            conn.execute("DELETE FROM vf_sentences WHERE project_id = ?", (project_id,))
+            conn.execute("DELETE FROM vf_chapters WHERE project_id = ?", (project_id,))
         chapter_order = conn.execute("SELECT COALESCE(MAX(order_index), 0) + 1 FROM vf_chapters WHERE project_id = ?", (project_id,)).fetchone()[0]
         sentence_order = conn.execute("SELECT COALESCE(MAX(order_index), 0) FROM vf_sentences WHERE project_id = ?", (project_id,)).fetchone()[0]
         for chapter_index, plan in enumerate(plans):

@@ -813,19 +813,37 @@ class S09TTS(BaseStep):
 
         # 原文逐段参考模式：在配音前切割参考音频
         # 切割依赖原始音频的 start/end 时间戳（real_duration 要配音后才产生，无法用于切割），
-        # 因此无时间戳模式无法切割，直接跳过并提示。
+        # 且必须连接 source_audio 输入点提供原始音频。二者缺一都会导致每段克隆拿不到参考音频，
+        # 最终以难懂的「no ref_audio / 合成失败」报错，因此在此前置校验并明确提示原因。
         ref_map = {}
         if tts_config["mode"] in ["clone", "controllable_clone"] and tts_config["clone_source"] == "per_segment":
+            if not source_audio:
+                raise RuntimeError(
+                    "「语音合成(TTS)」已选择【原文逐段参考】克隆，但未连接【原始音频(切割参考)】输入点。"
+                    "逐段克隆需要按句切割原始音频作为每段参考音频，请把上游的原始音频连线到本节点的 "
+                    "source_audio 输入点；若无需逐段参考，请把「克隆音频来源」改为【固定克隆音频】"
+                    "并在面板中选择参考音频。"
+                )
+            if not os.path.isfile(source_audio):
+                raise RuntimeError(
+                    f"「语音合成(TTS)」【原文逐段参考】连接的原始音频文件不存在：{source_audio}。"
+                    "请检查输入点连线或文件路径是否正确。"
+                )
             if untimed:
-                print("[TTS] 无时间戳模式：跳过参考音频切割"
-                      "（逐段参考需要原始音频时间戳，必须在配音前完成），逐段参考将退回默认参考音频")
-            else:
-                if callback:
-                    callback(10, "切割参考音频...")
-                print("[TTS] 原文逐段参考模式：开始切割参考音频")
-                ref_map = self._extract_reference_audio(segments, task_dir, source_audio=source_audio)
-                if not ref_map:
-                    print("[TTS] 警告: 参考音频切割失败，将使用默认参考音频")
+                raise RuntimeError(
+                    "「语音合成(TTS)」【原文逐段参考】需要带时间戳的字幕/配音任务单才能按句切割参考音频，"
+                    "但当前任务单没有时间戳（无时间戳文本配音模式）。请改用带时间戳的上游数据，"
+                    "或把「克隆音频来源」改为【固定克隆音频】。"
+                )
+            if callback:
+                callback(10, "切割参考音频...")
+            print("[TTS] 原文逐段参考模式：开始切割参考音频")
+            ref_map = self._extract_reference_audio(segments, task_dir, source_audio=source_audio)
+            if not ref_map:
+                raise RuntimeError(
+                    "「语音合成(TTS)」【原文逐段参考】切割参考音频失败，未产出任何参考片段。"
+                    f"请检查原始音频是否可读取、任务单时间戳是否都在音频时长范围内：{source_audio}"
+                )
 
         if callback:
             callback(15, f"准备合成 {total} 个音频片段...")

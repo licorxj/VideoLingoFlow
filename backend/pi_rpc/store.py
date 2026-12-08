@@ -24,6 +24,8 @@ class PiSessionStore:
         db.execute("CREATE TABLE IF NOT EXISTS pi_settings (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS pi_assistants (assistant_id TEXT PRIMARY KEY, config_json TEXT NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS pi_integrations (kind TEXT NOT NULL, item_id TEXT NOT NULL, name TEXT NOT NULL, path TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(kind, item_id))")
+        db.execute("CREATE TABLE IF NOT EXISTS pi_agent_templates (id TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL DEFAULT 'Bot', category TEXT NOT NULL DEFAULT '通用', description TEXT NOT NULL DEFAULT '', system_prompt TEXT NOT NULL DEFAULT '', suggestions_json TEXT NOT NULL DEFAULT '[]', model TEXT NOT NULL DEFAULT '', builtin INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL, updated_at REAL NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS pi_agent_studio (agent_id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', preset_id TEXT NOT NULL DEFAULT '', system_prompt TEXT NOT NULL DEFAULT '', backend_id TEXT NOT NULL DEFAULT 'pi', project_id TEXT NOT NULL DEFAULT '', session_id TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', seq INTEGER NOT NULL DEFAULT 0, config_json TEXT NOT NULL DEFAULT '{}', messages_json TEXT NOT NULL DEFAULT '[]', events_json TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT '就绪', created_at REAL NOT NULL, updated_at REAL NOT NULL)")
         columns = {row[1] for row in db.execute("PRAGMA table_info(pi_session_history)")}
         if "cwd" not in columns:
             db.execute("ALTER TABLE pi_session_history ADD COLUMN cwd TEXT NOT NULL DEFAULT ''")
@@ -107,3 +109,132 @@ class PiSessionStore:
     def set_integration(self, kind: str, item_id: str, enabled: bool) -> None:
         with self._connect() as db:
             db.execute("UPDATE pi_integrations SET enabled = ? WHERE kind = ? AND item_id = ?", (int(enabled), kind, item_id))
+
+    # ------------------------------------------------------------ 智能体模板库
+    _TEMPLATE_COLUMNS = ("id", "name", "icon", "category", "description", "system_prompt", "suggestions_json", "model", "builtin", "sort_order", "created_at", "updated_at")
+
+    def _template_row(self, row: Any) -> dict[str, Any]:
+        item = dict(zip(self._TEMPLATE_COLUMNS, row))
+        item["builtin"] = bool(item["builtin"])
+        item["suggestions"] = json.loads(item.pop("suggestions_json") or "[]")
+        return item
+
+    def templates(self) -> list[dict[str, Any]]:
+        with self._connect() as db:
+            rows = db.execute(f"SELECT {', '.join(self._TEMPLATE_COLUMNS)} FROM pi_agent_templates ORDER BY sort_order, created_at, id").fetchall()
+        return [self._template_row(row) for row in rows]
+
+    def get_template(self, template_id: str) -> dict[str, Any] | None:
+        with self._connect() as db:
+            row = db.execute(f"SELECT {', '.join(self._TEMPLATE_COLUMNS)} FROM pi_agent_templates WHERE id = ?", (template_id,)).fetchone()
+        return self._template_row(row) if row else None
+
+    def upsert_template(self, item: dict[str, Any]) -> dict[str, Any]:
+        values = (
+            item["id"], item["name"], item.get("icon") or "Bot", item.get("category") or "通用",
+            item.get("description") or "", item.get("system_prompt") or "",
+            json.dumps(item.get("suggestions") or [], ensure_ascii=False), item.get("model") or "",
+            int(item.get("builtin", False)), int(item.get("sort_order", 0)),
+            item.get("created_at") or time.time(), time.time(),
+        )
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO pi_agent_templates (id, name, icon, category, description, system_prompt, suggestions_json, model, builtin, sort_order, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET "
+                "name=excluded.name, icon=excluded.icon, category=excluded.category, description=excluded.description, "
+                "system_prompt=excluded.system_prompt, suggestions_json=excluded.suggestions_json, model=excluded.model, "
+                "builtin=excluded.builtin, sort_order=excluded.sort_order, updated_at=excluded.updated_at",
+                values,
+            )
+        return self.get_template(item["id"])  # type: ignore[return-value]
+
+    def delete_template(self, template_id: str) -> bool:
+        with self._connect() as db:
+            cursor = db.execute("DELETE FROM pi_agent_templates WHERE id = ?", (template_id,))
+        return cursor.rowcount > 0
+
+    def replace_templates(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """导入：整体替换模板库（调用方已做校验）。"""
+        with self._connect() as db:
+            db.execute("DELETE FROM pi_agent_templates")
+            for item in items:
+                values = (
+                    item["id"], item["name"], item.get("icon") or "Bot", item.get("category") or "通用",
+                    item.get("description") or "", item.get("system_prompt") or "",
+                    json.dumps(item.get("suggestions") or [], ensure_ascii=False), item.get("model") or "",
+                    int(item.get("builtin", False)), int(item.get("sort_order", 0)),
+                    item.get("created_at") or time.time(), item.get("updated_at") or time.time(),
+                )
+                db.execute(
+                    "INSERT INTO pi_agent_templates (id, name, icon, category, description, system_prompt, suggestions_json, model, builtin, sort_order, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    values,
+                )
+        return self.templates()
+
+    # ------------------------------------------------------------ 智能体工作台（设置 + 对话历史）
+    def studio_agents(self) -> list[dict[str, Any]]:
+        with self._connect() as db:
+            rows = db.execute("SELECT agent_id, name, preset_id, system_prompt, backend_id, project_id, session_id, model, seq, config_json, messages_json, events_json, status, created_at, updated_at FROM pi_agent_studio ORDER BY created_at, agent_id").fetchall()
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            out.append({
+                "agent_id": row[0], "name": row[1], "preset_id": row[2],
+                "system_prompt": row[3], "backend_id": row[4], "project_id": row[5],
+                "session_id": row[6], "model": row[7], "seq": row[8],
+                "config": json.loads(row[9] or "{}"),
+                "messages": json.loads(row[10] or "[]"),
+                "events": json.loads(row[11] or "[]"),
+                "status": row[12], "created_at": row[13], "updated_at": row[14],
+            })
+        return out
+
+    def upsert_studio_agent(self, item: dict[str, Any]) -> None:
+        created = item.get("created_at") or time.time()
+        values = (
+            item["agent_id"], item.get("name") or "", item.get("preset_id") or "",
+            item.get("system_prompt") or "", item.get("backend_id") or "pi",
+            item.get("project_id") or "", item.get("session_id") or "",
+            item.get("model") or "", int(item.get("seq") or 0),
+            json.dumps(item.get("config") or {}, ensure_ascii=False),
+            json.dumps(item.get("messages") or [], ensure_ascii=False),
+            json.dumps(item.get("events") or [], ensure_ascii=False),
+            item.get("status") or "就绪", created, time.time(),
+        )
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO pi_agent_studio (agent_id, name, preset_id, system_prompt, backend_id, project_id, session_id, model, seq, config_json, messages_json, events_json, status, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(agent_id) DO UPDATE SET "
+                "name=excluded.name, preset_id=excluded.preset_id, system_prompt=excluded.system_prompt, "
+                "backend_id=excluded.backend_id, project_id=excluded.project_id, session_id=excluded.session_id, "
+                "model=excluded.model, seq=excluded.seq, config_json=excluded.config_json, "
+                "messages_json=excluded.messages_json, events_json=excluded.events_json, "
+                "status=excluded.status, updated_at=excluded.updated_at",
+                values,
+            )
+
+    def delete_studio_agent(self, agent_id: str) -> None:
+        with self._connect() as db:
+            db.execute("DELETE FROM pi_agent_studio WHERE agent_id = ?", (agent_id,))
+
+    def replace_studio_agents(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """整批保存工作台（前端防抖批量提交），库内以提交列表为准。"""
+        with self._connect() as db:
+            db.execute("DELETE FROM pi_agent_studio")
+            for item in items:
+                created = item.get("created_at") or time.time()
+                db.execute(
+                    "INSERT INTO pi_agent_studio (agent_id, name, preset_id, system_prompt, backend_id, project_id, session_id, model, seq, config_json, messages_json, events_json, status, created_at, updated_at) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        item["agent_id"], item.get("name") or "", item.get("preset_id") or "",
+                        item.get("system_prompt") or "", item.get("backend_id") or "pi",
+                        item.get("project_id") or "", item.get("session_id") or "",
+                        item.get("model") or "", int(item.get("seq") or 0),
+                        json.dumps(item.get("config") or {}, ensure_ascii=False),
+                        json.dumps(item.get("messages") or [], ensure_ascii=False),
+                        json.dumps(item.get("events") or [], ensure_ascii=False),
+                        item.get("status") or "就绪", created, time.time(),
+                    ),
+                )
+        return self.studio_agents()

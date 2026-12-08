@@ -483,6 +483,7 @@ def ensure_pi(force: bool) -> None:
         log("执行 npm install（pi 为 npm workspaces 仓库，忽略生命周期脚本）...")
         run([npm, "install", "--ignore-scripts", "--prefer-offline"], cwd=str(base))
     ok("pi 依赖就绪（node_modules；dist 使用 git 已提交产物）")
+    log("阶段 4：源头更新后请运行 python agent/scripts/migrate_stage4.py 同步 agent/runtime/pi")
 
 
 # ---------------------------------------------------------------------------

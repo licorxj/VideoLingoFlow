@@ -105,5 +105,6 @@ echo   构建结果汇总
 echo     pi : %PI_RC%   (0=成功, 1=失败, 2=跳过/不存在)
 echo ============================================================
 echo 完成后可运行 start-prod.bat 启动（后端会自动启动 pi）。
+if !PI_RC! equ 0 echo 提示: 源头 thirdparty\pi 已更新，请重跑 python agent\scripts\migrate_stage4.py 同步 agent\runtime\pi
 pause
 exit /b 0

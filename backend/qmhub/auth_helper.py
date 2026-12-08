@@ -6,8 +6,10 @@
 import json
 from pathlib import Path
 
-# API Key 缓存文件路径
-_API_KEY_CACHE_FILE = Path(__file__).parent.parent / "data" / "workspace" / "pi-agent-config" / ".qmhub_api_key.json"
+from agent.paths import resolve as resolve_agent_asset
+
+# API Key 缓存文件路径（阶段 1 起归入 agent/config）
+_API_KEY_CACHE_FILE = resolve_agent_asset("config") / ".qmhub_api_key.json"
 
 
 def _get_software_token() -> str:
