@@ -86,7 +86,13 @@ _DEFAULT_PERSONA = (
     "- The role persona and capability document below are loaded into this conversation; treat them as primary instructions.\n"
     "- Knowledge documents provide architecture and API references; consult them as needed instead of assuming details.\n"
     "- For a general task, locate the relevant capability document through the capability index, then read that document "
-    "with the read tool before acting; do not load every capability document into context."
+    "with the read tool before acting; do not load every capability document into context.\n"
+    "Long-term memory:\n"
+    "- The memory block below (if any) is recalled from the project memory store for this role; treat it as established "
+    "preferences and facts, and prefer it when it conflicts with your assumptions.\n"
+    "- When the user states a durable preference, decision, or reusable fact (not a one-off request), save it with the "
+    "memory_save tool; update rather than duplicate. Never store secrets, credentials, or volatile state.\n"
+    "- Use memory_search to look up older notes you are unsure about instead of guessing."
 )
 
 
@@ -281,6 +287,133 @@ class PiSessionManager:
             return "\n".join(lines)
         except Exception:
             return ""
+
+    # ------------------------------------------------------------ 长期记忆
+    _MEMORY_KINDS = {"preference", "decision", "fact", "workflow", "note"}
+    _MEMORY_MAX_ITEMS = 500
+
+    def memory_path(self) -> Path:
+        """Pi 原生记忆工具的数据文件（位于 agent/data/memory，白名单内）。"""
+        directory = agent_paths.asset_root("data") / "memory"
+        directory.mkdir(parents=True, exist_ok=True)
+        return directory / "memory_data.json"
+
+    def memory_data(self) -> dict[str, Any]:
+        """给 Pi memory/memory_search 工具读取的只读快照（含 scope 规则）。"""
+        items = [
+            {
+                "id": item["id"],
+                "scope": item["scope"],
+                "kind": item["kind"],
+                "title": item["title"],
+                "content": item["content"],
+                "tags": item["tags"],
+                "updated_at": item["updated_at"],
+            }
+            for item in self._store.memories()
+        ]
+        return {
+            "schema": 1,
+            "generated_at": time.time(),
+            "items": items,
+            "scopes": ["global", *sorted({str(key) for key in self.settings().get("assistants", {})}), *sorted({item["scope"] for item in items if item["scope"] != "global"})],
+            "kinds": sorted(self._MEMORY_KINDS),
+            "note": "Read-only snapshot written by the backend. Create or update memories through POST /api/pi/memory so the store validates and re-renders the injected block.",
+        }
+
+    def _write_memory_data(self) -> None:
+        path = self.memory_path()
+        payload = json.dumps(self.memory_data(), ensure_ascii=False, indent=2)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(payload, encoding="utf-8")
+        tmp.replace(path)
+
+    @staticmethod
+    def _tokens(text: str) -> list[str]:
+        lowered = (text or "").lower()
+        return re.findall(r"[a-z0-9_\-]{2,}|[\u4e00-\u9fff]", lowered)
+
+    def _score_memory(self, item: dict[str, Any], tokens: list[str]) -> int:
+        haystack = " ".join([item.get("title") or "", item.get("content") or "", " ".join(item.get("tags") or [])]).lower()
+        score = 0
+        for token in tokens:
+            if token and token in haystack:
+                score += 1
+        return score
+
+    def recall_memories(self, scope: str, query: str = "", limit: int = 8) -> list[dict[str, Any]]:
+        """按可见范围召回记忆：query 为空时取 pinned + 最近更新，否则按关键词打分。"""
+        pool = self._store.memories(scope)
+        if not query.strip():
+            return pool[:limit]
+        tokens = self._tokens(query)
+        scored = sorted(
+            ((self._score_memory(item, tokens), item["pinned"], item["updated_at"], item) for item in pool),
+            key=lambda row: (-row[0], -row[1], -row[2]),
+        )
+        picked = [row[3] for row in scored[:limit] if row[0] > 0]
+        return picked or pool[:limit]
+
+    def _memory_block(self, scope: str, query: str = "", limit: int = 8) -> str:
+        items = self.recall_memories(scope, query, limit)
+        if not items:
+            return ""
+        lines = [
+            "## Recalled long-term memory (injected automatically)",
+            "Saved preferences and facts from earlier sessions. Follow them unless the user overrides.",
+        ]
+        for item in items:
+            label = item["kind"] if item["kind"] == "preference" else f"{item['kind']}/{item['scope']}"
+            lines.append(f"- [{item['id']}] ({label}) {item['title']}: {item['content']}")
+        return "\n".join(lines)
+
+    def list_memories(self, scope: str | None = None) -> list[dict[str, Any]]:
+        return self._store.memories(scope)
+
+    def save_memory(self, values: dict[str, Any]) -> dict[str, Any]:
+        """新增/更新一条记忆；id 缺省时新建。scope 校验为 global 或已注册助手。"""
+        if not isinstance(values, dict):
+            raise PiRpcError("Memory payload must be an object")
+        assistants = {str(key) for key in self.settings().get("assistants", {})}
+        # scope 取助手名、助手 project_id、或任意工作台 agent-<id> 命名空间
+        scope_pattern = re.compile(r"^(?:agent-)?[A-Za-z0-9][A-Za-z0-9_-]{0,58}$")
+        scope = str(values.get("scope") or "global").strip()
+        if scope != "global" and scope.removeprefix("agent-") not in assistants and not scope_pattern.match(scope):
+            raise PiRpcError(f"Unknown memory scope: {scope}")
+        kind = str(values.get("kind") or "fact").strip()
+        if kind not in self._MEMORY_KINDS:
+            raise PiRpcError(f"Unknown memory kind: {kind}")
+        content = str(values.get("content") or "").strip()
+        if not content:
+            raise PiRpcError("Memory content is required (content, title, kind)")
+        title = str(values.get("title") or "").strip()[:120] or content[:40]
+        tags = [str(tag).strip()[:40] for tag in (values.get("tags") or []) if str(tag).strip()][:12]
+        memory_id = str(values.get("id") or "").strip()
+        existing = self._store.get_memory(memory_id) if memory_id else None
+        if not existing:
+            if len(self._store.memories()) >= self._MEMORY_MAX_ITEMS:
+                raise PiRpcError("Memory store is full; delete or merge entries first")
+            memory_id = memory_id or f"mem_{uuid.uuid4().hex[:12]}"
+        item = self._store.upsert_memory({
+            "id": memory_id,
+            "scope": scope,
+            "kind": kind,
+            "title": title,
+            "content": content[:4000],
+            "tags": tags,
+            "source": str(values.get("source") or "")[:200],
+            "pinned": bool(values.get("pinned", True)),
+            "hits": existing["hits"] if existing else 0,
+            "created_at": existing["created_at"] if existing else time.time(),
+        })
+        self._write_memory_data()
+        return item
+
+    def delete_memory(self, memory_id: str) -> dict[str, bool]:
+        deleted = self._store.delete_memory(memory_id)
+        if deleted:
+            self._write_memory_data()
+        return {"success": deleted}
 
     def update_assistant(self, assistant_id: str, values: dict[str, Any]) -> dict[str, Any]:
         if assistant_id not in {"general", "node", "workflow", "execution", "files", "publish", "installer", "team"}:
@@ -1201,7 +1334,8 @@ class PiSessionManager:
         client = await self.get(session_id)
         clean_message, mention_context = self._resolve_mentions(message)
         attachment_context = self._read_attachment_context(attachments or [])
-        parts = [part for part in (mention_context, attachment_context, clean_message) if part]
+        memory_context = self._memory_block(client.info.project_id, clean_message)
+        parts = [part for part in (mention_context, memory_context, attachment_context, clean_message) if part]
         final_message = "\n\n".join(parts)
         image_contents = self.load_images(images or [])
         return await client.prompt(
@@ -1257,6 +1391,9 @@ class PiSessionManager:
                     return existing
             saved = None if session_id else self._store.get(safe_project)
             session_key = session_id or (saved["session_id"] if saved and not saved["closed"] else uuid.uuid4().hex)
+            if saved and saved.get("cwd"):
+                # 恢复历史会话时沿用原工作目录：Pi 按 (cwd, session_dir) 定位并续接会话文件
+                safe_cwd = self._allowed_root(saved.get("cwd") or str(safe_cwd))
             configured_session_root = Path(str(self._config("session_root", "") or str(agent_paths.resolve("sessions"))))
             session_root = configured_session_root if configured_session_root.is_absolute() else root / configured_session_root
             session_dir = session_root / safe_project
@@ -1301,6 +1438,7 @@ class PiSessionManager:
                 "Path access is enforced by the runtime policy. Do not attempt to bypass it with shell commands.",
                 self._document_context([*base_documents, *assistant_documents]),
                 self._environment_summary(),
+                self._memory_block(safe_project),
             ]
             env = {
                 "OPENAI_BASE_URL": str(base_url or "").rstrip("/") + ("" if str(base_url or "").rstrip("/").endswith("/v1") else "/v1"),
@@ -1322,10 +1460,14 @@ class PiSessionManager:
                 env=env,
                 max_output_chars=int(self._config("max_output_chars", 12000) or 12000),
             )
+            client.info.history_path = str(session_dir / "agent_messages.jsonl")
             await client.start()
             if saved:
-                client.info.messages = saved.get("messages", [])
+                # 转录（含工具调用）优先，sqlite 摘要兜底
+                client.info.messages = self._load_transcript(client.info.history_path) or saved.get("messages", [])
                 client.info.message_count = saved.get("message_count", 0)
+            # 让宿主 session_id 与 Pi 会话 id 对齐：Pi 会用 --session-id 作为会话 ID 落盘
+            client.info.session_id = session_key
             self._sessions[session_key] = client
             self._store.upsert(safe_project, session_key, str(safe_cwd), str(session_dir), client.info.created_at, client.info.last_activity, client.info.message_count, False, client.info.messages)
             client.subscribe(lambda event: self._persist_event(client, event))
@@ -1424,6 +1566,7 @@ class PiSessionManager:
     async def clear_context(self, session_id: str) -> PiRpcClient:
         client = await self.get(session_id)
         await client.command({"type": "new_session"}, timeout=10)
+        self._rewrite_transcript(client.info.history_path or str(Path(client._session_dir) / "agent_messages.jsonl"), [])
         client.info.messages = []
         client.info.message_count = 0
         self._store.clear_messages(client.info.project_id)
@@ -1435,24 +1578,111 @@ class PiSessionManager:
         if not history:
             raise PiRpcError("History session not found")
         await self.close(session_id)
+        # 传 session_id 让 create() 以 --session-id + --resume 续接 Pi 会话文件，模型能重新读到旧上下文
         client = await self.create(session_id=history["session_id"], project_id=current.info.project_id, cwd=history["cwd"], model=current.info.model)
-        client.info.messages = history["messages"]
+        transcript = self._load_transcript(client.info.history_path)
+        client.info.messages = transcript or history["messages"]
         return client
 
     async def _persist_event(self, client: PiRpcClient, event: dict[str, Any]) -> None:
-        message = event.get("message")
-        if event.get("type") == "message_end" and isinstance(message, dict):
-            role = message.get("role")
-            content = message.get("content")
-            if role in {"user", "assistant"} and isinstance(content, list):
-                text = "".join(str(item.get("text", "")) for item in content if isinstance(item, dict) and item.get("type") == "text")
-                thinking = "".join(str(item.get("thinking", "")) for item in content if isinstance(item, dict) and item.get("type") == "thinking")
-                if text or thinking:
-                    entry: dict[str, str] = {"role": role, "text": text}
-                    if thinking:
-                        entry["thinking"] = thinking
-                    client.info.messages = [*client.info.messages, entry][-100:]
+        """事件落库 + 会话转录写盘。
+
+        宿主记录（messages）与 Pi JSONL 的一致性：
+        - 只保留 role / text / tools 三个字段，丢弃思考流与工具原始输出，控制体积；
+        - 工具调用（assistant.tool_calls + tool.result）一并保留，否则前端恢复后
+          看不到“做了什么”，也无法与 Pi JSONL 对齐；
+        - 写盘目标为 ``agent/data/sessions/<project>/agent_messages.jsonl``（可入库），
+          sqlite 只存摘要视图，避免两套“真相”分叉后无法审计。
+        """
+        history_path = client.info.history_path
+        if not history_path:
+            history_path = str(Path(client._session_dir) / "agent_messages.jsonl")
+            client.info.history_path = history_path
+        if event.get("type") == "message_end":
+            message = event.get("message")
+            if isinstance(message, dict):
+                entry = self._transcript_entry(message)
+                if entry:
+                    client.info.messages = [*client.info.messages, entry][-400:]
+                    self._append_transcript(history_path, entry)
         self._store.upsert(client.info.project_id, client.info.session_id, client.info.cwd, client._session_dir, client.info.created_at, client.info.last_activity, client.info.message_count, client.info.closed, client.info.messages)
+
+    @staticmethod
+    def _transcript_entry(message: dict[str, Any]) -> dict[str, Any] | None:
+        role = str(message.get("role") or "")
+        if role not in {"user", "assistant", "tool"}:
+            return None
+        content = message.get("content")
+        blocks = content if isinstance(content, list) else ([{"type": "text", "text": content}] if isinstance(content, str) else [])
+        text = "".join(str(item.get("text", "")) for item in blocks if isinstance(item, dict) and item.get("type") == "text")
+        tools: list[dict[str, Any]] = []
+        for item in blocks:
+            if not isinstance(item, dict):
+                continue
+            kind = item.get("type")
+            if kind == "toolCall":
+                tools.append({"id": item.get("id") or item.get("toolCallId") or "", "name": item.get("name") or item.get("toolName") or "", "args": item.get("args") or item.get("arguments") or {}})
+            elif kind == "toolResult":
+                raw = item.get("content")
+                result = raw if isinstance(raw, str) else json.dumps(raw, ensure_ascii=False)[:4000]
+                tools.append({"id": item.get("toolCallId") or "", "name": item.get("toolName") or "tool", "result": result[:4000]})
+        if role == "user" and not text:
+            return None
+        if role == "assistant" and not (text or tools):
+            return None
+        if not text and not tools:
+            return None
+        entry: dict[str, Any] = {"role": role, "ts": round(time.time(), 3)}
+        if text:
+            entry["text"] = text[:20000]
+        if tools:
+            entry["tools"] = tools[:20]
+        return entry
+
+    @staticmethod
+    def _append_transcript(path: str, entry: dict[str, Any]) -> None:
+        try:
+            target = Path(path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except OSError:
+            # 转录写盘失败不应打断对话；sqlite 摘要仍在
+            pass
+
+    @staticmethod
+    def _load_transcript(path: str) -> list[dict[str, Any]]:
+        """读取宿主转录（含工具记录）；缺失时返回空列表，调用方回退 sqlite 摘要。"""
+        try:
+            target = Path(path)
+            if not target.is_file():
+                return []
+            entries: list[dict[str, Any]] = []
+            with target.open("r", encoding="utf-8") as handle:
+                for line in handle:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        item = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if isinstance(item, dict) and item.get("role"):
+                        entries.append(item)
+            return entries[-400:]
+        except OSError:
+            return []
+
+    @staticmethod
+    def _rewrite_transcript(path: str, entries: list[dict[str, Any]]) -> None:
+        try:
+            target = Path(path)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("w", encoding="utf-8") as handle:
+                for entry in entries:
+                    handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
 
     async def close_all(self) -> None:
         async with self._lock:

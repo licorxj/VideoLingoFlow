@@ -17,7 +17,10 @@ class PiSessionInfo:
     closed: bool = False
     seq: int = 0
     events: list[dict[str, Any]] = field(default_factory=list)
-    messages: list[dict[str, str]] = field(default_factory=list)
+    messages: list[dict[str, Any]] = field(default_factory=list)
+    # 宿主会话记录写盘位置（agent/data/sessions/<project>/agent_messages.jsonl），
+    # 不进 sqlite：*.db 被 gitignore，而“模型真实上下文”必须随仓库可追踪。
+    history_path: str = ""
 
     def public(self) -> dict[str, Any]:
         return {

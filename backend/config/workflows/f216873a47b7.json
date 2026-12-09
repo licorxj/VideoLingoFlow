@@ -1,0 +1,432 @@
+{
+  "id": "f216873a47b7",
+  "name": "精确获取视频字幕",
+  "description": "",
+  "nodes": [
+    {
+      "id": "node_1_1794110154270",
+      "type": "workflow",
+      "position": {
+        "x": 720,
+        "y": 315
+      },
+      "data": {
+        "nodeType": "input",
+        "label": "输入",
+        "config": {
+          "selectedTypes": [
+            "video"
+          ],
+          "videoPath": "E:\\黄艺\\股骨颈骨骨折讲授视频\\股骨颈骨折_教学演讲动画.mp4",
+          "audioPath": "",
+          "subtitlePath": "",
+          "url": "",
+          "filePath": "",
+          "text": "",
+          "source_language": "auto",
+          "target_language": "zh",
+          "copyInputs": true,
+          "var1": "",
+          "var1Required": false,
+          "var2": "",
+          "var2Required": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "video": "Y:\\VideoLingoLc\\control_plane_workspaces\\9cb823e04fae4c808e15cd7272ce798e\\cache\\input_video.mp4",
+          "languages": {
+            "source_language": "auto",
+            "target_language": "zh"
+          },
+          "no_input": ""
+        },
+        "error": "",
+        "duration": 0.41
+      },
+      "measured": {
+        "width": 420,
+        "height": 502
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_2_1794110183886",
+      "type": "workflow",
+      "position": {
+        "x": 1530,
+        "y": 210
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "video_preview",
+        "label": "视频预览器",
+        "config": {
+          "title": "",
+          "fontSize": 12,
+          "fontFamily": "sans-serif",
+          "fontColor": "#ffffff",
+          "backgroundColor": "rgba(0,0,0,0.6)",
+          "subtitlePosition": "bottom"
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "video": "Y:\\VideoLingoLc\\control_plane_workspaces\\9cb823e04fae4c808e15cd7272ce798e\\cache\\input_video.mp4"
+        },
+        "error": "",
+        "duration": 0.05
+      },
+      "measured": {
+        "width": 420,
+        "height": 535
+      },
+      "dragHandle": ".wf-node-drag-handle",
+      "dragging": false
+    },
+    {
+      "id": "node_3_1794110226494",
+      "type": "workflow",
+      "position": {
+        "x": 1515,
+        "y": 885
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "extract_audio",
+        "label": "音频分离",
+        "config": {
+          "format": "auto"
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "audio": "output/extracted_audio_node_3_1794110226494.m4a"
+        },
+        "error": "",
+        "duration": 1.11,
+        "disableExecute": false
+      },
+      "measured": {
+        "width": 420,
+        "height": 278
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_4_1794110236878",
+      "type": "workflow",
+      "position": {
+        "x": 2190,
+        "y": 690
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "asr",
+        "label": "语音识别 (ASR)",
+        "config": {
+          "engine": "moss",
+          "language": "zh",
+          "model": "openmoss/MOSS-Transcribe-Diarize",
+          "compute_type": "",
+          "batch_size": 0,
+          "word_timestamps": true,
+          "vad_onset": 0.5,
+          "vad_offset": 0.363,
+          "hotwords_enabled": false,
+          "hotwords": "",
+          "post_vad": true,
+          "post_alignment": true,
+          "post_diarization": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "cache/asr_result_node_4_1794110236878.json"
+        },
+        "error": "",
+        "duration": 347.3,
+        "logLines": [
+          "[Punctuation] 文本已有足够标点，跳过",
+          "[ASRBase._apply_punctuation] processor.restore done",
+          "[ASRBase._apply_punctuation] END",
+          "[Pipeline.PUNC] <<< END",
+          "[Pipeline] all stages done",
+          "[ASR PostProcess] Post-processing complete, segments=149",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\9cb823e04fae4c808e15cd7272ce798e\\cache\\.step_node_4_1794110236878_result.json, exiting 0"
+        ]
+      },
+      "measured": {
+        "width": 420,
+        "height": 509
+      },
+      "dragHandle": ".wf-node-drag-handle",
+      "dragging": false
+    },
+    {
+      "id": "node_5_1794110257954",
+      "type": "workflow",
+      "position": {
+        "x": 2730,
+        "y": 705
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "asr_result_validate",
+        "label": "ASR结果校验",
+        "config": {
+          "auto_fix": false
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "json": "Y:\\VideoLingoLc\\control_plane_workspaces\\9cb823e04fae4c808e15cd7272ce798e\\cache/asr_result_node_4_1794110236878.json"
+        },
+        "error": "",
+        "duration": 0.08,
+        "disableExecute": false
+      },
+      "measured": {
+        "width": 420,
+        "height": 245
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_8_1794110286733",
+      "type": "workflow",
+      "position": {
+        "x": 3285,
+        "y": 495
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "sentence_split",
+        "label": "句子分割",
+        "config": {
+          "processing_language": "from_input",
+          "max_sentence_length": "25",
+          "use_llm_split": true,
+          "split_sentence_ends": true,
+          "split_clause_breaks": false,
+          "merge_min_duration": 0.5,
+          "merge_max_gap": "0.",
+          "pause_split_threshold": 1,
+          "split_on_speaker": false,
+          "merge_short_enabled": false,
+          "merge_gap_enabled": false,
+          "pause_split_enabled": true
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "cache/sentences_node_8_1794110286733.json",
+          "text": "cache/sentences_text_node_8_1794110286733.txt"
+        },
+        "error": "",
+        "duration": 187.89
+      },
+      "measured": {
+        "width": 420,
+        "height": 602
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_9_1794110359702",
+      "type": "workflow",
+      "position": {
+        "x": 3930,
+        "y": 675
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "subtitle_gen",
+        "label": "字幕生成",
+        "config": {
+          "file_prefix": "",
+          "filter_punctuation": false,
+          "punctuation_replace_mode": "space",
+          "processing_language": "from_source"
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "original": "output/subtitles_node_9_1794110359702.srt"
+        },
+        "error": "",
+        "duration": 0.12,
+        "disableExecute": false
+      },
+      "measured": {
+        "width": 420,
+        "height": 301
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_10_1794110370645",
+      "type": "workflow",
+      "position": {
+        "x": 2190,
+        "y": 90
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "video_preview",
+        "label": "视频预览器",
+        "config": {
+          "title": "",
+          "fontSize": 12,
+          "fontFamily": "sans-serif",
+          "fontColor": "#ffffff",
+          "backgroundColor": "rgba(0,0,0,0.6)",
+          "subtitlePosition": "bottom"
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "output/subtitles_node_9_1794110359702.srt",
+          "video": "Y:\\VideoLingoLc\\control_plane_workspaces\\9cb823e04fae4c808e15cd7272ce798e\\cache\\input_video.mp4"
+        },
+        "error": "",
+        "duration": 0.05,
+        "disableExecute": false
+      },
+      "measured": {
+        "width": 420,
+        "height": 540
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    }
+  ],
+  "edges": [
+    {
+      "source": "node_1_1794110154270",
+      "sourceHandle": "out-video",
+      "target": "node_2_1794110183886",
+      "targetHandle": "in-video",
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_1_1794110154270out-video-node_2_1794110183886in-video"
+    },
+    {
+      "source": "node_1_1794110154270",
+      "sourceHandle": "out-video",
+      "target": "node_3_1794110226494",
+      "targetHandle": "in-video",
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_1_1794110154270out-video-node_3_1794110226494in-video"
+    },
+    {
+      "source": "node_3_1794110226494",
+      "sourceHandle": "out-audio",
+      "target": "node_4_1794110236878",
+      "targetHandle": "in-asr_audio",
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_3_1794110226494out-audio-node_4_1794110236878in-asr_audio"
+    },
+    {
+      "source": "node_4_1794110236878",
+      "sourceHandle": "out-subtitle",
+      "target": "node_5_1794110257954",
+      "targetHandle": "in-json",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_4_1794110236878out-subtitle-node_5_1794110257954in-json"
+    },
+    {
+      "source": "node_5_1794110257954",
+      "sourceHandle": "out-json",
+      "target": "node_8_1794110286733",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_5_1794110257954out-json-node_8_1794110286733in-subtitle"
+    },
+    {
+      "source": "node_8_1794110286733",
+      "sourceHandle": "out-subtitle",
+      "target": "node_9_1794110359702",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_8_1794110286733out-subtitle-node_9_1794110359702in-subtitle"
+    },
+    {
+      "source": "node_9_1794110359702",
+      "sourceHandle": "out-original",
+      "target": "node_10_1794110370645",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#f59e0b",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_9_1794110359702out-original-node_10_1794110370645in-subtitle"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_2_1794110183886",
+      "sourceHandle": "out-video",
+      "target": "node_10_1794110370645",
+      "targetHandle": "in-video",
+      "id": "xy-edge__node_2_1794110183886out-video-node_10_1794110370645in-video"
+    }
+  ],
+  "type": "user",
+  "createdAt": "2026-11-08T11:56:26",
+  "updatedAt": "2026-11-08T12:37:40",
+  "revision": 12
+}

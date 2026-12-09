@@ -74,6 +74,17 @@ class StudioAgentsRequest(BaseModel):
     agents: list[dict[str, Any]]
 
 
+class MemoryUpsertRequest(BaseModel):
+    content: str = Field(min_length=1, max_length=4000)
+    title: str | None = Field(default=None, max_length=120)
+    scope: str | None = Field(default="global", max_length=60)
+    kind: Literal["preference", "decision", "fact", "workflow", "note"] | None = "fact"
+    tags: list[str] | None = Field(default=None, max_length=12)
+    id: str | None = Field(default=None, max_length=60)
+    pinned: bool | None = True
+    source: str | None = Field(default=None, max_length=200)
+
+
 def _error(exc: Exception) -> HTTPException:
     message = str(exc)
     status = 503 if "runtime" in message.lower() or "process" in message.lower() else 400
@@ -231,6 +242,42 @@ async def authorize_expert_pack(request: PackAuthorizeRequest) -> dict[str, Any]
 @router.get("/settings/docs")
 async def agent_docs_options() -> list[dict[str, Any]]:
     return get_pi_manager().scan("docs")
+
+
+@router.get("/memory")
+async def list_memories(scope: str | None = None, query: str = "", limit: int = 100) -> dict[str, Any]:
+    """长期记忆列表；带 query 时按关键词召回（与注入逻辑同一套打分）。"""
+    manager = get_pi_manager()
+    effective_scope = scope if scope and scope != "all" else None
+    if query.strip():
+        items = manager.recall_memories(effective_scope or "global", query, max(1, min(50, limit)))
+    else:
+        items = manager.list_memories(effective_scope)
+    return {"scope": scope or "all", "count": len(items), "items": items}
+
+
+@router.post("/memory")
+async def create_memory(request: MemoryUpsertRequest) -> dict[str, Any]:
+    try:
+        return get_pi_manager().save_memory(request.model_dump())
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.put("/memory/{memory_id}")
+async def update_memory(memory_id: str, request: MemoryUpsertRequest) -> dict[str, Any]:
+    try:
+        return get_pi_manager().save_memory({**request.model_dump(), "id": memory_id})
+    except Exception as exc:
+        raise _error(exc) from exc
+
+
+@router.delete("/memory/{memory_id}")
+async def delete_memory(memory_id: str) -> dict[str, bool]:
+    try:
+        return get_pi_manager().delete_memory(memory_id)
+    except Exception as exc:
+        raise _error(exc) from exc
 
 
 @router.post("/settings/install")

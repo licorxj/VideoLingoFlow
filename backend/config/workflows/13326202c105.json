@@ -1,0 +1,745 @@
+{
+  "id": "13326202c105",
+  "name": "AI视频配音修正",
+  "description": "",
+  "nodes": [
+    {
+      "id": "node_1_1795250367921",
+      "type": "workflow",
+      "position": {
+        "x": 495,
+        "y": 165
+      },
+      "data": {
+        "nodeType": "input",
+        "label": "输入",
+        "config": {
+          "selectedTypes": [
+            "video"
+          ],
+          "videoPath": "M:/doubao-Download/视频 (2).mp4",
+          "audioPath": "",
+          "subtitlePath": "",
+          "url": "",
+          "filePath": "",
+          "text": "",
+          "source_language": "auto",
+          "target_language": "zh",
+          "copyInputs": true,
+          "var1": "",
+          "var1Required": false,
+          "var2": "",
+          "var2Required": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "video": "Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache\\input_video.mp4",
+          "languages": {
+            "source_language": "auto",
+            "target_language": "zh"
+          },
+          "no_input": ""
+        },
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 501
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_2_1795250401240",
+      "type": "workflow",
+      "position": {
+        "x": 1020,
+        "y": 285
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "extract_audio",
+        "label": "音频分离",
+        "config": {
+          "format": "auto"
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "audio": "output/extracted_audio_node_2_1795250401240.m4a"
+        },
+        "error": "",
+        "disableExecute": false,
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 276
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_3_1795250407574",
+      "type": "workflow",
+      "position": {
+        "x": 1530,
+        "y": 375
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "vocal_separation",
+        "label": "人声分离",
+        "config": {
+          "method": "demucs",
+          "model": "htdemucs_6s",
+          "format": "wav"
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "audio": "output/vocals_node_3_1795250407574.wav",
+          "background": "output/background_node_3_1795250407574.wav"
+        },
+        "error": "",
+        "logLines": [
+          "[step_worker] start node_type=vocal_separation node_id=node_3_1795250407574 pid=132796",
+          "[step_worker] step instance created: StepVocalSeparation",
+          "[step_worker] step_inputs keys=['audio']",
+          "[step_worker] node_config keys=['method', 'model', 'format']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a, kwargs=['callback', 'cancel_callback'])",
+          "[VocalSeparation] Using upstream audio: Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\output/extracted_audio_node_2_1795250401240.m4a",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs', 'output_vocals', 'output_background']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache\\.step_node_3_1795250407574_result.json, exiting 0"
+        ],
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 416
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_4_1795250439538",
+      "type": "workflow",
+      "position": {
+        "x": 2235,
+        "y": 330
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "asr",
+        "label": "语音识别 (ASR)",
+        "config": {
+          "engine": "moss",
+          "language": "zh",
+          "model": "openmoss/MOSS-Transcribe-Diarize",
+          "compute_type": "",
+          "batch_size": 0,
+          "word_timestamps": true,
+          "vad_onset": 0.5,
+          "vad_offset": 0.363,
+          "hotwords_enabled": false,
+          "hotwords": "",
+          "post_vad": true,
+          "post_alignment": true,
+          "post_diarization": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "cache/asr_result_node_4_1795250439538.json"
+        },
+        "error": "",
+        "logLines": [
+          "[Punctuation] 文本已有足够标点，跳过",
+          "[ASRBase._apply_punctuation] processor.restore done",
+          "[ASRBase._apply_punctuation] END",
+          "[Pipeline.PUNC] <<< END",
+          "[Pipeline] all stages done",
+          "[ASR PostProcess] Post-processing complete, segments=3",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache\\.step_node_4_1795250439538_result.json, exiting 0"
+        ],
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 507
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_5_1795250476603",
+      "type": "workflow",
+      "position": {
+        "x": 2055,
+        "y": 885
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "audio_multitrack_preview",
+        "label": "音频多轨预览",
+        "config": {
+          "sync_play": true,
+          "solo_mode": false
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "audio1": "output/background_node_3_1795250407574.wav"
+        },
+        "error": "",
+        "disableExecute": false,
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 356
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_6_1795250567395",
+      "type": "workflow",
+      "position": {
+        "x": 2835,
+        "y": 555
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "sentence_split",
+        "label": "句子分割",
+        "config": {
+          "processing_language": "from_input",
+          "max_sentence_length": 30,
+          "use_llm_split": false,
+          "split_sentence_ends": true,
+          "split_clause_breaks": true,
+          "merge_min_duration": 0.5,
+          "merge_max_gap": 0.5,
+          "pause_split_threshold": 1,
+          "split_on_speaker": false,
+          "merge_short_enabled": false,
+          "merge_gap_enabled": false,
+          "pause_split_enabled": true
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "cache/sentences_node_6_1795250567395.json",
+          "text": "cache/sentences_text_node_6_1795250567395.txt"
+        },
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 601
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_8_1795250635671",
+      "type": "workflow",
+      "position": {
+        "x": 3345,
+        "y": 780
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "json_visual_editor",
+        "label": "JSON可视化编辑",
+        "config": {
+          "enable_copy": true,
+          "edited_json": "[\n  {\n    \"text\": \"Bye.\",\n    \"start\": 0.53,\n    \"end\": 1.12,\n    \"words\": [\n      {\n        \"word\": \"Bye.\",\n        \"start\": 0.53,\n        \"end\": 1.12,\n        \"speaker\": \"S01\"\n      }\n    ],\n    \"id\": 1\n  },\n  {\n    \"text\": \"你到底是谁？\",\n    \"start\": 7.24,\n    \"end\": 8.215,\n    \"words\": [\n      {\n        \"word\": \"你\",\n        \"start\": 7.24,\n        \"end\": 7.435,\n        \"speaker\": \"S02\"\n      },\n      {\n        \"word\": \"到\",\n        \"start\": 7.435,\n        \"end\": 7.63,\n        \"speaker\": \"S02\"\n      },\n      {\n        \"word\": \"底\",\n        \"start\": 7.63,\n        \"end\": 7.825,\n        \"speaker\": \"S02\"\n      },\n      {\n        \"word\": \"是\",\n        \"start\": 7.825,\n        \"end\": 8.02,\n        \"speaker\": \"S02\"\n      },\n      {\n        \"word\": \"谁\",\n        \"start\": 8.02,\n        \"end\": 8.215,\n        \"speaker\": \"S02\"\n      },\n      {\n        \"word\": \"？\",\n        \"start\": 8.215,\n        \"end\": 8.41,\n        \"speaker\": \"S02\"\n      }\n    ],\n    \"id\": 2\n  },\n  {\n    \"text\": \"鄙人，\",\n    \"start\": 9.21,\n    \"end\": 10.3425,\n    \"words\": [\n      {\n        \"word\": \"鄙\",\n        \"start\": 9.21,\n        \"end\": 9.7763,\n        \"speaker\": \"S03\"\n      },\n      {\n        \"word\": \"人\",\n        \"start\": 9.7763,\n        \"end\": 10.3425,\n        \"speaker\": \"S03\"\n      },\n      {\n        \"word\": \"，\",\n        \"start\": 10.3425,\n        \"end\": 10.9088,\n        \"speaker\": \"S03\"\n      }\n    ],\n    \"id\": 3\n  },\n  {\n    \"text\": \"斗印杀手，LCWR！\",\n    \"start\": 10.9088,\n    \"end\": 13.74,\n    \"words\": [\n      {\n        \"word\": \"斗\",\n        \"start\": 10.9088,\n        \"end\": 11.475,\n        \"speaker\": \"S03\"\n      },\n      {\n        \"word\": \"印\",\n        \"start\": 11.475,\n        \"end\": 12.0413,\n        \"speaker\": \"S03\"\n      },\n      {\n        \"word\": \"杀\",\n        \"start\": 12.0413,\n        \"end\": 12.6075,\n        \"speaker\": \"S03\"\n      },\n      {\n        \"word\": \"手\",\n        \"start\": 12.6075,\n        \"end\": 13.1738,\n        \"speaker\": \"S03\"\n      },\n      {\n        \"word\": \"LCDV62。\",\n        \"start\": 13.1738,\n        \"end\": 13.74,\n        \"speaker\": \"S03\"\n      }\n    ],\n    \"id\": 4\n  }\n]"
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "json": "output/sentences_node_6_1795250567395_7f2cdb95.json"
+        },
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 304
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_9_1795250728716",
+      "type": "workflow",
+      "position": {
+        "x": 3885,
+        "y": 810
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "dub_task",
+        "label": "生成配音任务",
+        "config": {
+          "ai_read_tone": false,
+          "normalize_chinese_read_text": false,
+          "ai_dialect_colloquial": false,
+          "dialect_name": "四川话",
+          "min_sentence_duration": 0.2,
+          "speed_predict_reduce": false
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "text": "cache/dub_task_node_9_1795250728716.json",
+          "pandas": "cache/dub_task_node_9_1795250728716.csv"
+        },
+        "error": "",
+        "disableExecute": false,
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 401
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_10_1795250755588",
+      "type": "workflow",
+      "position": {
+        "x": 4485,
+        "y": 900
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "tts",
+        "label": "语音合成 (TTS)",
+        "config": {
+          "tts_mode": [
+            "clone"
+          ],
+          "tts_engine": "8dc074bb",
+          "tts_model": "",
+          "clone_source": "per_segment",
+          "cc_colloquial_desc": "",
+          "ref_audio_path": "",
+          "ref_audio_role_1": "",
+          "ref_audio_role_2": "",
+          "ref_audio_role_3": "",
+          "ref_audio_role_4": "",
+          "voice_role_1": "",
+          "voice_role_2": "",
+          "voice_role_3": "",
+          "voice_role_4": "",
+          "voice_design_role_1_desc": "",
+          "voice_design_role_2_desc": "",
+          "voice_design_role_3_desc": "",
+          "voice_design_role_4_desc": "",
+          "speed_regenerate": true,
+          "speed_rounds": 1,
+          "ai_subtitle_reduction": true,
+          "ai_rounds": 1,
+          "speed_max": 1.8,
+          "speed_min": 0.7,
+          "overwrite_generate": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "text": "cache/dub_task_node_9_1795250728716.json",
+          "pandas": "cache/dub_task_node_9_1795250728716.csv"
+        },
+        "error": "",
+        "workbench_url": "",
+        "logLines": [
+          "  - 需要变速: 2 段（加速/溢出 0 段，减速填充 0 段）",
+          "  - 调速重生成第1轮: 无需重生成",
+          "  - AI字幕调整第1轮: 无需调整",
+          "[S09] 最终溢出段数: 0",
+          "[TTS] 已更新任务文件: Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache/dub_task_node_9_1795250728716.json",
+          "[TTS] 已更新CSV: Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache\\dub_task_node_9_1795250728716.csv",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache\\.step_node_10_1795250755588_result.json, exiting 0"
+        ]
+      },
+      "measured": {
+        "width": 420,
+        "height": 633
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_12_1795251804219",
+      "type": "workflow",
+      "position": {
+        "x": 5160,
+        "y": 1050
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "dub_visual_check",
+        "label": "配音审听及微调",
+        "config": {
+          "wait_audition": false,
+          "wait_seconds": 600
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 228
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_1_1795253180203",
+      "type": "workflow",
+      "position": {
+        "x": 5175,
+        "y": 1425
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "merge_audio",
+        "label": "配音片段合并对齐",
+        "config": {
+          "video_speed_adjust": false,
+          "speed_min": "",
+          "speed_max": "",
+          "gap_threshold": "0.5",
+          "fast_limit": "",
+          "audio_format": "",
+          "audio_bitrate": ""
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "audio": "output/dub_node_1_1795253180203.wav",
+          "dub_srt": "output/dub_node_1_1795253180203.srt",
+          "dub_bilingual_srt": "output/dub_bilingual_node_1_1795253180203.srt",
+          "配音任务单": "cache\\dub_task_node_9_1795250728716.csv",
+          "video_adjusted": "Y:\\VideoLingoLc\\control_plane_workspaces\\588bda42a86e404493aa6d6b4cd69a6a\\cache\\input_video.mp4"
+        },
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 753
+      },
+      "dragHandle": ".wf-node-drag-handle",
+      "dragging": false
+    },
+    {
+      "id": "node_3_1795253467955",
+      "type": "workflow",
+      "position": {
+        "x": 4710,
+        "y": 1800
+      },
+      "data": {
+        "nodeType": "track_mix",
+        "label": "音轨混响",
+        "config": {
+          "duration_mode": "longest",
+          "main_volume": 1,
+          "main_fade_in": 0.3,
+          "main_fade_out": 0.3,
+          "bgm_volume": 0.75,
+          "bgm_fade_in": 1,
+          "bgm_fade_out": 1,
+          "bgm_loop": false,
+          "track3_volume": 0.5,
+          "track3_fade_in": 0.3,
+          "track3_fade_out": 0.3,
+          "track3_loop": false,
+          "track4_volume": 0.5,
+          "track4_fade_in": 0.3,
+          "track4_fade_out": 0.3,
+          "track4_loop": false,
+          "audio_format": "wav",
+          "audio_bitrate": "192",
+          "loudnorm_enabled": false,
+          "target_lufs": -16
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "audio": "cache\\track_mix_node_3_1795253467955.wav"
+        },
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 688
+      },
+      "dragHandle": ".wf-node-drag-handle",
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "node_4_1795253603213",
+      "type": "workflow",
+      "position": {
+        "x": 6030,
+        "y": 1950
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "merge_dub_video",
+        "label": "音视频合成",
+        "config": {
+          "video_mute": true,
+          "audio_volume": 1,
+          "audio_fade_in": 0,
+          "audio_fade_out": 0
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "video": "output/video_dubbed.mp4"
+        },
+        "error": "",
+        "duration": 0.3,
+        "disableExecute": false,
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 356
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    }
+  ],
+  "edges": [
+    {
+      "source": "node_1_1795250367921",
+      "sourceHandle": "out-video",
+      "target": "node_2_1795250401240",
+      "targetHandle": "in-video",
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_1_1795250367921out-video-node_2_1795250401240in-video"
+    },
+    {
+      "source": "node_2_1795250401240",
+      "sourceHandle": "out-audio",
+      "target": "node_3_1795250407574",
+      "targetHandle": "in-audio",
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_2_1795250401240out-audio-node_3_1795250407574in-audio"
+    },
+    {
+      "source": "node_3_1795250407574",
+      "sourceHandle": "out-audio",
+      "target": "node_4_1795250439538",
+      "targetHandle": "in-asr_audio",
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_3_1795250407574out-audio-node_4_1795250439538in-asr_audio"
+    },
+    {
+      "source": "node_3_1795250407574",
+      "sourceHandle": "out-background",
+      "target": "node_5_1795250476603",
+      "targetHandle": "in-audio1",
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_3_1795250407574out-background-node_5_1795250476603in-audio1"
+    },
+    {
+      "source": "node_4_1795250439538",
+      "sourceHandle": "out-subtitle",
+      "target": "node_6_1795250567395",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_4_1795250439538out-subtitle-node_6_1795250567395in-subtitle"
+    },
+    {
+      "source": "node_6_1795250567395",
+      "sourceHandle": "out-subtitle",
+      "target": "node_8_1795250635671",
+      "targetHandle": "in-json",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_6_1795250567395out-subtitle-node_8_1795250635671in-json"
+    },
+    {
+      "source": "node_8_1795250635671",
+      "sourceHandle": "out-json",
+      "target": "node_9_1795250728716",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_8_1795250635671out-json-node_9_1795250728716in-subtitle"
+    },
+    {
+      "source": "node_9_1795250728716",
+      "sourceHandle": "out-text",
+      "target": "node_10_1795250755588",
+      "targetHandle": "in-text",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_9_1795250728716out-text-node_10_1795250755588in-text"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_3_1795250407574",
+      "sourceHandle": "out-audio",
+      "target": "node_10_1795250755588",
+      "targetHandle": "in-source_audio",
+      "id": "xy-edge__node_3_1795250407574out-audio-node_10_1795250755588in-source_audio"
+    },
+    {
+      "source": "node_10_1795250755588",
+      "sourceHandle": "out-text",
+      "target": "node_12_1795251804219",
+      "targetHandle": "in-json",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_10_1795250755588out-text-node_12_1795251804219in-json"
+    },
+    {
+      "source": "node_10_1795250755588",
+      "sourceHandle": "out-text",
+      "target": "node_1_1795253180203",
+      "targetHandle": "in-audio_manifest",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_10_1795250755588out-text-node_1_1795253180203in-audio_manifest"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_3_1795250407574",
+      "sourceHandle": "out-background",
+      "target": "node_3_1795253467955",
+      "targetHandle": "in-bgm",
+      "id": "xy-edge__node_3_1795250407574out-background-node_3_1795253467955in-bgm"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_1_1795253180203",
+      "sourceHandle": "out-audio",
+      "target": "node_3_1795253467955",
+      "targetHandle": "in-main_audio",
+      "id": "xy-edge__node_1_1795253180203out-audio-node_3_1795253467955in-main_audio"
+    },
+    {
+      "source": "node_3_1795253467955",
+      "sourceHandle": "out-audio",
+      "target": "node_4_1795253603213",
+      "targetHandle": "in-audio",
+      "type": "bezier",
+      "style": {
+        "stroke": "#10b981",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_3_1795253467955out-audio-node_4_1795253603213in-audio"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_1_1795253180203",
+      "sourceHandle": "out-video_adjusted",
+      "target": "node_4_1795253603213",
+      "targetHandle": "in-video",
+      "id": "xy-edge__node_1_1795253180203out-video_adjusted-node_4_1795253603213in-video"
+    }
+  ],
+  "type": "user",
+  "createdAt": "2026-11-21T16:40:27",
+  "updatedAt": "2026-11-22T03:26:50",
+  "revision": 19
+}

@@ -26,6 +26,9 @@ class PiSessionStore:
         db.execute("CREATE TABLE IF NOT EXISTS pi_integrations (kind TEXT NOT NULL, item_id TEXT NOT NULL, name TEXT NOT NULL, path TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(kind, item_id))")
         db.execute("CREATE TABLE IF NOT EXISTS pi_agent_templates (id TEXT PRIMARY KEY, name TEXT NOT NULL, icon TEXT NOT NULL DEFAULT 'Bot', category TEXT NOT NULL DEFAULT '通用', description TEXT NOT NULL DEFAULT '', system_prompt TEXT NOT NULL DEFAULT '', suggestions_json TEXT NOT NULL DEFAULT '[]', model TEXT NOT NULL DEFAULT '', builtin INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL, updated_at REAL NOT NULL)")
         db.execute("CREATE TABLE IF NOT EXISTS pi_agent_studio (agent_id TEXT PRIMARY KEY, name TEXT NOT NULL DEFAULT '', preset_id TEXT NOT NULL DEFAULT '', system_prompt TEXT NOT NULL DEFAULT '', backend_id TEXT NOT NULL DEFAULT 'pi', project_id TEXT NOT NULL DEFAULT '', session_id TEXT NOT NULL DEFAULT '', model TEXT NOT NULL DEFAULT '', seq INTEGER NOT NULL DEFAULT 0, config_json TEXT NOT NULL DEFAULT '{}', messages_json TEXT NOT NULL DEFAULT '[]', events_json TEXT NOT NULL DEFAULT '[]', status TEXT NOT NULL DEFAULT '就绪', created_at REAL NOT NULL, updated_at REAL NOT NULL)")
+        # 长期记忆：跨会话可检索的事实库（取代手动维护的 MEMORY.md 单一文件）
+        db.execute("CREATE TABLE IF NOT EXISTS pi_agent_memory (id TEXT PRIMARY KEY, scope TEXT NOT NULL DEFAULT 'global', kind TEXT NOT NULL DEFAULT 'fact', title TEXT NOT NULL DEFAULT '', content TEXT NOT NULL DEFAULT '', tags_json TEXT NOT NULL DEFAULT '[]', source TEXT NOT NULL DEFAULT '', pinned INTEGER NOT NULL DEFAULT 1, hits INTEGER NOT NULL DEFAULT 0, created_at REAL NOT NULL, updated_at REAL NOT NULL)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_pi_agent_memory_scope ON pi_agent_memory(scope, updated_at)")
         columns = {row[1] for row in db.execute("PRAGMA table_info(pi_session_history)")}
         if "cwd" not in columns:
             db.execute("ALTER TABLE pi_session_history ADD COLUMN cwd TEXT NOT NULL DEFAULT ''")
@@ -171,6 +174,61 @@ class PiSessionStore:
                     values,
                 )
         return self.templates()
+
+    # ------------------------------------------------------------ 长期记忆
+    _MEMORY_COLUMNS = ("id", "scope", "kind", "title", "content", "tags_json", "source", "pinned", "hits", "created_at", "updated_at")
+
+    def _memory_row(self, row: Any) -> dict[str, Any]:
+        item = dict(zip(self._MEMORY_COLUMNS, row))
+        item["tags"] = json.loads(item.pop("tags_json") or "[]")
+        item["pinned"] = bool(item["pinned"])
+        return item
+
+    def memories(self, scope: str | None = None) -> list[dict[str, Any]]:
+        """按 scope 取记忆；scope=None 表示全部（pinned 优先，其次最近更新）。"""
+        sql = f"SELECT {', '.join(self._MEMORY_COLUMNS)} FROM pi_agent_memory"
+        params: tuple[Any, ...] = ()
+        if scope:
+            sql += " WHERE scope IN (?, 'global')" if scope != "global" else " WHERE scope = 'global'"
+            params = (scope,) if scope != "global" else ()
+        sql += " ORDER BY pinned DESC, updated_at DESC"
+        with self._connect() as db:
+            rows = db.execute(sql, params).fetchall()
+        return [self._memory_row(row) for row in rows]
+
+    def get_memory(self, memory_id: str) -> dict[str, Any] | None:
+        with self._connect() as db:
+            row = db.execute(f"SELECT {', '.join(self._MEMORY_COLUMNS)} FROM pi_agent_memory WHERE id = ?", (memory_id,)).fetchone()
+        return self._memory_row(row) if row else None
+
+    def upsert_memory(self, item: dict[str, Any]) -> dict[str, Any]:
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO pi_agent_memory (id, scope, kind, title, content, tags_json, source, pinned, hits, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET "
+                "scope=excluded.scope, kind=excluded.kind, title=excluded.title, content=excluded.content, "
+                "tags_json=excluded.tags_json, source=excluded.source, pinned=excluded.pinned, updated_at=excluded.updated_at",
+                (
+                    item["id"], item.get("scope") or "global", item.get("kind") or "fact",
+                    item.get("title") or "", item.get("content") or "",
+                    json.dumps(item.get("tags") or [], ensure_ascii=False), item.get("source") or "",
+                    int(item.get("pinned", True)), int(item.get("hits") or 0),
+                    item.get("created_at") or time.time(), time.time(),
+                ),
+            )
+        return self.get_memory(item["id"])  # type: ignore[return-value]
+
+    def delete_memory(self, memory_id: str) -> bool:
+        with self._connect() as db:
+            cursor = db.execute("DELETE FROM pi_agent_memory WHERE id = ?", (memory_id,))
+        return cursor.rowcount > 0
+
+    def touch_memories(self, memory_ids: list[str]) -> None:
+        """命中计数（用于热度排序，失败不致命）。"""
+        if not memory_ids:
+            return
+        with self._connect() as db:
+            db.executemany("UPDATE pi_agent_memory SET hits = hits + 1 WHERE id = ?", [(mid,) for mid in memory_ids[:50]])
 
     # ------------------------------------------------------------ 智能体工作台（设置 + 对话历史）
     def studio_agents(self) -> list[dict[str, Any]]:

@@ -1,0 +1,740 @@
+{
+  "id": "manju_simple",
+  "name": "漫剧一键生成（想法→成片）",
+  "description": "输入一个想法或简单剧本，AI 自动完成从剧本创作、人物场景设计、分镜绘制到配音合成的完整漫剧生产流程。",
+  "nodes": [
+    {
+      "id": "node_input",
+      "type": "workflow",
+      "position": {
+        "x": 0,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "input",
+        "label": "输入你的想法",
+        "config": {
+          "selectedTypes": [
+            "var1"
+          ],
+          "var1": "一个关于穿越到修仙世界的都市青年的故事",
+          "var1Required": true,
+          "source_language": "zh",
+          "target_language": "zh",
+          "filePath": "",
+          "copyInputs": true
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 353
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_project",
+      "type": "workflow",
+      "position": {
+        "x": 500,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_project",
+        "label": "① 项目立项·剧本创作",
+        "config": {
+          "project_name": "AI 漫剧项目",
+          "llm_model": "vlf-create",
+          "art_style_custom": "日系动漫风格，色彩鲜明，画面精美",
+          "genre_tags": "玄幻,穿越,修仙",
+          "art_style_tags": "日系动漫,高清,电影质感",
+          "video_aspect_ratio": "16:9"
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 674
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_deepen",
+      "type": "workflow",
+      "position": {
+        "x": 1000,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_deepen",
+        "label": "② 剧本深化",
+        "config": {
+          "llm_model": "vlf-create",
+          "num_chapters": 1,
+          "num_characters": 3,
+          "require_screenplay": true
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 514
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_character",
+      "type": "workflow",
+      "position": {
+        "x": 1500,
+        "y": -400
+      },
+      "data": {
+        "nodeType": "agi_character",
+        "label": "③A 人物资产创作",
+        "config": {
+          "llm_model": "vlf-create",
+          "num_characters": 3,
+          "generate_images": true,
+          "num_views": 2,
+          "view_prompts": "正面半身,侧面半身",
+          "image_interface": "",
+          "negative_prompt": "低质量,模糊,变形,丑陋"
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 795
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_voice",
+      "type": "workflow",
+      "position": {
+        "x": 1500,
+        "y": 100
+      },
+      "data": {
+        "nodeType": "agi_voice",
+        "label": "③B 人物音色生产",
+        "config": {
+          "llm_model": "vlf-create",
+          "target_mode": "all",
+          "default_mode": "design",
+          "tts_speed": 1
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 457
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_scene",
+      "type": "workflow",
+      "position": {
+        "x": 1500,
+        "y": 550
+      },
+      "data": {
+        "nodeType": "agi_scene",
+        "label": "③C 场景资产创作",
+        "config": {
+          "llm_model": "vlf-create",
+          "num_scenes": 5,
+          "generate_images": true,
+          "image_interface": "",
+          "negative_prompt": "低质量,模糊,变形"
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 714
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_chapter",
+      "type": "workflow",
+      "position": {
+        "x": 2000,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_chapter",
+        "label": "④ 章节剧本",
+        "config": {
+          "llm_model": "vlf-create",
+          "num_chapters": 1
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 319
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_shot",
+      "type": "workflow",
+      "position": {
+        "x": 2500,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_shot",
+        "label": "⑤ 分镜剧本",
+        "config": {
+          "llm_model": "vlf-create",
+          "num_shots": 6
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 320
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_shot_prompt",
+      "type": "workflow",
+      "position": {
+        "x": 3000,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_shot_prompt",
+        "label": "⑥ 组装分镜提示词",
+        "config": {},
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 383
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_frames",
+      "type": "workflow",
+      "position": {
+        "x": 3500,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_shot_frames",
+        "label": "⑦ 分镜首尾帧",
+        "config": {
+          "generate_first": true,
+          "generate_last": true,
+          "use_char_ref": true,
+          "use_scene_ref": true,
+          "max_ref_images": 4,
+          "image_interface": "",
+          "negative_prompt": "低质量,模糊,变形,丑陋"
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 874
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_video",
+      "type": "workflow",
+      "position": {
+        "x": 4000,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_shot_video",
+        "label": "⑧ 分镜视频制作",
+        "config": {
+          "duration": 5,
+          "resolution": "720P",
+          "num_videos": 1
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 758
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_dub",
+      "type": "workflow",
+      "position": {
+        "x": 4500,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_shot_dub",
+        "label": "⑨ 分镜配音",
+        "config": {
+          "tts_mode": "controllable_clone",
+          "tts_speed": 1,
+          "make_srt": true
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 603
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_export",
+      "type": "workflow",
+      "position": {
+        "x": 5000,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_shot_export",
+        "label": "⑩ 分镜导出",
+        "config": {
+          "bgm_vol": 0.3,
+          "dub_vol": 0.9,
+          "fade_in": 0.3,
+          "fade_out": 0.3,
+          "burn_subtitle": true
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 503
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_chapter_export",
+      "type": "workflow",
+      "position": {
+        "x": 5500,
+        "y": 0
+      },
+      "data": {
+        "nodeType": "agi_chapter_export",
+        "label": "⑪ 章节成片导出",
+        "config": {
+          "transition": "fade",
+          "transition_duration": 0.5,
+          "make_cover": true,
+          "cover_duration": 3
+        },
+        "status": "pending",
+        "disableExecute": false,
+        "progress": 0,
+        "message": "",
+        "outputs": {},
+        "error": "",
+        "workbench_url": ""
+      },
+      "measured": {
+        "width": 420,
+        "height": 825
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    }
+  ],
+  "edges": [
+    {
+      "type": "smoothstep",
+      "source": "node_project",
+      "sourceHandle": "out-creation_id",
+      "target": "node_deepen",
+      "targetHandle": "in-creation_id",
+      "id": "e_1",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_deepen",
+      "sourceHandle": "out-creation_id",
+      "target": "node_character",
+      "targetHandle": "in-creation_id",
+      "id": "e_2",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_deepen",
+      "sourceHandle": "out-creation_id",
+      "target": "node_voice",
+      "targetHandle": "in-creation_id",
+      "id": "e_3",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_deepen",
+      "sourceHandle": "out-creation_id",
+      "target": "node_scene",
+      "targetHandle": "in-creation_id",
+      "id": "e_4",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_deepen",
+      "sourceHandle": "out-creation_id",
+      "target": "node_chapter",
+      "targetHandle": "in-creation_id",
+      "id": "e_5",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_chapter",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_shot",
+      "targetHandle": "in-chapter_id",
+      "id": "e_6",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_shot_prompt",
+      "targetHandle": "in-chapter_id",
+      "id": "e_7",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot_prompt",
+      "sourceHandle": "out-shot_id",
+      "target": "node_frames",
+      "targetHandle": "in-shot_id",
+      "id": "e_8",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_frames",
+      "targetHandle": "in-chapter_id",
+      "id": "e_9",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_frames",
+      "sourceHandle": "out-shot_id",
+      "target": "node_video",
+      "targetHandle": "in-shot_id",
+      "id": "e_10",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_frames",
+      "sourceHandle": "out-first_frame",
+      "target": "node_video",
+      "targetHandle": "in-first_frame",
+      "id": "e_11",
+      "style": {
+        "stroke": "#ec4899",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_frames",
+      "sourceHandle": "out-last_frame",
+      "target": "node_video",
+      "targetHandle": "in-last_frame",
+      "id": "e_12",
+      "style": {
+        "stroke": "#ec4899",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_video",
+      "targetHandle": "in-chapter_id",
+      "id": "e_13",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_video",
+      "sourceHandle": "out-shot_id",
+      "target": "node_dub",
+      "targetHandle": "in-shot_id",
+      "id": "e_14",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_video",
+      "sourceHandle": "out-video",
+      "target": "node_dub",
+      "targetHandle": "in-video",
+      "id": "e_15",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_dub",
+      "targetHandle": "in-chapter_id",
+      "id": "e_16",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_dub",
+      "sourceHandle": "out-shot_id",
+      "target": "node_export",
+      "targetHandle": "in-shot_id",
+      "id": "e_17",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_video",
+      "sourceHandle": "out-video",
+      "target": "node_export",
+      "targetHandle": "in-video",
+      "id": "e_18",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_dub",
+      "sourceHandle": "out-audio",
+      "target": "node_export",
+      "targetHandle": "in-audio",
+      "id": "e_19",
+      "style": {
+        "stroke": "#10b981",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_dub",
+      "sourceHandle": "out-subtitles",
+      "target": "node_export",
+      "targetHandle": "in-subtitle",
+      "id": "e_20",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_export",
+      "targetHandle": "in-chapter_id",
+      "id": "e_21",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_export",
+      "sourceHandle": "out-renders",
+      "target": "node_chapter_export",
+      "targetHandle": "in-renders",
+      "id": "e_22",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "smoothstep",
+      "source": "node_shot",
+      "sourceHandle": "out-chapter_id",
+      "target": "node_chapter_export",
+      "targetHandle": "in-chapter_id",
+      "id": "e_23",
+      "style": {
+        "stroke": "#8b5cf6",
+        "strokeDasharray": "6 3"
+      }
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#6b7280",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_input",
+      "sourceHandle": "out-no_input",
+      "target": "node_project",
+      "targetHandle": "in-text",
+      "id": "xy-edge__node_inputout-no_input-node_projectin-text"
+    }
+  ],
+  "type": "user",
+  "createdAt": "2026-11-16T02:58:45",
+  "updatedAt": "2026-11-16T06:13:35",
+  "revision": 2
+}

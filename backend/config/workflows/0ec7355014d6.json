@@ -1,0 +1,402 @@
+{
+  "id": "0ec7355014d6",
+  "name": "未命名工作流",
+  "description": "",
+  "nodes": [
+    {
+      "id": "node_1_1794135688354",
+      "type": "workflow",
+      "position": {
+        "x": 1920,
+        "y": 795
+      },
+      "data": {
+        "nodeType": "input",
+        "label": "输入",
+        "config": {
+          "selectedTypes": [
+            "video"
+          ],
+          "videoPath": "E:/黄艺/股骨颈骨骨折讲授视频/股骨颈骨折_教学演讲动画.mp4",
+          "audioPath": "",
+          "subtitlePath": "",
+          "url": "",
+          "filePath": "",
+          "text": "",
+          "source_language": "auto",
+          "target_language": "zh",
+          "copyInputs": true,
+          "var1": "",
+          "var1Required": false,
+          "var2": "",
+          "var2Required": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "video": "Y:\\VideoLingoLc\\control_plane_workspaces\\70a3ff6b8b194c5f8d4155ac6c820406\\cache\\input_video.mp4",
+          "languages": {
+            "source_language": "auto",
+            "target_language": "zh"
+          },
+          "no_input": ""
+        },
+        "error": "",
+        "duration": 0.14
+      },
+      "measured": {
+        "width": 420,
+        "height": 502
+      },
+      "selected": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_2_1794135733529",
+      "type": "workflow",
+      "position": {
+        "x": 2640,
+        "y": 915
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "file_load",
+        "label": "文件加载",
+        "config": {
+          "filePath": "X:/PCTMoveData/Music/黄艺/股骨颈骨折.mp3"
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "filepath": "X:\\PCTMoveData\\Music\\黄艺\\股骨颈骨折.mp3"
+        },
+        "error": "",
+        "duration": 0.06
+      },
+      "measured": {
+        "width": 420,
+        "height": 252
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_3_1794135755487",
+      "type": "workflow",
+      "position": {
+        "x": 3270,
+        "y": 855
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "asr",
+        "label": "语音识别 (ASR)",
+        "config": {
+          "engine": "moss",
+          "language": "auto",
+          "model": "",
+          "compute_type": "",
+          "batch_size": 0,
+          "word_timestamps": true,
+          "vad_onset": 0.5,
+          "vad_offset": 0.363,
+          "hotwords_enabled": false,
+          "hotwords": "",
+          "post_vad": true,
+          "post_alignment": true,
+          "post_diarization": false
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "cache/asr_result_node_3_1794135755487.json"
+        },
+        "error": "",
+        "duration": 311.7,
+        "logLines": [
+          "[Punctuation] sherpa 标点不支持语言 'auto'（仅 zh/en），跳过",
+          "[ASRBase._apply_punctuation] processor.restore done",
+          "[ASRBase._apply_punctuation] END",
+          "[Pipeline.PUNC] <<< END",
+          "[Pipeline] all stages done",
+          "[ASR PostProcess] Post-processing complete, segments=105",
+          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\70a3ff6b8b194c5f8d4155ac6c820406\\cache\\.step_node_3_1794135755487_result.json, exiting 0"
+        ]
+      },
+      "measured": {
+        "width": 420,
+        "height": 509
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_4_1794135785599",
+      "type": "workflow",
+      "position": {
+        "x": 3780,
+        "y": 840
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "sentence_split",
+        "label": "句子分割",
+        "config": {
+          "processing_language": "from_input",
+          "max_sentence_length": "22",
+          "use_llm_split": true,
+          "split_sentence_ends": false,
+          "split_clause_breaks": false,
+          "merge_min_duration": 0.5,
+          "merge_max_gap": 0.5,
+          "pause_split_threshold": 1,
+          "split_on_speaker": false,
+          "merge_short_enabled": false,
+          "merge_gap_enabled": false,
+          "pause_split_enabled": true
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "subtitle": "cache/sentences_node_4_1794135785599.json",
+          "text": "cache/sentences_text_node_4_1794135785599.txt"
+        },
+        "error": "",
+        "duration": 7.36
+      },
+      "measured": {
+        "width": 420,
+        "height": 602
+      },
+      "dragHandle": ".wf-node-drag-handle",
+      "dragging": false
+    },
+    {
+      "id": "node_5_1794135815616",
+      "type": "workflow",
+      "position": {
+        "x": 4440,
+        "y": 780
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "subtitle_gen",
+        "label": "字幕生成",
+        "config": {
+          "file_prefix": "",
+          "filter_punctuation": false,
+          "punctuation_replace_mode": "space",
+          "processing_language": "from_source"
+        },
+        "status": "completed",
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "original": "output/subtitles_node_5_1794135815616.srt"
+        },
+        "error": "",
+        "duration": 0.08,
+        "disableExecute": false
+      },
+      "measured": {
+        "width": 420,
+        "height": 301
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_6_1794135826672",
+      "type": "workflow",
+      "position": {
+        "x": 5055,
+        "y": 795
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "merge_sub_video",
+        "label": "字幕烧录",
+        "config": {
+          "video_quality": "medium",
+          "mute_original": true,
+          "bgm_volume": 0.3,
+          "dub_volume": 0.8,
+          "fade_in": 0.5,
+          "fade_out": 0.5,
+          "bgm_fade_in": 0.5,
+          "bgm_fade_out": 0.5,
+          "dub_fade_in": 0.5,
+          "dub_fade_out": 0.5,
+          "bgm_loop": true,
+          "original_volume": 1,
+          "original_fade_in": 0,
+          "original_fade_out": 0,
+          "encode_preset": "medium",
+          "ffmpeg_threads": 0,
+          "max_duration_minutes": 0,
+          "preset_id": "白色大字幕居中"
+        },
+        "status": "completed",
+        "disableExecute": false,
+        "progress": 100,
+        "message": "Completed",
+        "outputs": {
+          "video": "output/video_with_dub_node_6_1794135826672.mp4"
+        },
+        "error": "",
+        "duration": 121.51
+      },
+      "measured": {
+        "width": 420,
+        "height": 870
+      },
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
+    },
+    {
+      "id": "node_7_1794136813914",
+      "type": "workflow",
+      "position": {
+        "x": 5760,
+        "y": 900
+      },
+      "selected": false,
+      "data": {
+        "nodeType": "video_preview",
+        "label": "视频预览器",
+        "config": {
+          "title": "",
+          "fontSize": 12,
+          "fontFamily": "sans-serif",
+          "fontColor": "#ffffff",
+          "backgroundColor": "rgba(0,0,0,0.6)",
+          "subtitlePosition": "bottom"
+        },
+        "status": "pending",
+        "disableExecute": false
+      },
+      "measured": {
+        "width": 420,
+        "height": 394
+      },
+      "dragHandle": ".wf-node-drag-handle"
+    }
+  ],
+  "edges": [
+    {
+      "source": "node_1_1794135688354",
+      "sourceHandle": "out-video",
+      "target": "node_2_1794135733529",
+      "targetHandle": "in-any",
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_1_1794135688354out-video-node_2_1794135733529in-any"
+    },
+    {
+      "source": "node_2_1794135733529",
+      "sourceHandle": "out-filepath",
+      "target": "node_3_1794135755487",
+      "targetHandle": "in-asr_audio",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6b7280",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_2_1794135733529out-filepath-node_3_1794135755487in-asr_audio"
+    },
+    {
+      "source": "node_3_1794135755487",
+      "sourceHandle": "out-subtitle",
+      "target": "node_4_1794135785599",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_3_1794135755487out-subtitle-node_4_1794135785599in-subtitle"
+    },
+    {
+      "source": "node_4_1794135785599",
+      "sourceHandle": "out-subtitle",
+      "target": "node_5_1794135815616",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#6366f1",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_4_1794135785599out-subtitle-node_5_1794135815616in-subtitle"
+    },
+    {
+      "source": "node_5_1794135815616",
+      "sourceHandle": "out-original",
+      "target": "node_6_1794135826672",
+      "targetHandle": "in-subtitle",
+      "type": "bezier",
+      "style": {
+        "stroke": "#f59e0b",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_5_1794135815616out-original-node_6_1794135826672in-subtitle"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_1_1794135688354",
+      "sourceHandle": "out-video",
+      "target": "node_6_1794135826672",
+      "targetHandle": "in-video",
+      "id": "xy-edge__node_1_1794135688354out-video-node_6_1794135826672in-video"
+    },
+    {
+      "type": "bezier",
+      "style": {
+        "stroke": "#6b7280",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "source": "node_2_1794135733529",
+      "sourceHandle": "out-filepath",
+      "target": "node_6_1794135826672",
+      "targetHandle": "in-dub",
+      "id": "xy-edge__node_2_1794135733529out-filepath-node_6_1794135826672in-dub"
+    },
+    {
+      "source": "node_6_1794135826672",
+      "sourceHandle": "out-video",
+      "target": "node_7_1794136813914",
+      "targetHandle": "in-video",
+      "type": "bezier",
+      "style": {
+        "stroke": "#3b82f6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
+      },
+      "id": "xy-edge__node_6_1794135826672out-video-node_7_1794136813914in-video"
+    }
+  ],
+  "type": "user",
+  "createdAt": "2026-11-08T19:04:32",
+  "updatedAt": "2026-11-14T05:51:15",
+  "revision": 10
+}

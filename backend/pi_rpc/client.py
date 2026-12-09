@@ -44,6 +44,8 @@ class PiRpcClient:
         self._env = env
         self._system_prompt = system_prompt
         self._max_output_chars = max_output_chars
+        # 最近一次启动 CLI 的完整参数（诊断与回归用；不进入 public()）
+        self._spawn_args: list[str] = []
         self._process: asyncio.subprocess.Process | None = None
         self._reader_task: asyncio.Task[None] | None = None
         self._stderr_task: asyncio.Task[None] | None = None
@@ -70,10 +72,12 @@ class PiRpcClient:
             raise PiRpcError(f"Node runtime not found: {self._node_path}")
         if not os.path.isfile(self._cli_path):
             raise PiRpcError(f"Pi CLI not built: {self._cli_path}")
+        self._node_path = os.path.abspath(self._node_path)
+        self._cli_path = os.path.abspath(self._cli_path)
         os.makedirs(self._session_dir, exist_ok=True)
         # Pi CLI 的 --tools 是 allowlist：阶段 3 扩展注册的 vlf_* 工具也必须
         # 显式列入，否则会被 --no-extensions + allowlist 一并禁用。
-        cli_tools = list(dict.fromkeys([*self.info.tools, "vlf_tools", "vlf_invoke"]))
+        cli_tools = [*self.info.tools, "vlf_tools", "vlf_invoke", "memory", "memory_search"]
         args = [
             self._node_path,
             self._cli_path,
@@ -86,9 +90,11 @@ class PiRpcClient:
             "--system-prompt",
             self._system_prompt,
             "--tools",
-            ",".join(cli_tools),
+            ",".join(dict.fromkeys(cli_tools)),
             "--session-dir",
             self._session_dir,
+            "--session-id",
+            self.info.session_id,
             "--no-extensions",
             "--extension",
             str(agent_paths.resolve("config") / "path-policy.mjs"),
@@ -99,14 +105,21 @@ class PiRpcClient:
         vlf_extension = agent_paths.asset_root("mcp") / "vlf-capabilities" / "extension.mjs"
         if vlf_extension.is_file():
             args.extend(["--extension", str(vlf_extension)])
+        memory_extension = agent_paths.asset_root("mcp") / "vlf-memory" / "extension.mjs"
+        if memory_extension.is_file():
+            args.extend(["--extension", str(memory_extension)])
         child_env = os.environ.copy()
         child_env["NODE_NO_WARNINGS"] = "1"
         child_env["PI_CODING_AGENT_DIR"] = str(agent_paths.resolve("config"))
         child_env["VIDEOLINGO_PI_API_KEY"] = self._env.get("OPENAI_API_KEY", "123")
         child_env["PATH"] = self._env.get("PATH") or child_env.get("PATH", "")
+        # 记忆扩展按项目根定位 agent/data/memory 快照，并标记调用者身份（scope）
+        child_env["VLF_PROJECT_ROOT"] = self._project_root
+        child_env["VLF_MEMORY_ACTOR"] = self.info.project_id
         for key in ("OPENAI_API_KEY", "OPENAI_BASE_URL", "NO_PROXY", "VIDEOLINGO_PI_PATH_POLICY"):
             if self._env.get(key):
                 child_env[key] = self._env[key]
+        self._spawn_args = list(args)
         self._process = await asyncio.create_subprocess_exec(
             *args,
             cwd=self.info.cwd,
