@@ -49,8 +49,13 @@ def _read_document_text(value: str, task_dir: str) -> str:
             return value
         if os.path.splitext(candidate)[1].lower() not in _TEXT_DOC_EXTS:
             return value
-        with open(candidate, "r") as f:
-            return f.read().strip()
+        try:
+            with open(candidate, "r", encoding="utf-8-sig") as f:
+                return f.read().strip()
+        except UnicodeDecodeError:
+            # Windows 下部分文本是 GBK；兼容旧文件，避免默认 locale 解码失败
+            with open(candidate, "r", encoding="gbk", errors="replace") as f:
+                return f.read().strip()
     except OSError:
         return value
 
