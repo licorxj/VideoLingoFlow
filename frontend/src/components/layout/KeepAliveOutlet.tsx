@@ -16,8 +16,11 @@ import { KeepAliveActiveContext } from "./keepAliveActive";
  * 命中前缀的路由在首次访问后会被缓存：切换走时仅隐藏而不卸载组件树，
  * 再切回来时沿用原来的实例，已加载的数据、展开的面板、滚动位置都保持原样，
  * 不会重新挂载、不会重新请求。
+ *
+ * /agents 必须保活：智能体工作台的对话状态（含尚未落库的增量、SSE 事件流位置）
+ * 都在组件内存里，卸载会丢对话并关闭后端会话。
  */
-const KEEP_ALIVE_PREFIXES = ["/voiceforge"];
+const KEEP_ALIVE_PREFIXES = ["/voiceforge", "/agents"];
 
 /** 同时保活的页面数量上限，超出后按「最久未使用」淘汰 */
 const MAX_CACHED = 6;

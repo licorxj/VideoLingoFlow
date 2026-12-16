@@ -29,12 +29,16 @@ logger = logging.getLogger(__name__)
 _GRID_MODES = {"grid", "i2grid", "refs2grid"}
 
 # 各模型支持的分辨率档位，用于兜底修正不合法档位
+# （2026-11-24 官方下线 260128/251128/250828 批次后刷新：5.5/5.0-pro/5.0-flash 为 1K/1.5K/2K，4.0 为 1K/2K/4K）
 _MODEL_SIZE_TIERS = {
+    "doubao-seedream-5-5": ["1K", "1.5K", "2K"],
     "doubao-seedream-5-0-pro": ["1K", "1.5K", "2K"],
-    "doubao-seedream-5-0-lite": ["2K", "3K", "4K"],
-    "doubao-seedream-4-5": ["2K", "4K"],
+    "doubao-seedream-5-0-flash": ["1K", "1.5K", "2K"],
     "doubao-seedream-4-0": ["1K", "2K", "4K"],
 }
+
+# 当前仍支持组图（sequential_image_generation）与流式输出的模型前缀（仅 Seedream-4.0）
+_GRID_STREAM_MODELS = "doubao-seedream-4-0"
 
 # 所有常见宽高比（UI 展示 + 用于换算像素尺寸）
 ALL_ASPECT_RATIOS = [
@@ -137,7 +141,7 @@ def generate(prompt, output_dir, model="", negative_prompt="", resolution="1K",
     Args:
         prompt: 文本提示词
         output_dir: 落盘目录
-        model: Seedream 模型 ID（如 doubao-seedream-5-0-lite-260128）
+        model: Seedream 模型 ID（如 doubao-seedream-5-0-pro-260628）
         negative_prompt: 负向提示词（Seedream 原生不支持，忽略）
         resolution: 分辨率档位（1K/1.5K/2K 或 2K/3K/4K，按模型）
         aspect_ratio: 宽高比（如 16:9，会换算进 size 的像素维度，原生无独立参数）
@@ -175,8 +179,13 @@ def generate(prompt, output_dir, model="", negative_prompt="", resolution="1K",
             return _raise_or_return("没有有效的参考图", raise_on_error)
         body["image"] = image_value
 
-    # 组图
+    # 组图（当前仅 Seedream-4.0 支持 sequential_image_generation）
     if is_grid:
+        if not model.startswith(_GRID_STREAM_MODELS):
+            return _raise_or_return(
+                f"模型 {model} 不支持组图（sequential_image_generation 仅 Seedream-4.0 支持），"
+                "请将模型改为 doubao-seedream-4-0-260415，或把该节点换成单图模式。",
+                raise_on_error)
         body["sequential_image_generation"] = "auto"
         body["sequential_image_generation_options"] = {
             "max_images": max(1, min(int(num_images or 1), 15)),
@@ -209,9 +218,9 @@ def generate(prompt, output_dir, model="", negative_prompt="", resolution="1K",
     elif opm is True or opm == "true":
         body["optimize_prompt_options"] = {"mode": "standard"}
 
-    # 流式（5.0 lite / 4.5 / 4.0 支持；5.0 pro 不支持，强制关闭）
+    # 流式（当前仅 Seedream-4.0 支持；5.5 / 5.0-pro / 5.0-flash 均不支持，强制关闭）
     stream = bool(kwargs.get("stream", False))
-    if model.startswith("doubao-seedream-5-0-pro"):
+    if not model.startswith(_GRID_STREAM_MODELS):
         stream = False
 
     logger.info(

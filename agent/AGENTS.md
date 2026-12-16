@@ -39,3 +39,12 @@
 ## 接入新智能体
 
 实现 `agent/providers/base.py` 的 `AgentProvider`，放入 `agent/providers/`，在 `agent/manifest.json` 注册，通过 `GET /api/agents/providers` 的探测后即可被前端发现。
+
+## 长期记忆（阶段 5）
+
+- 权威数据在 `pi_agent_memory` 表（`agent/data/sessions/pi_sessions.db`）；`agent/data/memory/memory_data.json` 是后端每次写库后重建的只读快照，供 Pi 原生工具读取。
+- 模型侧工具：`memory`（保存/更新）、`memory_search`（检索），由 `agent/mcp/vlf-memory/extension.mjs` 注册，`backend/pi_rpc/client.py` 自动加载并加入 `--tools` 白名单。
+- 注入：会话创建时注入置顶+最近的记忆；每轮用户消息按关键词召回后再注入（`PiSessionManager._memory_block`）。
+- 宿主会话转录落盘为 `agent/data/sessions/<project>/agent_messages.jsonl`（含工具调用），可入库；sqlite 只存摘要视图。
+- REST：`GET/POST /api/pi/memory`、`PUT/DELETE /api/pi/memory/{memory_id}`。
+- 回归：`python agent/scripts/verify_stage5.py`。

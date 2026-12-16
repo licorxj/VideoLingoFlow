@@ -28,3 +28,7 @@ Do not infer a different root from a session directory or a temporary working di
 - `docs/*.md`: role capability documents (node creation, workflow orchestration, task execution, file management, publishing).
 
 The Pi manager loads selected base documents at session creation. Changing a document affects newly created sessions. Role capability documents are selected per assistant in the 小π Agent settings.
+
+## Long-term memory
+
+Static documents in this directory are hand-maintained. Anything learned during conversations belongs in the memory store instead: use the `memory` tool to save (with `scope` = `global` or the current `project_id`, e.g. `agent-general`), and `memory_search` to look old notes up. Saved entries are injected automatically — pinned and recent ones at session creation, keyword-matched ones on every user message — so do not duplicate them here.

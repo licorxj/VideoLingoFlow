@@ -14,7 +14,7 @@
         "nodeType": "seedream_txt2img",
         "label": "Seedream文生图",
         "config": {
-          "model": "doubao-seedream-5-0-lite-260128",
+          "model": "doubao-seedream-5-0-pro-260628",
           "resolution": "auto",
           "aspect_ratio": "1:1",
           "output_format": "png",
@@ -171,7 +171,7 @@
         "nodeType": "seedream_img2img",
         "label": "Seedream图生图",
         "config": {
-          "model": "doubao-seedream-5-0-lite-260128",
+          "model": "doubao-seedream-5-0-pro-260628",
           "resolution": "auto",
           "aspect_ratio": "1:1",
           "num_images": 1,
@@ -223,7 +223,7 @@
         "nodeType": "seedream_websearch",
         "label": "Seedream联网搜索生图",
         "config": {
-          "model": "doubao-seedream-5-0-lite-260128",
+          "model": "doubao-seedream-5-0-pro-260628",
           "resolution": "auto",
           "aspect_ratio": "1:1",
           "num_images": 1,
@@ -329,7 +329,7 @@
         "nodeType": "seedream_fusion",
         "label": "Seedream多图融合",
         "config": {
-          "model": "doubao-seedream-5-0-lite-260128",
+          "model": "doubao-seedream-5-0-pro-260628",
           "resolution": "auto",
           "aspect_ratio": "1:1",
           "num_images": 1,

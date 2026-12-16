@@ -663,7 +663,7 @@
             "img2img"
           ],
           "interface": "33c78ad1",
-          "model": "doubao-seedream-4-5-251128",
+          "model": "doubao-seedream-5-0-pro-260628",
           "resolution": "1K",
           "aspect_ratio": "3:4",
           "num_images": 1,
@@ -816,7 +816,7 @@
             "img2img"
           ],
           "interface": "33c78ad1",
-          "model": "doubao-seedream-4-5-251128",
+          "model": "doubao-seedream-5-0-pro-260628",
           "resolution": "1K",
           "aspect_ratio": "4:3",
           "num_images": 1,

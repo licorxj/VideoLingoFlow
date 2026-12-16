@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "stage": 3,
   "mode": "read_only",
-  "generated_at": "2026-11-22T04:23:01",
+  "generated_at": "2026-12-10T02:39:16",
   "event_protocol": "ag-ui",
   "summary": {
     "nodes": 187,

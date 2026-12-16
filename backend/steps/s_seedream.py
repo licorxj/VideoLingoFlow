@@ -6,7 +6,7 @@
   seedream_fusion     多图融合（fusion）
   seedream_grid       组图生成（grid / sequential_image_generation）
   seedream_websearch  联网搜索生图（websearch / tools=[web_search]）
-  seedream_layer      图层拆分（img2img + layer_decomposition，需 5.0 Pro）
+  seedream_layer      图层拆分（img2img + layer_decomposition，需 5.0 Pro/Flash 或 5.5）
 
 参考图输入口（端口声明见 backend/config/builtin_node_types.py 的 _seedream_node）：
   - seedream_img2img               参考图1~4（4 个独立口；1 张走单图模式，多张按序组装为列表）
@@ -73,6 +73,7 @@ def _get_seedream_interface_default_model() -> str:
 # 平台判定「模型 / 端点不存在或无权限」的错误特征（模型下线、账号未开通都会命中）
 _MODEL_UNAVAILABLE_HINTS = (
     "InvalidEndpointOrModel.NotFound",
+    "InvalidEndpoint.ClosedEndpoint",
     "ModelNotOpen",
     "ModelNotFound",
     "does not exist or you do not have access",
@@ -286,7 +287,7 @@ class S_SeedreamBase(BaseStep):
         model = config.get("model") or iface_default or seedream_sdk.DEFAULT_MODEL
         if self.layer_decomposition and not config.get("model") and not iface_default:
             # 图层拆分依赖 5.0 Pro 的 layer_decomposition，接口未配默认模型时兜底
-            model = "doubao-seedream-5-0-pro-260128"
+            model = "doubao-seedream-5-0-pro-260628"
         resolution = config.get("resolution") or "auto"
         if resolution == "auto":
             resolution = "2K"

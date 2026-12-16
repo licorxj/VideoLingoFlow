@@ -18,6 +18,7 @@ import {
 } from "@/lib/agentBackends";
 import { createAgUiEventSource, type AgUiEventSource } from "@/lib/aguiSocket";
 import { agentToolsApi, type AgentTool } from "@/api/agentProviders";
+import { useKeepAliveActive } from "@/components/layout/keepAliveActive";
 
 marked.setOptions({ gfm: true, breaks: true });
 
@@ -127,6 +128,8 @@ function fromRecord(r: StudioAgentRecord): AgentInstance {
 }
 
 export default function AgentStudio() {
+  // 页面被 KeepAlive 隐藏时停止 SSE，回到标签页再用 after=seq 续上，不丢消息
+  const keepAliveActive = useKeepAliveActive();
   const [backends, setBackends] = useState<AgentBackend[]>(agentBackends);
   const [agents, setAgents] = useState<AgentInstance[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -303,6 +306,9 @@ export default function AgentStudio() {
   useEffect(() => {
     const agent = agentsRef.current.find((a) => a.id === activeId);
     if (!agent?.sessionId) return;
+    // 页面被 KeepAlive 隐藏时保持挂载（对话状态不能丢），但断开 SSE，
+    // 等重新可见时用 after=seq 重新订阅，补回隐藏期间产生的事件。
+    if (!keepAliveActive) return;
     const aid = agent.id;
     const backend = getBackend(agent.backendId);
     const source = createAgUiEventSource({
@@ -336,7 +342,7 @@ export default function AgentStudio() {
       source.close();
       if (sourceRef.current === source) sourceRef.current = null;
     };
-  }, [activeId, connEpoch, patchAgent, appendText, patchLastTool]);
+  }, [activeId, connEpoch, keepAliveActive, patchAgent, appendText, patchLastTool]);
 
   const activeMessageCount = agents.find((a) => a.id === activeId)?.messages.length ?? 0;
   useEffect(() => {

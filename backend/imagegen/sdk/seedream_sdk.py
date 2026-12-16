@@ -26,13 +26,15 @@ logger = logging.getLogger(__name__)
 SEEDREAM_ENDPOINT = "https://ark.cn-beijing.volces.com/api/v3/images/generations"
 
 # 已知模型 ID（用户可在 UI 中替换为自己的 Model ID / Endpoint ID）
+# 注意：方舟会周期性下线旧版本模型（如 260128/251128/250828 批次已于 2026-11-24 EOS），
+# 下线后调用会报 InvalidEndpoint.ClosedEndpoint，需迁移到当前在售版本。
 SEEDREAM_MODELS = [
-    "doubao-seedream-5-0-pro-260128",
-    "doubao-seedream-5-0-lite-260128",
-    "doubao-seedream-4-5-251218",
-    "doubao-seedream-4-0-250828",
+    "doubao-seedream-5-5-261028",
+    "doubao-seedream-5-0-pro-260628",
+    "doubao-seedream-5-0-flash-260915",
+    "doubao-seedream-4-0-260415",
 ]
-DEFAULT_MODEL = "doubao-seedream-5-0-lite-260128"
+DEFAULT_MODEL = "doubao-seedream-5-0-pro-260628"
 
 
 class SeedreamAPIError(RuntimeError):

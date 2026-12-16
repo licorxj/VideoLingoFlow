@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "server": {
+    "name": "vlf-memory",
+    "transport": "pi-extension",
+    "loading": "backend/pi_rpc/client.py 通过 --extension 自动加载 extension.mjs（不是 MCP stdio server）",
+    "tools": ["memory", "memory_search"],
+    "note": "工具名会由 client.py 加入 Pi CLI 的 --tools 白名单，关闭扩展时这两个工具自动失效。"
+  },
+  "data": {
+    "snapshot": "agent/data/memory/memory_data.json",
+    "writer": "backend PiSessionManager._write_memory_data()（每次写库后重建）",
+    "source_of_truth": "sqlite 表 pi_agent_memory（agent/data/sessions/pi_sessions.db）"
+  },
+  "api": {
+    "list": "GET /api/pi/memory",
+    "create": "POST /api/pi/memory",
+    "update": "PUT /api/pi/memory/{memory_id}",
+    "delete": "DELETE /api/pi/memory/{memory_id}"
+  },
+  "env": {
+    "VLF_PROJECT_ROOT": "项目根目录，扩展用它定位快照文件",
+    "VLF_MEMORY_ACTOR": "当前会话的 project_id，写入时作为 memory 的 source",
+    "VLF_AGENT_API_BASE": "后端地址，默认 http://127.0.0.1:11001"
+  },
+  "scopes": {
+    "global": "所有助手可见（用户级偏好、跨角色决策）",
+    "agent-<role>": "仅该助手角色可见（角色专属流程、口径）"
+  },
+  "injection": {
+    "system_prompt": "会话创建时注入 pinned + 最近更新的前 8 条",
+    "per_prompt": "每次发送消息按用户问题检索前 8 条注入（关键词优先，无命中时回退 pinned）"
+  }
+}

@@ -2485,6 +2485,108 @@
         "timeout": 1800,
         "sdk_extra_args": {}
       }
+    },
+    {
+      "id": "doubao_video_daily_free",
+      "name": "豆包日免",
+      "type": "sdk",
+      "builtin": true,
+      "enabled": true,
+      "cloud": true,
+      "description": "复用本机 doubao-canvas-bridge（127.0.0.1:6680）调用豆包画布生视频，走豆包每日免费额度。需先启动桥接服务并捕获豆包会话（详见 X:/agent/doubao-canvas-bridge/docs/外部API调用指南.md）。支持文生视频、首帧图生视频、多图生视频（首/尾帧与参考图）；桥接不支持视频/音频参考，相关素材会被忽略。无需 API Key。",
+      "api_source_url": "http://127.0.0.1:6680",
+      "model_docs_url": "X:/agent/doubao-canvas-bridge/docs/外部API调用指南.md",
+      "balance": null,
+      "config": {
+        "api_url": "http://127.0.0.1:6680",
+        "api_key": "",
+        "sdk_package": "",
+        "sdk_module": "backend.videogen.sdk.doubao_daily_free_wrapper",
+        "sdk_function": "generate",
+        "sdk_api_key": "",
+        "default_model": "Seedance 2.0",
+        "model_options": [
+          "Seedance 2.0",
+          "Seedance 2.0 Fast",
+          "Seedance 2.5",
+          "Seedance 2.5 Flash"
+        ],
+        "model_metadata": {
+          "Seedance 2.0": {
+            "modes": ["txt2video", "img2video", "flf2video", "autovideo"],
+            "price": "豆包日免额度",
+            "resolutions": [],
+            "durations": [4, 5, 8, 10, 12],
+            "ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+            "ratio_default": "16:9",
+            "max_ref_images": 8,
+            "max_ref_videos": 0,
+            "max_ref_audios": 0,
+            "supports_audio": false,
+            "default_audio": "model_default"
+          },
+          "Seedance 2.0 Fast": {
+            "modes": ["txt2video", "img2video", "flf2video", "autovideo"],
+            "price": "豆包日免额度",
+            "resolutions": [],
+            "durations": [4, 5, 8, 10, 12],
+            "ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+            "ratio_default": "16:9",
+            "max_ref_images": 8,
+            "max_ref_videos": 0,
+            "max_ref_audios": 0,
+            "supports_audio": false,
+            "default_audio": "model_default"
+          },
+          "Seedance 2.5": {
+            "modes": ["txt2video", "img2video", "flf2video", "autovideo"],
+            "price": "豆包日免额度（5 倍消耗）",
+            "resolutions": [],
+            "durations": [4, 5, 8, 10, 12],
+            "ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+            "ratio_default": "16:9",
+            "max_ref_images": 8,
+            "max_ref_videos": 0,
+            "max_ref_audios": 0,
+            "supports_audio": false,
+            "default_audio": "model_default"
+          },
+          "Seedance 2.5 Flash": {
+            "modes": ["txt2video", "img2video", "flf2video", "autovideo"],
+            "price": "豆包日免额度",
+            "resolutions": [],
+            "durations": [4, 5, 8, 10, 12],
+            "ratios": ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"],
+            "ratio_default": "16:9",
+            "max_ref_images": 8,
+            "max_ref_videos": 0,
+            "max_ref_audios": 0,
+            "supports_audio": false,
+            "default_audio": "model_default"
+          }
+        },
+        "model_list_url": "",
+        "model_list_key": "",
+        "balance_endpoint": "",
+        "modes": {
+          "txt2video": {"enabled": true, "endpoint": ""},
+          "img2video": {"enabled": true, "endpoint": ""},
+          "flf2video": {"enabled": true, "endpoint": ""},
+          "autovideo": {"enabled": true, "endpoint": ""}
+        },
+        "custom_params": [
+          {"key": "base_url", "default": "http://127.0.0.1:6680", "description": "豆包画布桥接地址（只绑 127.0.0.1，可用 DOUBAO_BRIDGE_BASE_URL 覆盖）"},
+          {"key": "account", "default": "", "description": "豆包账号 id；留空走默认账号，可填 current 使用当前活动账号"},
+          {"key": "workspace_video", "default": "false", "description": "true 走 workspace 通道（画布链路，较慢）；默认 false 走 task 通道"},
+          {"key": "remove_watermark", "default": "true", "description": "是否去水印（账号级副作用，会影响豆包客户端手动生成）"},
+          {"key": "timeout", "default": "600", "description": "桥接单任务超时（秒）"},
+          {"key": "poll_interval", "default": "2", "description": "任务轮询间隔（秒）"},
+          {"key": "poll_timeout", "default": "1200", "description": "任务轮询总时长（秒）"}
+        ],
+        "max_concurrent": 2,
+        "timeout": 1200,
+        "sdk_extra_args": {}
+      }
     }
   ]
 }

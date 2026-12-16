@@ -31,7 +31,7 @@
           "var2Required": false
         },
         "status": "completed",
-        "disableExecute": false,
+        "disableExecute": true,
         "progress": 100,
         "message": "Completed",
         "outputs": {
@@ -39,14 +39,15 @@
           "languages": {
             "source_language": "auto",
             "target_language": "zh"
-          }
+          },
+          "no_input": ""
         },
         "error": "",
         "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 565
+        "height": 502
       },
       "selected": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -63,41 +64,38 @@
         "label": "AI生图",
         "config": {
           "mode": "txt2img",
-          "interface": "bailian",
-          "model": "z-image-turbo",
+          "interface": "agnes",
+          "model": "agnes-image-2.5-flash",
           "resolution": "2K",
-          "aspect_ratio": "16:9",
+          "aspect_ratio": "4:3",
           "num_images": 1,
           "custom_prompt_enabled": false,
           "custom_prompt": "",
           "output_prefix": "img"
         },
-        "status": "completed",
-        "disableExecute": false,
-        "progress": 100,
-        "message": "Completed",
-        "outputs": {
-          "images": "['output/img_1_gen_image_node_2_1787892426026.png']",
-          "text": "output/img_1_gen_image_node_2_1787892426026.png"
-        },
+        "status": "running",
+        "disableExecute": true,
+        "progress": 40,
+        "message": "",
+        "outputs": {},
         "error": "",
         "workbench_url": "",
         "logLines": [
-          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3300cdd93b5b4ace800d1d8daebda501\\cache\\.step_node_2_1787892426026_result.json, exiting 0",
-          "[step_worker] start node_type=image_gen node_id=node_2_1787892426026 pid=31192",
+          "[step_worker] step_inputs keys=['text']",
+          "[step_worker] node_config keys=['mode', 'interface', 'model', 'resolution', 'aspect_ratio', 'num_images', 'custom_prompt_enabled', 'custom_prompt', 'output_prefix']",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\02c4d0737b5149a1aeede51868514d30, kwargs=['callback'])",
+          "[step_worker] start node_type=image_gen node_id=node_2_1787892426026 pid=27820",
           "[step_worker] step instance created: S_ImageGen",
           "[step_worker] step_inputs keys=['text']",
           "[step_worker] node_config keys=['mode', 'interface', 'model', 'resolution', 'aspect_ratio', 'num_images', 'custom_prompt_enabled', 'custom_prompt', 'output_prefix']",
-          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3300cdd93b5b4ace800d1d8daebda501, kwargs=['callback'])",
-          "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
-          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3300cdd93b5b4ace800d1d8daebda501\\cache\\.step_node_2_1787892426026_result.json, exiting 0"
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\02c4d0737b5149a1aeede51868514d30, kwargs=['callback'])"
         ]
       },
       "measured": {
         "width": 420,
-        "height": 698
+        "height": 515
       },
-      "selected": false,
+      "selected": true,
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
     },
@@ -115,7 +113,7 @@
           "text": "生成一个小狗的图片"
         },
         "status": "completed",
-        "disableExecute": false,
+        "disableExecute": true,
         "progress": 100,
         "message": "Completed",
         "outputs": {
@@ -126,26 +124,27 @@
       },
       "measured": {
         "width": 420,
-        "height": 381
+        "height": 333
       },
       "selected": false,
-      "dragging": false
+      "dragging": false,
+      "dragHandle": ".wf-node-drag-handle"
     },
     {
       "id": "node_5_1788355970988",
       "type": "workflow",
       "position": {
-        "x": -765,
-        "y": -2445
+        "x": -780,
+        "y": -2475
       },
       "selected": false,
       "data": {
         "nodeType": "seedream_txt2img",
         "label": "Seedream文生图",
         "config": {
-          "model": "doubao-seedream-4-5-251128",
+          "model": "doubao-seedream-5-5-261028",
           "resolution": "auto",
-          "aspect_ratio": "16:9",
+          "aspect_ratio": "",
           "num_images": 1,
           "output_format": "png",
           "watermark": false,
@@ -155,7 +154,7 @@
           "custom_prompt": ""
         },
         "status": "completed",
-        "disableExecute": false,
+        "disableExecute": true,
         "progress": 100,
         "message": "Completed",
         "outputs": {
@@ -166,20 +165,20 @@
         },
         "error": "",
         "logLines": [
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\02c4d0737b5149a1aeede51868514d30, kwargs=['callback', 'cancel_callback'])",
+          "[step_worker] start node_type=seedream_txt2img node_id=node_5_1788355970988 pid=57672",
+          "[step_worker] step instance created: S_SeedreamTxt2Img",
           "[step_worker] step_inputs keys=['text']",
           "[step_worker] node_config keys=['model', 'resolution', 'aspect_ratio', 'num_images', 'output_format', 'watermark', 'stream_output', 'optimize_prompt', 'custom_prompt_enabled', 'custom_prompt']",
-          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\3300cdd93b5b4ace800d1d8daebda501, kwargs=['callback', 'cancel_callback'])",
-          "流式生成中…已收到第 1 张图片",
-          "流式生成完成（usage={'generated_images': 1, 'output_tokens': 16384, 'total_tokens': 16384}）",
+          "[step_worker] calling step.run(task_dir=Y:\\VideoLingoLc\\control_plane_workspaces\\02c4d0737b5149a1aeede51868514d30, kwargs=['callback', 'cancel_callback'])",
           "[step_worker] step.run returned, result keys=['artifacts', 'outputs']",
-          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\3300cdd93b5b4ace800d1d8daebda501\\cache\\.step_node_5_1788355970988_result.json, exiting 0",
-          "[step_worker] start node_type=seedream_txt2img node_id=node_5_1788355970988 pid=40296"
+          "[step_worker] result written to Y:\\VideoLingoLc\\control_plane_workspaces\\02c4d0737b5149a1aeede51868514d30\\cache\\.step_node_5_1788355970988_result.json, exiting 0"
         ],
         "workbench_url": ""
       },
       "measured": {
         "width": 420,
-        "height": 486
+        "height": 440
       },
       "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
@@ -203,61 +202,23 @@
         "message": "",
         "outputs": {},
         "error": "",
-        "workbench_url": ""
+        "workbench_url": "",
+        "disableExecute": true
       },
       "measured": {
         "width": 420,
-        "height": 280
-      }
-    },
-    {
-      "id": "node_1_1788374654061",
-      "type": "workflow",
-      "position": {
-        "x": 480,
-        "y": -3240
+        "height": 231
       },
-      "data": {
-        "nodeType": "ai_video_gen",
-        "label": "AI生视频",
-        "config": {
-          "prompt_prefix": "可爱的小狗在奔跑",
-          "interface": "wuli_video",
-          "model": "Seedance 1.5 Pro",
-          "mode": "img2video",
-          "resolution": "720P",
-          "duration": 5,
-          "num_videos": 1,
-          "sound": "on",
-          "negative_prompt": "",
-          "output_prefix": "video",
-          "optimize_prompt": true,
-          "poll_timeout": 1800,
-          "extract_last_frame": true
-        },
-        "status": "running",
-        "disableExecute": false,
-        "progress": 0,
-        "message": "Starting...",
-        "outputs": {},
-        "error": ""
-      },
-      "measured": {
-        "width": 420,
-        "height": 339
-      },
-      "selected": true,
-      "dragging": false,
       "dragHandle": ".wf-node-drag-handle"
     }
   ],
   "edges": [
     {
       "type": "bezier",
-      "animated": true,
       "style": {
-        "stroke": "#facc15",
-        "strokeWidth": 2
+        "stroke": "#06b6d4",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
       },
       "source": "node_1_1787892403740",
       "sourceHandle": "out-url",
@@ -267,16 +228,16 @@
     },
     {
       "type": "bezier",
-      "animated": true,
       "style": {
-        "stroke": "#a78bfa",
+        "stroke": "#ff0099",
         "strokeWidth": 2
       },
       "source": "node_3_1787892437496",
       "sourceHandle": "out-text",
       "target": "node_2_1787892426026",
       "targetHandle": "in-text",
-      "id": "xy-edge__node_3_1787892437496out-text-node_2_1787892426026in-text"
+      "id": "xy-edge__node_3_1787892437496out-text-node_2_1787892426026in-text",
+      "animated": true
     },
     {
       "source": "node_3_1787892437496",
@@ -284,10 +245,10 @@
       "target": "node_5_1788355970988",
       "targetHandle": "in-text",
       "type": "bezier",
-      "animated": true,
       "style": {
-        "stroke": "#facc15",
-        "strokeWidth": 2
+        "stroke": "#8b5cf6",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
       },
       "id": "xy-edge__node_3_1787892437496out-text-node_5_1788355970988in-text"
     },
@@ -297,19 +258,19 @@
       "target": "node_6_1788355979404",
       "targetHandle": "in-image1",
       "type": "bezier",
-      "animated": true,
       "style": {
-        "stroke": "#6366f1",
+        "stroke": "#ff0099",
         "strokeWidth": 2
       },
-      "id": "xy-edge__node_2_1787892426026out-text-node_6_1788355979404in-image1"
+      "id": "xy-edge__node_2_1787892426026out-text-node_6_1788355979404in-image1",
+      "animated": true
     },
     {
       "type": "bezier",
-      "animated": true,
       "style": {
-        "stroke": "#22d3ee",
-        "strokeWidth": 2
+        "stroke": "#ec4899",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
       },
       "source": "node_5_1788355970988",
       "sourceHandle": "out-text",
@@ -319,33 +280,20 @@
     },
     {
       "type": "bezier",
-      "animated": true,
       "style": {
-        "stroke": "#a78bfa",
-        "strokeWidth": 2
+        "stroke": "#6b7280",
+        "strokeWidth": 2,
+        "strokeDasharray": "6 3"
       },
       "source": "node_1_1787892403740",
       "sourceHandle": "out-no_input",
       "target": "node_3_1787892437496",
       "targetHandle": "in-any",
       "id": "xy-edge__node_1_1787892403740out-no_input-node_3_1787892437496in-any"
-    },
-    {
-      "type": "bezier",
-      "animated": true,
-      "style": {
-        "stroke": "#a78bfa",
-        "strokeWidth": 2
-      },
-      "source": "node_2_1787892426026",
-      "sourceHandle": "out-text",
-      "target": "node_1_1788374654061",
-      "targetHandle": "in-images",
-      "id": "xy-edge__node_2_1787892426026out-text-node_1_1788374654061in-images"
     }
   ],
   "type": "user",
   "createdAt": "2026-08-28T12:49:01",
-  "updatedAt": "2026-09-03T02:50:25",
-  "revision": 7
+  "updatedAt": "2026-12-17T01:30:34",
+  "revision": 28
 }

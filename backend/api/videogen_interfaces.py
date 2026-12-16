@@ -491,6 +491,7 @@ _RATIO_SDK_MODULES = {
     "backend.videogen.sdk.kieai_wrapper",
     "backend.videogen.sdk.seedance_wrapper",
     "backend.videogen.sdk.agnes_video_wrapper",
+    "backend.videogen.sdk.doubao_daily_free_wrapper",
 }
 
 

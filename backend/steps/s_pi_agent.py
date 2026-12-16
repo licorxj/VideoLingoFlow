@@ -12,8 +12,10 @@ import json
 import os
 import re
 import shutil
+import threading
+import time
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Coroutine, Optional, TypeVar
 
 from backend.pi_rpc import get_pi_manager
 from backend.pi_rpc.client import PiRpcClient
@@ -45,6 +47,37 @@ def _safe_output_path(task_dir: str, relative: str) -> Path:
     if root not in resolved.parents and resolved != root:
         raise ValueError(f"Agent output escapes task directory: {relative}")
     return resolved
+
+
+_T = TypeVar("_T")
+
+
+def _run_coro_sync(coro: Coroutine[Any, Any, _T]) -> _T:
+    """在同步上下文里跑协程。
+
+    节点通常在 worker 线程执行（没有事件循环）→ 直接 asyncio.run；
+    若调用方本身已在事件循环里（asyncio.run 会报 “cannot be called from a
+    running event loop”），把协程转到独立线程的新事件循环里跑完再返回，
+    避免节点在当前调度方式下必然失败。
+    """
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+    outcome: dict[str, Any] = {}
+
+    def _target() -> None:
+        try:
+            outcome["value"] = asyncio.run(coro)
+        except BaseException as exc:  # noqa: BLE001 - 原样回抛给调用方
+            outcome["error"] = exc
+
+    thread = threading.Thread(target=_target, name="vlf-pi-agent", daemon=True)
+    thread.start()
+    thread.join()
+    if "error" in outcome:
+        raise outcome["error"]
+    return outcome["value"]  # type: ignore[return-value]
 
 
 class S_PiAgent(BaseStep):
@@ -130,6 +163,9 @@ class S_PiAgent(BaseStep):
 
                 final_text: list[str] = []
                 last_msg: dict[str, Any] = {}
+                # 终止检测：agent_end(未重试) / agent_settled / pi_closed 任一到达即视为本轮结束；
+                # 等待用轮询 + 短 sleep，既能在已运行的事件循环里用，也不依赖跨线程唤醒。
+                stage: dict[str, Any] = {"settled": False, "closed": False}
 
                 async def _on_event(event: dict[str, Any]) -> None:
                     nonlocal last_msg
@@ -150,38 +186,44 @@ class S_PiAgent(BaseStep):
                         if isinstance(message, dict) and message.get("role") == "assistant":
                             last_msg = message
                     elif etype == "agent_end":
-                        # agent_end 携带完整消息列表，可拿到最终 assistant 完整回复
+                        # agent_end 携带完整消息列表，可拿到最终 assistant 完整回复；
+                        # willRetry=True 表示 CLI 内部还要重试，本轮不算结束
                         for message in event.get("messages") or []:
                             if isinstance(message, dict) and message.get("role") == "assistant":
                                 last_msg = message
-                    elif etype == "tool_execution_end":
+                        if not event.get("willRetry"):
+                            stage["settled"] = True
+                    elif etype == "agent_settled":
+                        stage["settled"] = True
+                    elif etype == "pi_closed":
+                        stage["settled"] = True
+                        stage["closed"] = True
+                    elif etype == "pi_error":
+                        stage["settled"] = True
+                        stage["closed"] = True
+                    elif etype == "tool_execution_start":
                         progress(50, f"调用工具: {event.get('toolName', '')}")
+                    elif etype == "compaction_end":
+                        progress(12, "上下文已压缩，继续执行")
 
                 client.subscribe(_on_event)
-                if cancel_callback and cancel_callback():
-                    raise RuntimeError("任务已取消")
+                # 发起前取消：同样要 abort，避免 Pi 已经起好的进程空转
+                await self._raise_if_cancelled(client, cancel_callback)
                 progress(20, "发送任务指令")
                 task_instruction = self._build_task_instruction(input_ports, output_items)
                 # Pi 的 prompt 命令在“preflight 通过”时即返回响应，LLM 生成是异步的。
-                # 必须等待 Pi 发出终止事件（agent_settled/agent_end/pi_closed）后才可验收，
-                # 否则 final_text 尚未收集完成，会误报“未返回 [PI_TASK_DONE]”。
-                settled = asyncio.Event()
-
-                async def _on_terminal(event: dict[str, Any]) -> None:
-                    if event.get("type") in ("agent_settled", "agent_end", "pi_closed"):
-                        settled.set()
-
-                client.subscribe(_on_terminal)
+                # 必须等到终止事件后再验收，否则 final_text 尚未收集完成，会误报“未返回 [PI_TASK_DONE]”。
                 await client.prompt(task_instruction, "steer", 300)
-                if cancel_callback and cancel_callback():
-                    raise RuntimeError("任务已取消")
-                try:
-                    await asyncio.wait_for(settled.wait(), timeout=300)
-                except asyncio.TimeoutError:
-                    pass
+                await self._raise_if_cancelled(client, cancel_callback)
+                await self._wait_until_settled(client, stage, config, cancel_callback)
 
-                # 汇总最终助手回复（text 部分）
                 full_text = "".join(final_text)
+                if stage.get("closed") and not full_text:
+                    stderr_tail = " | ".join(getattr(client, "stderr_tail", []) or [])[-500:]
+                    raise RuntimeError(
+                        "Pi 会话在输出前结束（进程可能已退出）"
+                        + (f"；Pi stderr：{stderr_tail}" if stderr_tail else "")
+                    )
                 if not full_text and last_msg:
                     content = last_msg.get("content") or []
                     full_text = "".join(
@@ -211,11 +253,65 @@ class S_PiAgent(BaseStep):
                         pass
 
         try:
-            return asyncio.run(_execute())
+            return _run_coro_sync(_execute())
         except RuntimeError as exc:
             if cancel_callback and cancel_callback():
                 raise RuntimeError(f"任务已取消: {exc}") from exc
             raise
+
+    # ---------- 执行辅助 ----------
+
+    def _node_timeout_seconds(self, config: dict[str, Any]) -> float:
+        """本轮任务等待上限：节点 timeout（秒）优先，其次 pi.prompt_timeout 的 20 倍，默认 1800 秒。"""
+        from backend.config.config_manager import config as app_config
+
+        try:
+            node_timeout = float(config.get("timeout") or 0)
+        except (TypeError, ValueError):
+            node_timeout = 0.0
+        if node_timeout >= 60:
+            return node_timeout
+        try:
+            prompt_timeout = float(app_config.get("pi.prompt_timeout") or 30)
+        except (TypeError, ValueError):
+            prompt_timeout = 30.0
+        return max(600.0, prompt_timeout * 20)
+
+    @staticmethod
+    async def _raise_if_cancelled(client: PiRpcClient, cancel_callback: Optional[Callable]) -> None:
+        if cancel_callback and cancel_callback():
+            try:
+                await client.abort(5)
+            except Exception:
+                pass
+            raise RuntimeError("任务已取消")
+
+    async def _wait_until_settled(
+        self,
+        client: PiRpcClient,
+        stage: dict[str, Any],
+        config: dict[str, Any],
+        cancel_callback: Optional[Callable],
+    ) -> None:
+        """阻塞到终止事件或超时；期间响应取消（调用 Pi 的 abort）。"""
+        limit = self._node_timeout_seconds(config)
+        deadline = time.monotonic() + limit
+        while True:
+            if stage.get("settled"):
+                return
+            if cancel_callback and cancel_callback():
+                try:
+                    await client.abort(5)
+                except Exception:
+                    pass
+                raise RuntimeError("任务已取消")
+            if time.monotonic() >= deadline:
+                try:
+                    await client.abort(5)
+                except Exception:
+                    pass
+                raise RuntimeError(f"智能体执行超时（{int(limit)} 秒），已中止本轮生成")
+            await asyncio.sleep(0.25)
 
     # ---------- 组装逻辑 ----------
 

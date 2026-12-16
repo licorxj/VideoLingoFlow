@@ -85,7 +85,7 @@
     {
       "family": "imagegen",
       "config_file": "backend/config/imagegen_interfaces.json",
-      "count": 6,
+      "count": 5,
       "entries": [
         {
           "id": "bailian",
@@ -100,11 +100,6 @@
         {
           "id": "wuli",
           "name": "呜哩创作平台 (Wuli)",
-          "enabled": true
-        },
-        {
-          "id": "mimo_desktop",
-          "name": "MiMo 桌面反代生图（云端）",
           "enabled": true
         },
         {
